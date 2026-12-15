@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Άλγεβρα Α΄ Λυκείου: οδηγός 2.1–2.3 · Theodoros Drachtidis</title>
+<meta name="description" content="Αναλυτικός οδηγός για τις παραγράφους 2.1, 2.2 και 2.3 της Άλγεβρας Α΄ Λυκείου: θεωρία, λυμένα παραδείγματα, ασκήσεις με λύσεις και διαγώνισμα.">
+<meta name="theme-color" content="#0033FF">
+<link rel="icon" type="image/svg+xml" href="assets/td-favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/td-favicon-32.png">
+<link rel="apple-touch-icon" href="assets/td-apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="assets/pages.css">
+<link rel="stylesheet" href="assets/sidebar.css">
+<script src="assets/sidebar.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<style>
+/* Space Grotesk και Geist δεν έχουν ελληνικά, οπότε εδώ μπαίνουν Manrope και Inter. */
+:root{--display:'Manrope',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;}
+body{font-weight:400;}
+section{scroll-margin-top:90px; padding-top:56px;}
+.page-body{padding-top:0;}
+.toc{position:sticky; top:34px; z-index:20; background:var(--paper); border-bottom:1px solid var(--line);}
+.toc .wrap{max-width:820px; display:flex; gap:6px 20px; align-items:center; flex-wrap:wrap; padding-top:10px; padding-bottom:10px;}
+.toc a{text-decoration:none; font-weight:600; font-size:.92rem;} .toc a:hover{color:var(--accent);}
+.toc button{margin-left:auto; background:none; border:1px solid var(--ink); border-radius:6px; padding:5px 10px; font-size:.82rem; cursor:pointer;}
+.toc button:hover{border-color:var(--accent); color:var(--accent);}
+.sec-h{border-top:2px solid var(--ink); padding-top:14px;} .sec-h .mono{color:var(--accent);}
+.page-body .sec-h h2{font-size:clamp(1.6rem,4.5vw,2.3rem); font-weight:800; line-height:1.12; margin:4px 0 8px;}
+.page-body h3{font-family:var(--display); font-weight:800; font-size:1.25rem; margin:40px 0 14px;}
+.page-body h4{font-family:var(--display); font-weight:700; font-size:1.05rem; margin-bottom:6px;}
+.box{background:#fff; border:1px solid var(--line); border-radius:10px; padding:16px 18px; margin:0 0 14px;}
+.box-t{font-weight:700; margin-bottom:8px; color:var(--accent); font-size:12px; text-transform:none; letter-spacing:0;}
+.box.warn{background:#FFF6E0; border-color:#E9CF8F;} .box.warn .box-t{color:#7A4B00;}
+.box>:last-child,.q>:last-child,.sol>:last-child{margin-bottom:0;}
+.page-body .box ol{padding-left:1.3em;} .page-body .box li{margin-bottom:8px;}
+.fg{display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:14px 18px; margin:10px 0 12px;}
+.fg.wide{grid-template-columns:repeat(auto-fit,minmax(300px,1fr));}
+.tw{overflow-x:auto; margin:0 0 16px;} table{border-collapse:collapse; width:100%; background:#fff; font-size:.95rem;}
+th,td{border:1px solid var(--line); padding:9px 12px; text-align:left;} th{background:var(--paper-2); font-weight:600;}
+.iv{width:160px; height:26px; display:block;} .ax{stroke:#B5B5AF; stroke-width:1.5;} .on{stroke:var(--accent); stroke-width:4;}
+circle.f{fill:var(--accent); stroke:var(--accent); stroke-width:2;} circle.o{fill:#fff; stroke:var(--accent); stroke-width:2;}
+.ex{border-top:1px solid var(--line); padding:20px 0 22px;} .ex .tag{color:var(--accent); display:block; margin-bottom:2px;}
+.page-body .ex .how{color:var(--muted);}
+.q{background:var(--paper-2); border-radius:8px; padding:12px 16px; margin-bottom:10px;} .sol{padding:2px 16px;}
+.sol ul{margin-top:6px;}
+ol.r{list-style:none; counter-reset:r; padding:0; margin:6px 0 0;} ol.r>li{counter-increment:r; position:relative; padding-left:34px; margin-bottom:10px;}
+ol.r>li::before{content:counter(r,lower-roman) ")"; position:absolute; left:0; color:var(--muted);}
+.err li{margin-bottom:8px;}
+.qz{border-top:1px solid var(--line); padding:14px 0;} .qz p{margin-bottom:8px;}
+.qb{display:flex; gap:8px;} .qb button{min-height:38px; padding:6px 16px; border:1px solid var(--ink); border-radius:7px; background:#fff; cursor:pointer;}
+.qb button:hover{border-color:var(--accent);} .qb button.ok{background:#DDF3E1; border-color:#1B7A35;} .qb button.no{background:#FBE1DE; border-color:#B3261E;}
+.page-body .why{margin:10px 0 0;}
+.page-body .lvl{font-size:12px; text-transform:none; letter-spacing:0; color:var(--accent); margin:26px 0 4px;}
+.ask{display:grid; grid-template-columns:62px minmax(0,1fr); border-top:1px solid var(--line); padding:16px 0;} .askn{font-family:var(--mono); font-weight:700; font-size:13px; padding-top:2px;}
+details{margin-top:8px;} summary{cursor:pointer; color:var(--accent); font-weight:600; font-size:.92rem; padding:3px 0; width:max-content;}
+details[open]>:not(summary){background:#fff; border:1px solid var(--line); border-radius:8px; padding:12px 14px; margin:6px 0 0;}
+.theme{border:1px solid var(--line); background:#fff; border-radius:10px; padding:18px; margin-bottom:14px;}
+.lab{background:#fff; border:1.5px solid var(--ink); border-radius:10px; padding:16px 18px; margin:18px 0;}
+.ctl{display:flex; flex-wrap:wrap; gap:14px 26px; align-items:end;} .ctl label{font-size:.92rem; font-weight:600;} .ctl input{display:block; width:180px; accent-color:var(--accent); margin-top:6px;}
+.ctl select{display:block; font:inherit; padding:5px 10px; margin-top:4px;} .labsc{overflow-x:auto;} #ax{display:block; width:100%; min-width:460px; margin-top:8px;} #ax text{font:13px var(--mono); text-anchor:middle; fill:var(--ink);}
+.page-body .labr{font-weight:600; margin:6px 0 0;}
+:focus-visible{outline:3px solid var(--accent); outline-offset:2px;}
+.katex{font-size:1.06em;} .katex-display{overflow-x:auto; overflow-y:hidden; padding:4px 0;}
+/* Μεγάλοι τύποι μέσα στο κείμενο: κύλιση αντί για υπερχείλιση σε κινητό. */
+@media (max-width:700px){.fg.wide{grid-template-columns:1fr;} .fg>span{overflow-x:auto; overflow-y:hidden; padding:4px 0;} .ask{grid-template-columns:1fr;} .toc a{font-size:.86rem;} .toc button{margin-left:0;} section{scroll-margin-top:120px;}}
+@media print{.topbar,.toc,.sidebar,.menu-btn,.side-backdrop,.lab,.qb{display:none!important;} body{background:#fff;} .ex,.ask,.box,.theme{break-inside:avoid;}}
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="wrap mono">
+    <a href="index.html">DRACHTIDIS // ATHENS</a>
+    <div class="topbar-right">
+      <a href="https://github.com/teo3670" target="_blank" rel="noopener">GH</a>
+      <a href="https://linkedin.com/in/theodoros-drachtidis" target="_blank" rel="noopener">LI</a>
+      <a href="https://instagram.com/drachtidis_" target="_blank" rel="noopener">IG</a>
+    </div>
+  </div>
+</div>
+
+<header class="page-head" data-shift>
+  <div class="wrap">
+    <div>
+      <h1>Πραγματικοί αριθμοί</h1>
+      <p class="sub">Άλγεβρα Α΄ Λυκείου, Κεφάλαιο 2: οδηγός για τις παραγράφους 2.1, 2.2 και 2.3</p>
+    </div>
+  </div>
+</header>
+
+<nav class="toc" aria-label="Περιεχόμενα" data-shift>
+  <div class="wrap">
+    <a href="#s21">2.1 Πράξεις</a><a href="#s22">2.2 Διάταξη</a><a href="#s23">2.3 Απόλυτη τιμή</a><a href="#test">Διαγώνισμα</a>
+    <button type="button" id="all" aria-pressed="false">Άνοιγμα όλων των λύσεων</button>
+  </div>
+</nav>
+
+<main class="page-body" data-shift>
+<div class="wrap">
+<p style="margin-top:32px">Κάθε παράγραφος έχει την ίδια σειρά: θεωρία, μέθοδοι με λυμένο παράδειγμα, συχνά λάθη, Σωστό ή Λάθος και ασκήσεις σε τρία επίπεδα. Δοκίμασε κάθε άσκηση μόνος ή μόνη σου, άνοιξε την υπόδειξη αν κολλήσεις και μετά έλεγξε τη λύση.</p>
+<section id="s21"><div class="sec-h"><span class="mono">Παράγραφος 2.1</span><h2>Οι πράξεις και οι ιδιότητές τους</h2><p>Η εργαλειοθήκη της Άλγεβρας: πράξεις, δυνάμεις, ταυτότητες και τρόποι απόδειξης.</p></div>
+<h3>Θεωρία</h3>
+<div class="box def"><div class="box-t mono">Ρητοί και άρρητοι</div><p><b>Ρητός</b> είναι κάθε αριθμός που γράφεται ως κλάσμα $\dfrac{α}{β}$ με $α,β$ ακέραιους και $β\neq 0$. Σε δεκαδική μορφή οι ρητοί είναι οι δεκαδικοί και οι περιοδικοί δεκαδικοί.</p><p><b>Άρρητος</b> είναι κάθε πραγματικός που δεν γράφεται έτσι, π.χ. $\sqrt2,\ \sqrt3,\ π$.</p></div>
+<div class="tw"><table><thead><tr><th>Ιδιότητα</th><th>Πρόσθεση</th><th>Πολλαπλασιασμός</th></tr></thead><tbody>
+<tr><td>Αντιμεταθετική</td><td>$α+β=β+α$</td><td>$αβ=βα$</td></tr>
+<tr><td>Προσεταιριστική</td><td>$α+(β+γ)=(α+β)+γ$</td><td>$α(βγ)=(αβ)γ$</td></tr>
+<tr><td>Ουδέτερο στοιχείο</td><td>$α+0=α$</td><td>$α\cdot 1=α$</td></tr>
+<tr><td>Αντίθετος / αντίστροφος</td><td>$α+(-α)=0$</td><td>$α\cdot\dfrac1α=1,\ α\neq0$</td></tr>
+<tr><td>Επιμεριστική</td><td colspan="2">$α(β+γ)=αβ+αγ$</td></tr></tbody></table></div>
+<div class="box def"><div class="box-t mono">Ιδιότητες της ισότητας</div><ul><li>Δύο ισότητες προστίθενται και πολλαπλασιάζονται κατά μέλη.</li><li>$α=β \Leftrightarrow α+γ=β+γ$</li><li>Αν $γ\neq0$: $α=β \Leftrightarrow αγ=βγ$</li><li>$αβ=0 \Leftrightarrow α=0$ ή $β=0$</li><li>$αβ\neq0 \Leftrightarrow α\neq0$ και $β\neq0$</li></ul></div>
+<div class="box warn"><div class="box-t mono">Προσοχή στη διαγραφή</div><p>Από την $αγ=βγ$ περνάς στην $α=β$ <b>μόνο</b> αν ξέρεις ότι $γ\neq0$. Αλλιώς τα φέρνεις όλα στο ίδιο μέλος και παραγοντοποιείς: $γ(α-β)=0$, άρα $γ=0$ ή $α=β$.</p></div>
+<div class="box def"><div class="box-t mono">Δυνάμεις με ακέραιο εκθέτη</div><p>Για $α\neq0$: $\ α^0=1$ και $α^{-ν}=\dfrac1{α^ν}$. Όταν ορίζονται οι δυνάμεις:</p><div class="fg"><span>$α^κ\cdot α^λ=α^{κ+λ}$</span><span>$\dfrac{α^κ}{α^λ}=α^{κ-λ}$</span><span>$(α^κ)^λ=α^{κλ}$</span><span>$α^κβ^κ=(αβ)^κ$</span><span>$\dfrac{α^κ}{β^κ}=\left(\dfrac αβ\right)^κ$</span><span>$\left(\dfrac αβ\right)^{-κ}=\left(\dfrac βα\right)^{κ}$</span></div></div>
+<div class="box def"><div class="box-t mono">Αξιοσημείωτες ταυτότητες</div><div class="fg wide"><span>$(α+β)^2=α^2+2αβ+β^2$</span><span>$(α-β)^2=α^2-2αβ+β^2$</span><span>$α^2-β^2=(α+β)(α-β)$</span><span>$(α+β)^3=α^3+3α^2β+3αβ^2+β^3$</span><span>$(α-β)^3=α^3-3α^2β+3αβ^2-β^3$</span><span>$α^3+β^3=(α+β)(α^2-αβ+β^2)$</span><span>$α^3-β^3=(α-β)(α^2+αβ+β^2)$</span><span>$(α+β+γ)^2=α^2+β^2+γ^2+2αβ+2βγ+2γα$</span></div><p>Πολύ χρήσιμες παραλλαγές: $α^2+β^2=(α+β)^2-2αβ$ και $α^3+β^3=(α+β)^3-3αβ(α+β)$.</p></div>
+<div class="box def"><div class="box-t mono">Αναλογίες</div><p>Όταν οι παρονομαστές δεν μηδενίζονται:</p><ul><li>$\dfrac αβ=\dfrac γδ \Leftrightarrow αδ=βγ$</li><li>$\dfrac αβ=\dfrac γδ \Leftrightarrow \dfrac αγ=\dfrac βδ$</li><li>$\dfrac αβ=\dfrac γδ \Leftrightarrow \dfrac{α+β}β=\dfrac{γ+δ}δ$</li><li>Αν $\dfrac αβ=\dfrac γδ$, τότε και οι δύο λόγοι ισούνται με $\dfrac{α+γ}{β+δ}$</li></ul></div>
+<div class="box def"><div class="box-t mono">Τέσσερις τρόποι να αποδείξεις κάτι</div><ol><li><b>Ευθεία απόδειξη:</b> ξεκινάς από την υπόθεση και φτάνεις βήμα βήμα στο συμπέρασμα.</li><li><b>Με ισοδυναμίες:</b> μετασχηματίζεις τη σχέση με $\Leftrightarrow$ μέχρι κάτι που ισχύει φανερά.</li><li><b>Απαγωγή σε άτοπο:</b> υποθέτεις ότι το συμπέρασμα δεν ισχύει και καταλήγεις σε αντίφαση.</li><li><b>Αντιπαράδειγμα:</b> για να δείξεις ότι κάτι <i>δεν</i> ισχύει πάντα, αρκεί ένα παράδειγμα που το διαψεύδει.</li></ol></div>
+<h3>Μεθοδολογία με λυμένα παραδείγματα</h3>
+<article class="ex"><h4><span class="mono tag">Μέθοδος 1</span>Περιοδικός δεκαδικός σε κλάσμα</h4><p class="how">Πολλαπλασίασε με κατάλληλη δύναμη του 10, ώστε με αφαίρεση να φύγει η περίοδος.</p><div class="q"><b>Παράδειγμα.</b> Να γραφεί ως κλάσμα ο $x=0{,}\overline{27}$.</div><div class="sol"><b>Λύση.</b> Η περίοδος έχει 2 ψηφία, άρα πολλαπλασιάζουμε με $100$: $\;100x=27{,}\overline{27}$. Αφαιρούμε: $100x-x=27$, άρα $99x=27$ και $x=\dfrac{27}{99}=\dfrac3{11}$.</div></article>
+<article class="ex"><h4><span class="mono tag">Μέθοδος 2</span>Παραστάσεις με δυνάμεις</h4><p class="how">Πρώτα φεύγουν οι παρενθέσεις, μετά μαζεύεις τις ίδιες βάσεις. Αντικατάσταση μόνο στο τέλος.</p><div class="q"><b>Παράδειγμα.</b> Να απλοποιηθεί η $A=(x^2y^{-1})^3\cdot(x^{-1}y^2)^2$ και να βρεθεί η τιμή της για $x=-2,\ y=\dfrac18$.</div><div class="sol"><b>Λύση.</b> $A=x^6y^{-3}\cdot x^{-2}y^4=x^{6-2}\,y^{-3+4}=x^4y$.<br>Για τις τιμές που δίνονται: $A=(-2)^4\cdot\dfrac18=\dfrac{16}8=2$.</div></article>
+<article class="ex"><h4><span class="mono tag">Μέθοδος 3</span>Γρήγοροι υπολογισμοί με ταυτότητες</h4><p class="how">Ψάξε για διαφορά τετραγώνων ή για αριθμούς κοντά σε «στρογγυλό».</p><div class="q"><b>Παράδειγμα.</b> Να υπολογιστούν χωρίς κομπιουτεράκι: i) $2026^2-2024^2$ &nbsp; ii) $98\cdot102$.</div><div class="sol"><b>Λύση.</b> i) $(2026-2024)(2026+2024)=2\cdot4050=8100$.<br>ii) $(100-2)(100+2)=100^2-2^2=9996$.</div></article>
+<article class="ex"><h4><span class="mono tag">Μέθοδος 4</span>Απλοποίηση κλασμάτων</h4><p class="how">Περιορισμοί → παραγοντοποίηση αριθμητή και παρονομαστή → διαγραφή κοινών <b>παραγόντων</b> (ποτέ προσθετέων).</p><div class="q"><b>Παράδειγμα.</b> Να απλοποιηθεί η $\dfrac{x^3-4x}{x^2-2x}$.</div><div class="sol"><b>Λύση.</b> Πρέπει $x^2-2x\neq0$, δηλαδή $x(x-2)\neq0$, άρα $x\neq0$ και $x\neq2$. Τότε$$\frac{x^3-4x}{x^2-2x}=\frac{x(x-2)(x+2)}{x(x-2)}=x+2.$$</div></article>
+<article class="ex"><h4><span class="mono tag">Μέθοδος 5</span>Όταν ξέρεις άθροισμα και γινόμενο</h4><p class="how">Δεν χρειάζεται να βρεις τα $α,β$. Εκφράζεις τα πάντα με το $α+β$ και το $αβ$.</p><div class="q"><b>Παράδειγμα.</b> Αν $α+β=5$ και $αβ=3$, να βρεθούν τα $α^2+β^2$, $α^3+β^3$ και $(α-β)^2$.</div><div class="sol"><b>Λύση.</b> $α^2+β^2=(α+β)^2-2αβ=25-6=19$.<br>$α^3+β^3=(α+β)^3-3αβ(α+β)=125-45=80$.<br>$(α-β)^2=α^2+β^2-2αβ=19-6=13$.</div></article>
+<article class="ex"><h4><span class="mono tag">Μέθοδος 6</span>Ευθεία απόδειξη με ακεραίους</h4><p class="how">Άρτιος: $2κ$. Περιττός: $2κ+1$. Πολλαπλάσιο του 7: $7κ$. Γράψε τους αριθμούς έτσι και κάνε πράξεις.</p><div class="q"><b>Παράδειγμα.</b> Να δειχθεί ότι η διαφορά των τετραγώνων δύο διαδοχικών περιττών είναι πολλαπλάσιο του 8.</div><div class="sol"><b>Λύση.</b> Οι διαδοχικοί περιττοί γράφονται $2κ-1$ και $2κ+1$, με $κ$ ακέραιο. Τότε$$(2κ+1)^2-(2κ-1)^2=\big[(2κ+1)-(2κ-1)\big]\big[(2κ+1)+(2κ-1)\big]=2\cdot4κ=8κ.$$</div></article>
+<article class="ex"><h4><span class="mono tag">Μέθοδος 7</span>Ίσοι λόγοι</h4><p class="how">Θέσε τους ίσους λόγους $=λ$ και γράψε όλα τα γράμματα με το $λ$.</p><div class="q"><b>Παράδειγμα.</b> Αν $\dfrac x2=\dfrac y3=\dfrac z5$ και $x+y+z=40$, να βρεθούν τα $x,y,z$.</div><div class="sol"><b>Λύση.</b> Θέτουμε τους λόγους ίσους με $λ$: $x=2λ,\ y=3λ,\ z=5λ$. Άρα $10λ=40$, $λ=4$ και $x=8,\ y=12,\ z=20$.</div></article>
+<article class="ex"><h4><span class="mono tag">Μέθοδος 8</span>Απαγωγή σε άτοπο</h4><p class="how">Υπόθεσε το αντίθετο και λύσε ως προς αυτό που ξέρεις ότι είναι άρρητο.</p><div class="q"><b>Παράδειγμα.</b> Να δειχθεί ότι ο $5-2\sqrt2$ είναι άρρητος (δίνεται ότι ο $\sqrt2$ είναι άρρητος).</div><div class="sol"><b>Λύση.</b> Έστω ότι $5-2\sqrt2=ρ$ με $ρ$ ρητό. Τότε $\sqrt2=\dfrac{5-ρ}2$. Το δεύτερο μέλος είναι ρητός, ως αποτέλεσμα πράξεων μεταξύ ρητών, άρα και ο $\sqrt2$ θα ήταν ρητός. Άτοπο. Επομένως ο $5-2\sqrt2$ είναι άρρητος.</div></article>
+<h3>Συχνά λάθη</h3>
+<ul class="err"><li>$(α+β)^2\neq α^2+β^2$. Λείπει το $2αβ$.</li><li>$-2^4=-16$, ενώ $(-2)^4=16$.</li><li>$\dfrac{α+γ}{β+γ}$: το $γ$ <b>δεν</b> διαγράφεται, γιατί είναι προσθετέος.</li><li>Από $α^2=β^2$ προκύπτει $α=β$ <b>ή</b> $α=-β$.</li></ul>
+<h3>Σωστό ή Λάθος;</h3>
+<div class="quiz">
+<div class="qz" data-a="Λ"><p>Για κάθε $α,β$: $α^2=β^2\Leftrightarrow α=β$.</p><div class="qb"><button type="button" data-v="Σ">Σωστό</button><button type="button" data-v="Λ">Λάθος</button></div><p class="why" role="status" hidden><b></b> Αντιπαράδειγμα: $(-3)^2=3^2$, αλλά $-3\neq3$.</p></div>
+<div class="qz" data-a="Λ"><p>Αν $αγ=βγ$, τότε πάντα $α=β$.</p><div class="qb"><button type="button" data-v="Σ">Σωστό</button><button type="button" data-v="Λ">Λάθος</button></div><p class="why" role="status" hidden><b></b> Για $γ=0$ ισχύει $αγ=βγ$ για οποιαδήποτε $α,β$.</p></div>
+<div class="qz" data-a="Σ"><p>$αβ\neq0 \Leftrightarrow α\neq0$ και $β\neq0$.</p><div class="qb"><button type="button" data-v="Σ">Σωστό</button><button type="button" data-v="Λ">Λάθος</button></div><p class="why" role="status" hidden><b></b> Είναι άμεση συνέπεια της $αβ=0\Leftrightarrow α=0$ ή $β=0$.</p></div>
+<div class="qz" data-a="Λ"><p>Το άθροισμα δύο άρρητων είναι πάντα άρρητος.</p><div class="qb"><button type="button" data-v="Σ">Σωστό</button><button type="button" data-v="Λ">Λάθος</button></div><p class="why" role="status" hidden><b></b> Αντιπαράδειγμα: $\sqrt2+(-\sqrt2)=0$, που είναι ρητός.</p></div>
+<div class="qz" data-a="Λ"><p>$(2^3)^2=2^5$.</p><div class="qb"><button type="button" data-v="Σ">Σωστό</button><button type="button" data-v="Λ">Λάθος</button></div><p class="why" role="status" hidden><b></b> Οι εκθέτες πολλαπλασιάζονται: $(2^3)^2=2^6=64$.</p></div>
+</div>
+<h3>Ασκήσεις</h3>
+<h4 class="lvl mono">Για ζέσταμα</h4>
+<div class="ask"><div class="askn">2.1.1</div><div><div>Να γραφούν ως κλάσματα: i) $0{,}\overline4$ &nbsp; ii) $1{,}\overline{36}$ &nbsp; iii) $0{,}1\overline6$</div><details class="hint"><summary>Υπόδειξη</summary><p>Στο iii) πάρε τα $100x$ και $10x$, ώστε να έχουν την ίδια περίοδο.</p></details><details class="soln"><summary>Λύση</summary><div><ol class="r"><li>$10x-x=4$, άρα $x=\dfrac49$.</li><li>$100x-x=135$, άρα $x=\dfrac{135}{99}=\dfrac{15}{11}$.</li><li>$100x-10x=16{,}\overline6-1{,}\overline6=15$, άρα $x=\dfrac{15}{90}=\dfrac16$.</li></ol></div></details></div></div>
+<div class="ask"><div class="askn">2.1.2</div><div><div>Να απλοποιηθεί η $A=(x^3y^{-2})^2:(x^{-1}y)^{-3}$ και να βρεθεί η τιμή της για $x=-2,\ y=4$.</div><details class="hint"><summary>Υπόδειξη</summary><p>Βγάλε πρώτα τις παρενθέσεις. Στη διαίρεση οι εκθέτες αφαιρούνται.</p></details><details class="soln"><summary>Λύση</summary><div>$A=x^6y^{-4}:(x^3y^{-3})=x^{3}y^{-1}=\dfrac{x^3}y$. Για $x=-2,\ y=4$: $A=\dfrac{-8}4=-2$.</div></details></div></div>
+<div class="ask"><div class="askn">2.1.3</div><div><div>Να υπολογιστούν με ταυτότητες: i) $505^2-495^2$ &nbsp; ii) $203\cdot197$ &nbsp; iii) $1001^2$</div><details class="hint"><summary>Υπόδειξη</summary><p>$203=200+3$ και $197=200-3$.</p></details><details class="soln"><summary>Λύση</summary><div><ol class="r"><li>$10\cdot1000=10\,000$</li><li>$200^2-3^2=39\,991$</li><li>$(1000+1)^2=1\,000\,000+2000+1=1\,002\,001$</li></ol></div></details></div></div>
+<div class="ask"><div class="askn">2.1.4</div><div><div>Αν $\dfrac αβ=\dfrac34$: i) να βρεθούν τα $α,β$ όταν $α+β=35$, ii) να βρεθεί η τιμή του $\dfrac{2α+β}{3β-α}$.</div><details class="hint"><summary>Υπόδειξη</summary><p>Θέσε $α=3λ$ και $β=4λ$.</p></details><details class="soln"><summary>Λύση</summary><div><ol class="r"><li>$7λ=35$, άρα $λ=5$ και $α=15,\ β=20$.</li><li>$\dfrac{6λ+4λ}{12λ-3λ}=\dfrac{10λ}{9λ}=\dfrac{10}9$</li></ol></div></details></div></div>
+<h4 class="lvl mono">Επίπεδο εξέτασης</h4>
+<div class="ask"><div class="askn">2.1.5</div><div><div>i) Να δειχθεί ότι $(α+2β)^2-(α-2β)^2=8αβ$. ii) Να υπολογιστεί το $\left(125+\dfrac1{125}\right)^2-\left(125-\dfrac1{125}\right)^2$.</div><details class="hint"><summary>Υπόδειξη</summary><p>Στο ii) διάλεξε $α=125$ και $2β=\dfrac1{125}$.</p></details><details class="soln"><summary>Λύση</summary><div><ol class="r"><li>$α^2+4αβ+4β^2-(α^2-4αβ+4β^2)=8αβ$.</li><li>Με $α=125,\ β=\dfrac1{250}$: $\;8\cdot125\cdot\dfrac1{250}=4$.</li></ol></div></details></div></div>
+<div class="ask"><div class="askn">2.1.6</div><div><div>Να απλοποιηθούν: i) $\dfrac{x^2-9}{x^2-6x+9}$ &nbsp; ii) $\dfrac{x^3-8}{x^2-4}$ &nbsp; iii) $\dfrac{α^2-αβ}{α^2-β^2}$</div><details class="hint"><summary>Υπόδειξη</summary><p>Γράψε πρώτα τους περιορισμούς. Το $x^3-8$ είναι διαφορά κύβων.</p></details><details class="soln"><summary>Λύση</summary><div><ol class="r"><li>Για $x\neq3$: $\dfrac{(x-3)(x+3)}{(x-3)^2}=\dfrac{x+3}{x-3}$</li><li>Για $x\neq\pm2$: $\dfrac{(x-2)(x^2+2x+4)}{(x-2)(x+2)}=\dfrac{x^2+2x+4}{x+2}$</li><li>Για $α\neq\pmβ$: $\dfrac{α(α-β)}{(α-β)(α+β)}=\dfrac α{α+β}$</li></ol></div></details></div></div>
+<div class="ask"><div class="askn">2.1.7</div><div><div>Αν $α+\dfrac1α=3$, να βρεθούν τα $α^2+\dfrac1{α^2}$ και $α^3+\dfrac1{α^3}$.</div><details class="hint"><summary>Υπόδειξη</summary><p>Ύψωσε στο τετράγωνο και στον κύβο. Το γινόμενο $α\cdot\dfrac1α$ κάνει 1.</p></details><details class="soln"><summary>Λύση</summary><div>$α^2+\dfrac1{α^2}=\left(α+\dfrac1α\right)^2-2=9-2=7$.<br>$α^3+\dfrac1{α^3}=\left(α+\dfrac1α\right)^3-3\left(α+\dfrac1α\right)=27-9=18$.</div></details></div></div>
+<div class="ask"><div class="askn">2.1.8</div><div><div>Αν $ν$ φυσικός, να δειχθεί ότι ο $3^ν+3^{ν+1}+3^{ν+2}$ είναι πολλαπλάσιο του 13.</div><details class="hint"><summary>Υπόδειξη</summary><p>Βγάλε κοινό παράγοντα το $3^ν$.</p></details><details class="soln"><summary>Λύση</summary><div>$3^ν(1+3+9)=13\cdot3^ν$, που είναι πολλαπλάσιο του 13, αφού ο $3^ν$ είναι ακέραιος.</div></details></div></div>
+<div class="ask"><div class="askn">2.1.9</div><div><div>Να δειχθεί ότι το γινόμενο δύο περιττών αριθμών είναι περιττός.</div><details class="hint"><summary>Υπόδειξη</summary><p>Γράψε τους αριθμούς $2κ+1$ και $2λ+1$.</p></details><details class="soln"><summary>Λύση</summary><div>$(2κ+1)(2λ+1)=4κλ+2κ+2λ+1=2(2κλ+κ+λ)+1$, δηλαδή περιττός.</div></details></div></div>
+<h4 class="lvl mono">Για απαιτητικούς</h4>
+<div class="ask"><div class="askn">2.1.10</div><div><div>Αν $α+β+γ=0$, να δειχθεί ότι $α^2+β^2+γ^2=-2(αβ+βγ+γα)$.</div><details class="hint"><summary>Υπόδειξη</summary><p>Ύψωσε την $α+β+γ=0$ στο τετράγωνο.</p></details><details class="soln"><summary>Λύση</summary><div>$0=(α+β+γ)^2=α^2+β^2+γ^2+2(αβ+βγ+γα)$, από όπου προκύπτει το ζητούμενο.</div></details></div></div>
+<div class="ask"><div class="askn">2.1.11</div><div><div>i) Να δειχθεί ότι, αν ο $ν^2$ είναι πολλαπλάσιο του 3, τότε και ο ακέραιος $ν$ είναι πολλαπλάσιο του 3. ii) Να δειχθεί ότι ο $\sqrt3$ είναι άρρητος.</div><details class="hint"><summary>Υπόδειξη</summary><p>Άτοπο και στα δύο. Ένας ακέραιος που δεν είναι πολλαπλάσιο του 3 γράφεται $3κ+1$ ή $3κ-1$.</p></details><details class="soln"><summary>Λύση</summary><div><ol class="r"><li>Έστω ότι ο $ν$ δεν είναι πολλαπλάσιο του 3. Τότε $ν=3κ\pm1$ και $ν^2=9κ^2\pm6κ+1=3(3κ^2\pm2κ)+1$, που δεν είναι πολλαπλάσιο του 3. Άτοπο.</li><li>Έστω $\sqrt3=\dfrac κλ$ με το κλάσμα ανάγωγο. Τότε $κ^2=3λ^2$, άρα από το i) $κ=3μ$. Οπότε $9μ^2=3λ^2$, δηλαδή $λ^2=3μ^2$, άρα και ο $λ$ είναι πολλαπλάσιο του 3. Το κλάσμα δεν είναι ανάγωγο. Άτοπο.</li></ol></div></details></div></div>
+<div class="ask"><div class="askn">2.1.12</div><div><div>Βρες το λάθος. Έστω $α=β\neq0$. Τότε: $α^2=αβ$, $\;α^2-β^2=αβ-β^2$, $\;(α-β)(α+β)=β(α-β)$, $\;α+β=β$, $\;2β=β$, $\;2=1$.</div><details class="hint"><summary>Υπόδειξη</summary><p>Σε ποιο βήμα διαγράφηκε παράγοντας, και πόσο κάνει αυτός;</p></details><details class="soln"><summary>Λύση</summary><div>Στο βήμα από $(α-β)(α+β)=β(α-β)$ σε $α+β=β$ διαγράψαμε το $α-β$, που είναι $0$ αφού $α=β$. Η διαγραφή δεν επιτρέπεται.</div></details></div></div>
+<h3>Πού θα τα βρεις στο σχολικό</h3>
+<div class="tw"><table><thead><tr><th>Ασκήσεις του βιβλίου</th><th>Τι χρειάζεσαι από εδώ</th></tr></thead><tbody><tr><td>Α΄ 1, 2</td><td>Μέθοδος 2 (δυνάμεις)</td></tr><tr><td>Α΄ 3, 4, 5</td><td>Μέθοδος 3 (υπολογισμοί με ταυτότητες)</td></tr><tr><td>Α΄ 6, 7</td><td>Μέθοδος 6 (ευθεία απόδειξη)</td></tr><tr><td>Β΄ 1, 2, 3, 4</td><td>Μέθοδος 4 (απλοποίηση)</td></tr><tr><td>Β΄ 5, 6</td><td>Μέθοδοι 5 και 7, ταυτότητες</td></tr><tr><td>Β΄ 7</td><td>Μέθοδος 8 (άτοπο)</td></tr></tbody></table></div>
+</section>
+<section id="s22"><div class="sec-h"><span class="mono">Παράγραφος 2.2</span><h2>Διάταξη πραγματικών αριθμών</h2><p>Πότε ένας αριθμός είναι μεγαλύτερος από άλλον, ποιες πράξεις «αντέχουν» οι ανισότητες και τι είναι τα διαστήματα.</p></div>
+<h3>Θεωρία</h3>
+<div class="box def"><div class="box-t mono">Ορισμός</div><p>$α\gt β \Leftrightarrow α-β\gt 0$. Πάνω στον άξονα, ο $α$ βρίσκεται δεξιότερα από τον $β$.</p><p>Αυτός ο ορισμός είναι και η βασική μέθοδος: για να συγκρίνεις δύο παραστάσεις, βρες το πρόσημο της διαφοράς τους.</p></div>
+<div class="box def"><div class="box-t mono">Πρόσημα και τετράγωνα</div><ul><li>$α,β$ ομόσημοι $\Leftrightarrow αβ\gt 0 \Leftrightarrow \dfrac αβ\gt 0$</li><li>$α,β$ ετερόσημοι $\Leftrightarrow αβ\lt 0 \Leftrightarrow \dfrac αβ\lt 0$</li><li>$α^2\ge0$ για κάθε $α$, με ισότητα μόνο όταν $α=0$</li><li>$α^2+β^2=0 \Leftrightarrow α=0$ και $β=0$</li><li>$α^2+β^2\gt 0 \Leftrightarrow α\neq0$ ή $β\neq0$</li></ul></div>
+<div class="box def"><div class="box-t mono">Ιδιότητες των ανισοτήτων</div><ol><li>Αν $α\gt β$ και $β\gt γ$, τότε $α\gt γ$.</li><li>$α\gt β \Leftrightarrow α+γ\gt β+γ$</li><li>Αν $γ\gt 0$: $α\gt β\Leftrightarrow αγ\gt βγ$. Αν $γ\lt 0$: $α\gt β\Leftrightarrow αγ\lt βγ$ (<b>αλλάζει η φορά</b>).</li><li>Αν $α\gt β$ και $γ\gt δ$, τότε $α+γ\gt β+δ$.</li><li>Για θετικούς: αν $α\gt β$ και $γ\gt δ$, τότε $αγ\gt βδ$.</li><li>Για θετικούς $α,β$ και θετικό ακέραιο $ν$: $α\gt β\Leftrightarrow α^ν\gt β^ν$ και $α=β\Leftrightarrow α^ν=β^ν$.</li><li>Για ομόσημους $α,β$: $α\lt β\Leftrightarrow \dfrac1α\gt \dfrac1β$.</li></ol></div>
+<div class="box warn"><div class="box-t mono">Τι δεν επιτρέπεται</div><p>Ποτέ δεν <b>αφαιρούμε</b> ούτε <b>διαιρούμε</b> ανισότητες κατά μέλη. Είναι $9\gt 8$ και $5\gt 1$, όμως $9-5\lt 8-1$. Είναι $12\gt 10$ και $4\gt 2$, όμως $\dfrac{12}4\lt \dfrac{10}2$.</p><p>Αντί γι’ αυτό γράφουμε $x-y=x+(-y)$ και $\dfrac xy=x\cdot\dfrac1y$.</p></div>
+<div class="box def"><div class="box-t mono">Δύο ανισότητες που αξίζει να θυμάσαι</div><p>$α^2+β^2\ge2αβ$ για κάθε $α,β$, με ισότητα μόνο όταν $α=β$.</p><p>$α+\dfrac1α\ge2$ για κάθε $α\gt 0$, με ισότητα μόνο όταν $α=1$.</p></div>
+<p><b>Διαστήματα.</b> Η αγκύλη $[\,$ περιέχει το άκρο (γεμάτη κουκκίδα), η παρένθεση $(\,$ δεν το περιέχει (κενή κουκκίδα). Στο άπειρο μπαίνει πάντα παρένθεση.</p>
+<div class="tw"><table><thead><tr><th>Ανισότητα</th><th>Διάστημα</th><th>Στον άξονα</th></tr></thead><tbody><tr><td>$α\le x\leβ$</td><td>$[α,β]$</td><td><svg viewBox="0 0 160 26" class="iv" role="img" aria-label="Αναπαράσταση του διαστήματος στον άξονα"><line x1="4" y1="13" x2="156" y2="13" class="ax"/><line x1="40" y1="13" x2="120" y2="13" class="on"/><circle cx="40" cy="13" r="5" class="f"/><circle cx="120" cy="13" r="5" class="f"/></svg></td></tr><tr><td>$α\le x\lt β$</td><td>$[α,β)$</td><td><svg viewBox="0 0 160 26" class="iv" role="img" aria-label="Αναπαράσταση του διαστήματος στον άξονα"><line x1="4" y1="13" x2="156" y2="13" class="ax"/><line x1="40" y1="13" x2="120" y2="13" class="on"/><circle cx="40" cy="13" r="5" class="f"/><circle cx="120" cy="13" r="5" class="o"/></svg></td></tr><tr><td>$α\lt  x\leβ$</td><td>$(α,β]$</td><td><svg viewBox="0 0 160 26" class="iv" role="img" aria-label="Αναπαράσταση του διαστήματος στον άξονα"><line x1="4" y1="13" x2="156" y2="13" class="ax"/><line x1="40" y1="13" x2="120" y2="13" class="on"/><circle cx="40" cy="13" r="5" class="o"/><circle cx="120" cy="13" r="5" class="f"/></svg></td></tr><tr><td>$α\lt  x\lt β$</td><td>$(α,β)$</td><td><svg viewBox="0 0 160 26" class="iv" role="img" aria-label="Αναπαράσταση του διαστήματος στον άξονα"><line x1="4" y1="13" x2="156" y2="13" class="ax"/><line x1="40" y1="13" x2="120" y2="13" class="on"/><circle cx="40" cy="13" r="5" class="o"/><circle cx="120" cy="13" r="5" class="o"/></svg></td></tr><tr><td>$x\geα$</td><td>$[α,+\infty)$</td><td><svg viewBox="0 0 160 26" class="iv" role="img" aria-label="Αναπαράσταση του διαστήματος στον άξονα"><line x1="4" y1="13" x2="156" y2="13" class="ax"/><line x1="40" y1="13" x2="156" y2="13" class="on"/><circle cx="40" cy="13" r="5" class="f"/></svg></td></tr><tr><td>$x\gt α$</td><td>$(α,+\infty)$</td><td><svg viewBox="0 0 160 26" class="iv" role="img" aria-label="Αναπαράσταση του διαστήματος στον άξονα"><line x1="4" y1="13" x2="156" y2="13" class="ax"/><line x1="40" y1="13" x2="156" y2="13" class="on"/><circle cx="40" cy="13" r="5" class="o"/></svg></td></tr><tr><td>$x\leβ$</td><td>$(-\infty,β]$</td><td><svg viewBox="0 0 160 26" class="iv" role="img" aria-label="Αναπαράσταση του διαστήματος στον άξονα"><line x1="4" y1="13" x2="156" y2="13" class="ax"/><line x1="4" y1="13" x2="120" y2="13" class="on"/><circle cx="120" cy="13" r="5" class="f"/></svg></td></tr><tr><td>$x\lt β$</td><td>$(-\infty,β)$</td><td><svg viewBox="0 0 160 26" class="iv" role="img" aria-label="Αναπαράσταση του διαστήματος στον άξονα"><line x1="4" y1="13" x2="156" y2="13" class="ax"/><line x1="4" y1="13" x2="120" y2="13" class="on"/><circle cx="120" cy="13" r="5" class="o"/></svg></td></tr></tbody></table></div>
+<h3>Μεθοδολογία με λυμένα παραδείγματα</h3>
+<article class="ex"><h4><span class="mono tag">Μέθοδος 1</span>Σύγκριση με τη διαφορά</h4><p class="how">Σχημάτισε τη διαφορά και φέρε τη σε μορφή που φαίνεται το πρόσημο (τέλειο τετράγωνο ή γινόμενο).</p><div class="q"><b>Παράδειγμα.</b> Να συγκριθούν οι $A=x^2+5$ και $B=4x$.</div><div class="sol"><b>Λύση.</b> $A-B=x^2-4x+5=(x^2-4x+4)+1=(x-2)^2+1\gt 0$. Άρα $A\gt B$ για κάθε πραγματικό $x$.</div></article>
+<article class="ex"><h4><span class="mono tag">Μέθοδος 2</span>Απόδειξη ανισότητας με ισοδυναμίες</h4><p class="how">Όλα στο πρώτο μέλος και ψάξε τέλειο τετράγωνο.</p><div class="q"><b>Παράδειγμα.</b> Να δειχθεί ότι $α^2+4β^2\ge4αβ$. Πότε ισχύει η ισότητα;</div><div class="sol"><b>Λύση.</b> $α^2+4β^2\ge4αβ \Leftrightarrow α^2-4αβ+4β^2\ge0 \Leftrightarrow (α-2β)^2\ge0$, που ισχύει.<br>Η ισότητα ισχύει μόνο όταν $α-2β=0$, δηλαδή $α=2β$.</div></article>
+<article class="ex"><h4><span class="mono tag">Μέθοδος 3</span>Άθροισμα τετραγώνων ίσο με μηδέν</h4><p class="how">Σπάσε τον σταθερό όρο ώστε να συμπληρωθούν δύο τέλεια τετράγωνα.</p><div class="q"><b>Παράδειγμα.</b> Να βρεθούν τα $x,y$ αν $x^2+y^2-6x+2y+10=0$.</div><div class="sol"><b>Λύση.</b> Χωρίζουμε το $10=9+1$: $(x^2-6x+9)+(y^2+2y+1)=0$, δηλαδή $(x-3)^2+(y+1)^2=0$. Άρα $x=3$ και $y=-1$.</div></article>
+<article class="ex"><h4><span class="mono tag">Μέθοδος 4</span>Όρια παράστασης</h4><p class="how">Φτιάξε ξεχωριστά κάθε όρο και μετά <b>μόνο</b> πρόσθεσε ή πολλαπλασίασε (θετικούς). Με αρνητικό συντελεστή αλλάζει η φορά.</p><div class="q"><b>Παράδειγμα.</b> Αν $2\lt x\lt 5$ και $1\lt y\lt 3$, μεταξύ ποιων τιμών βρίσκονται τα: i) $x+y$ &nbsp; ii) $x-y$ &nbsp; iii) $xy$ &nbsp; iv) $\dfrac xy$ &nbsp; v) $2x-3y+1$;</div><div class="sol"><b>Λύση.</b> <ol class="r"><li>Προσθέτουμε κατά μέλη: $3\lt x+y\lt 8$.</li><li>Από $1\lt y\lt 3$ έχουμε $-3\lt -y\lt -1$. Προσθέτουμε: $-1\lt x-y\lt 4$.</li><li>Όλα είναι θετικά, άρα πολλαπλασιάζουμε: $2\lt xy\lt 15$.</li><li>$\dfrac13\lt \dfrac1y\lt 1$, άρα $\dfrac23\lt \dfrac xy\lt 5$.</li><li>$4\lt 2x\lt 10$ και $-9\lt -3y\lt -3$. Άρα $-5\lt 2x-3y\lt 7$ και $-4\lt 2x-3y+1\lt 8$.</li></ol></div></article>
+<article class="ex"><h4><span class="mono tag">Μέθοδος 5</span>Ανισότητες με κλάσματα</h4><p class="how">Διώχνεις παρονομαστές μόνο αν ξέρεις το πρόσημό τους. Γράψε το ρητά στη λύση.</p><div class="q"><b>Παράδειγμα.</b> Αν $α\gt β\gt 0$, να δειχθεί ότι $\dfrac α{α+2}\gt \dfrac β{β+2}$.</div><div class="sol"><b>Λύση.</b> Επειδή $α+2\gt 0$ και $β+2\gt 0$: $\dfrac α{α+2}\gt \dfrac β{β+2} \Leftrightarrow α(β+2)\gt β(α+2) \Leftrightarrow αβ+2α\gt αβ+2β \Leftrightarrow α\gt β$, που ισχύει.</div></article>
+<article class="ex"><h4><span class="mono tag">Μέθοδος 6</span>Ανισότητες που κρύβουν γινόμενο</h4><p class="how">Φέρ’ τα όλα σε ένα μέλος, παραγοντοποίησε με ομαδοποίηση και δες τα πρόσημα από την υπόθεση.</p><div class="q"><b>Παράδειγμα.</b> Αν $α\gt 2\gt β$, να δειχθεί ότι $2α+2β\gt 4+αβ$.</div><div class="sol"><b>Λύση.</b> $2α+2β\gt 4+αβ \Leftrightarrow αβ-2α-2β+4\lt 0 \Leftrightarrow α(β-2)-2(β-2)\lt 0 \Leftrightarrow (α-2)(β-2)\lt 0$, που ισχύει γιατί $α-2\gt 0$ και $β-2\lt 0$.</div></article>
+<article class="ex"><h4><span class="mono tag">Μέθοδος 7</span>Τομή και ένωση διαστημάτων</h4><p class="how">Σχεδίασε τα δύο διαστήματα στον ίδιο άξονα και έλεγξε χωριστά κάθε άκρο.</p><div class="q"><b>Παράδειγμα.</b> Αν $Α=[-1,4)$ και $Β=(2,6]$, να βρεθούν τα $Α\capΒ$ και $Α\cupΒ$.</div><div class="sol"><b>Λύση.</b> Στην τομή είναι όσοι ανήκουν και στα δύο: $Α\capΒ=(2,4)$. Στην ένωση όσοι ανήκουν σε ένα τουλάχιστον: $Α\cupΒ=[-1,6]$.</div></article>
+<h3>Συχνά λάθη</h3>
+<ul class="err"><li>Πολλαπλασιασμός με αρνητικό χωρίς αλλαγή φοράς.</li><li>Πολλαπλασιασμός με $x$ χωρίς να ξέρεις το πρόσημό του.</li><li>Ύψωση στο τετράγωνο με αρνητικούς: $-3\lt 2$, αλλά $9\gt 4$.</li><li>Το $+\infty$ δεν είναι αριθμός, οπότε δεν γράφουμε $[3,+\infty]$.</li></ul>
+<h3>Σωστό ή Λάθος;</h3>
+<div class="quiz">
+<div class="qz" data-a="Λ"><p>Αν $α\gt β$, τότε $α^2\gt β^2$.</p><div class="qb"><button type="button" data-v="Σ">Σωστό</button><button type="button" data-v="Λ">Λάθος</button></div><p class="why" role="status" hidden><b></b> Ισχύει για θετικούς. Αντιπαράδειγμα: $1\gt -2$, αλλά $1\lt 4$.</p></div>
+<div class="qz" data-a="Λ"><p>Αν $α\gt β$ και $γ\gt δ$, τότε $α-γ\gt β-δ$.</p><div class="qb"><button type="button" data-v="Σ">Σωστό</button><button type="button" data-v="Λ">Λάθος</button></div><p class="why" role="status" hidden><b></b> Δεν αφαιρούμε κατά μέλη: $9\gt 8$ και $5\gt 1$, αλλά $4\lt 7$.</p></div>
+<div class="qz" data-a="Σ"><p>$α^2+β^2\gt 0 \Leftrightarrow α\neq0$ ή $β\neq0$.</p><div class="qb"><button type="button" data-v="Σ">Σωστό</button><button type="button" data-v="Λ">Λάθος</button></div><p class="why" role="status" hidden><b></b> Αρκεί ένας από τους δύο να μην είναι μηδέν.</p></div>
+<div class="qz" data-a="Λ"><p>$α+\dfrac1α\ge2$ για κάθε $α\neq0$.</p><div class="qb"><button type="button" data-v="Σ">Σωστό</button><button type="button" data-v="Λ">Λάθος</button></div><p class="why" role="status" hidden><b></b> Χρειάζεται $α\gt 0$. Για $α=-1$ το άθροισμα είναι $-2$.</p></div>
+<div class="qz" data-a="Λ"><p>Ο αριθμός $-2$ ανήκει στο $(-2,3]$.</p><div class="qb"><button type="button" data-v="Σ">Σωστό</button><button type="button" data-v="Λ">Λάθος</button></div><p class="why" role="status" hidden><b></b> Η παρένθεση σημαίνει ότι το άκρο $-2$ δεν περιέχεται.</p></div>
+</div>
+<h3>Ασκήσεις</h3>
+<h4 class="lvl mono">Για ζέσταμα</h4>
+<div class="ask"><div class="askn">2.2.1</div><div><div>Να γραφούν ως διαστήματα: i) $-3\le x\lt 2$ &nbsp; ii) $x\gt 5$ &nbsp; iii) $x\le-1$ &nbsp; iv) $0\lt x\lt 7$</div><details class="hint"><summary>Υπόδειξη</summary><p>Το $\le$ δίνει αγκύλη, το $\lt $ παρένθεση.</p></details><details class="soln"><summary>Λύση</summary><div><ol class="r"><li>$[-3,2)$</li><li>$(5,+\infty)$</li><li>$(-\infty,-1]$</li><li>$(0,7)$</li></ol></div></details></div></div>
+<div class="ask"><div class="askn">2.2.2</div><div><div>Να συγκριθούν: i) $α^2+10$ και $6α$ &nbsp; ii) $(α+1)(α+5)$ και $(α+3)^2$</div><details class="hint"><summary>Υπόδειξη</summary><p>Βρες το πρόσημο της διαφοράς.</p></details><details class="soln"><summary>Λύση</summary><div><ol class="r"><li>$α^2-6α+10=(α-3)^2+1\gt 0$, άρα $α^2+10\gt 6α$.</li><li>$α^2+6α+5-(α^2+6α+9)=-4\lt 0$, άρα $(α+1)(α+5)\lt (α+3)^2$.</li></ol></div></details></div></div>
+<div class="ask"><div class="askn">2.2.3</div><div><div>Αν $-1\lt x\lt 2$ και $3\lt y\lt 4$, να βρεθούν τα όρια των: i) $x+y$ &nbsp; ii) $x-y$ &nbsp; iii) $3x-2y+5$</div><details class="hint"><summary>Υπόδειξη</summary><p>Φτιάξε πρώτα τα $-y$ και $-2y$, αλλάζοντας φορά.</p></details><details class="soln"><summary>Λύση</summary><div><ol class="r"><li>$2\lt x+y\lt 6$</li><li>$-4\lt -y\lt -3$, άρα $-5\lt x-y\lt -1$.</li><li>$-3\lt 3x\lt 6$ και $-8\lt -2y\lt -6$, άρα $-11\lt 3x-2y\lt 0$ και $-6\lt 3x-2y+5\lt 5$.</li></ol></div></details></div></div>
+<h4 class="lvl mono">Επίπεδο εξέτασης</h4>
+<div class="ask"><div class="askn">2.2.4</div><div><div>Να δειχθεί ότι και να βρεθεί πότε ισχύει η ισότητα: i) $α^2+16\ge8α$ &nbsp; ii) $4α^2+1\ge4α$ &nbsp; iii) $α^2+β^2+2\ge2(α+β)$</div><details class="hint"><summary>Υπόδειξη</summary><p>Στο iii) μοίρασε το $2=1+1$.</p></details><details class="soln"><summary>Λύση</summary><div><ol class="r"><li>$(α-4)^2\ge0$, ισότητα για $α=4$.</li><li>$(2α-1)^2\ge0$, ισότητα για $α=\dfrac12$.</li><li>$(α-1)^2+(β-1)^2\ge0$, ισότητα για $α=β=1$.</li></ol></div></details></div></div>
+<div class="ask"><div class="askn">2.2.5</div><div><div>Να βρεθούν τα $x,y$: i) $(x+4)^2+(2y-6)^2=0$ &nbsp; ii) $x^2+y^2+8x-10y+41=0$ &nbsp; iii) $4x^2+y^2-4x+6y+10=0$</div><details class="hint"><summary>Υπόδειξη</summary><p>$41=16+25$ και $10=1+9$.</p></details><details class="soln"><summary>Λύση</summary><div><ol class="r"><li>$x=-4,\ y=3$</li><li>$(x+4)^2+(y-5)^2=0$, άρα $x=-4,\ y=5$.</li><li>$(2x-1)^2+(y+3)^2=0$, άρα $x=\dfrac12,\ y=-3$.</li></ol></div></details></div></div>
+<div class="ask"><div class="askn">2.2.6</div><div><div>Ορθογώνιο έχει πλευρές $3\le x\le4$ και $5\le y\le7$. Να βρεθούν τα όρια: i) της περιμέτρου και του εμβαδού, ii) της περιμέτρου και του εμβαδού, αν η $x$ αυξηθεί κατά 1 και η $y$ μειωθεί κατά 2.</div><details class="hint"><summary>Υπόδειξη</summary><p>Στο ii) βρες πρώτα τα όρια των $x+1$ και $y-2$.</p></details><details class="soln"><summary>Λύση</summary><div><ol class="r"><li>$8\le x+y\le11$, άρα $16\leΠ\le22$. Επίσης $15\leΕ\le28$.</li><li>$4\le x+1\le5$ και $3\le y-2\le5$. Άρα $14\leΠ’\le20$ και $12\leΕ’\le25$.</li></ol></div></details></div></div>
+<div class="ask"><div class="askn">2.2.7</div><div><div>Αν $α,β\gt 0$, να δειχθεί ότι $\dfrac αβ+\dfrac βα\ge2$.</div><details class="hint"><summary>Υπόδειξη</summary><p>Πολλαπλασίασε με $αβ\gt 0$.</p></details><details class="soln"><summary>Λύση</summary><div>Επειδή $αβ\gt 0$: $\dfrac αβ+\dfrac βα\ge2 \Leftrightarrow α^2+β^2\ge2αβ \Leftrightarrow (α-β)^2\ge0$, που ισχύει. Ισότητα όταν $α=β$.</div></details></div></div>
+<div class="ask"><div class="askn">2.2.8</div><div><div>Να δειχθεί ότι $x^2-6x+11\ge2$ για κάθε $x$. Για ποιο $x$ παίρνει η παράσταση την τιμή 2;</div><details class="hint"><summary>Υπόδειξη</summary><p>Συμπλήρωσε το τετράγωνο.</p></details><details class="soln"><summary>Λύση</summary><div>$x^2-6x+11=(x-3)^2+2\ge2$. Η τιμή 2 πιάνεται μόνο για $x=3$.</div></details></div></div>
+<h4 class="lvl mono">Για απαιτητικούς</h4>
+<div class="ask"><div class="askn">2.2.9</div><div><div>Αν $α\lt 1$ και $β\lt 1$, να δειχθεί ότι $1+αβ\gt α+β$.</div><details class="hint"><summary>Υπόδειξη</summary><p>Όλα σε ένα μέλος και ομαδοποίηση.</p></details><details class="soln"><summary>Λύση</summary><div>$1+αβ-α-β=(1-α)-β(1-α)=(1-α)(1-β)\gt 0$, ως γινόμενο θετικών.</div></details></div></div>
+<div class="ask"><div class="askn">2.2.10</div><div><div>Αν $α,β\gt 0$, να δειχθεί ότι $α^3+β^3\geαβ(α+β)$.</div><details class="hint"><summary>Υπόδειξη</summary><p>Χρησιμοποίησε την ταυτότητα $α^3+β^3$ και βγάλε κοινό παράγοντα το $α+β$.</p></details><details class="soln"><summary>Λύση</summary><div>$α^3+β^3-αβ(α+β)=(α+β)(α^2-αβ+β^2-αβ)=(α+β)(α-β)^2\ge0$, αφού $α+β\gt 0$.</div></details></div></div>
+<div class="ask"><div class="askn">2.2.11</div><div><div>Να δειχθεί ότι $α^2+β^2+γ^2\geαβ+βγ+γα$. Πότε ισχύει η ισότητα;</div><details class="hint"><summary>Υπόδειξη</summary><p>Πολλαπλασίασε με 2 και φτιάξε τρία τετράγωνα.</p></details><details class="soln"><summary>Λύση</summary><div>Ισοδύναμα: $2α^2+2β^2+2γ^2-2αβ-2βγ-2γα\ge0 \Leftrightarrow (α-β)^2+(β-γ)^2+(γ-α)^2\ge0$, που ισχύει. Ισότητα μόνο όταν $α=β=γ$.</div></details></div></div>
+<div class="ask"><div class="askn">2.2.12</div><div><div>Βρες το λάθος: «Αν $\dfrac1x\lt 2$, τότε $1\lt 2x$, άρα $x\gt \dfrac12$».</div><details class="hint"><summary>Υπόδειξη</summary><p>Δοκίμασε $x=-1$.</p></details><details class="soln"><summary>Λύση</summary><div>Πολλαπλασιάσαμε με $x$ χωρίς να ξέρουμε ότι $x\gt 0$. Για $x=-1$ ισχύει $\dfrac1x=-1\lt 2$, αλλά δεν ισχύει $x\gt \dfrac12$. Το σωστό είναι: $x\gt \dfrac12$ ή $x\lt 0$.</div></details></div></div>
+<h3>Πού θα τα βρεις στο σχολικό</h3>
+<div class="tw"><table><thead><tr><th>Ασκήσεις του βιβλίου</th><th>Τι χρειάζεσαι από εδώ</th></tr></thead><tbody><tr><td>Α΄ 1, 2</td><td>Μέθοδος 2 (τέλειο τετράγωνο)</td></tr><tr><td>Α΄ 3</td><td>Μέθοδος 3 (άθροισμα τετραγώνων)</td></tr><tr><td>Α΄ 4, 5</td><td>Μέθοδος 4 (όρια παράστασης)</td></tr><tr><td>Α΄ 6 και Β΄ 1</td><td>Μέθοδος 5 (κλάσματα)</td></tr><tr><td>Α΄ 7</td><td>Συχνά λάθη: πρόσημο του παράγοντα που διαγράφεται</td></tr><tr><td>Β΄ 2</td><td>Μέθοδος 6 (γινόμενο)</td></tr><tr><td>Β΄ 3, 4</td><td>Μέθοδοι 2 και 5</td></tr></tbody></table></div>
+</section>
+<section id="s23"><div class="sec-h"><span class="mono">Παράγραφος 2.3</span><h2>Απόλυτη τιμή πραγματικού αριθμού</h2><p>Η απόλυτη τιμή είναι απόσταση. Αν το κρατήσεις αυτό στο μυαλό σου, οι περισσότερες ασκήσεις λύνονται με ένα σχήμα.</p></div>
+<h3>Θεωρία</h3>
+<div class="box def"><div class="box-t mono">Ορισμός</div>$$|α|=\begin{cases}\;\;\,α, & α\ge0\\ -α, & α\lt 0\end{cases}$$<p>Γεωμετρικά είναι η απόσταση του $α$ από το $0$. Το $-α$ στη δεύτερη γραμμή είναι <b>θετικό</b>, αφού $α\lt 0$.</p></div>
+<div class="box def"><div class="box-t mono">Άμεσες συνέπειες</div><ul><li>$|α|=|-α|\ge0$</li><li>$|α|\geα$ και $|α|\ge-α$</li><li>$|α|^2=α^2$</li><li>Αν $θ\gt 0$: $|x|=θ \Leftrightarrow x=θ$ ή $x=-θ$</li><li>$|x|=|α| \Leftrightarrow x=α$ ή $x=-α$</li></ul></div>
+<div class="box def"><div class="box-t mono">Ιδιότητες</div><div class="fg"><span>$|αβ|=|α|\,|β|$</span><span>$\left|\dfrac αβ\right|=\dfrac{|α|}{|β|}$</span><span>$|α^ν|=|α|^ν$</span><span>$|α+β|\le|α|+|β|$</span></div><p>Στην τελευταία (τριγωνική ανισότητα) η ισότητα ισχύει μόνο όταν $αβ\ge0$.</p></div>
+<div class="box def"><div class="box-t mono">Απόδειξη της τριγωνικής ανισότητας</div><p>Και τα δύο μέλη είναι μη αρνητικά, άρα υψώνουμε στο τετράγωνο:</p><p>$|α+β|\le|α|+|β| \Leftrightarrow (α+β)^2\le(|α|+|β|)^2 \Leftrightarrow α^2+2αβ+β^2\leα^2+2|αβ|+β^2 \Leftrightarrow αβ\le|αβ|$, που ισχύει.</p><p>Η ίδια ιδέα (τετράγωνο και $|α|^2=α^2$) αποδεικνύει και την $|αβ|=|α||β|$.</p></div>
+<div class="box def"><div class="box-t mono">Απόσταση, κέντρο, ακτίνα</div><p>Απόσταση των $α,β$: $\;d(α,β)=|α-β|=d(β,α)$.</p><p>Για διάστημα με άκρα $α\lt β$: μήκος $β-α$, κέντρο $x_0=\dfrac{α+β}2$, ακτίνα $ρ=\dfrac{β-α}2$.</p></div>
+<div class="box def"><div class="box-t mono">Απόλυτη τιμή και διαστήματα (ρ &gt; 0)</div><ul><li>$|x-x_0|\lt ρ \Leftrightarrow x_0-ρ\lt x\lt x_0+ρ \Leftrightarrow x\in(x_0-ρ,\,x_0+ρ)$</li><li>$|x-x_0|\gt ρ \Leftrightarrow x\lt x_0-ρ$ ή $x\gt x_0+ρ$</li></ul><p>Με $\le$ και $\ge$ τα άκρα περιέχονται. Για $x_0=0$: $|x|\lt ρ\Leftrightarrow-ρ\lt x\lt ρ$.</p></div>
+<div class="lab" id="lab"><div class="box-t mono">Δοκίμασέ το: |x − x₀| και άξονας</div>
+<div class="ctl"><label>Κέντρο x₀ <output id="o0">1</output><input id="r0" type="range" min="-5" max="5" step="1" value="1"></label>
+<label>Ακτίνα ρ <output id="o1">3</output><input id="r1" type="range" min="1" max="5" step="1" value="3"></label>
+<label>Σχέση <select id="rs"><option value="&lt;">&lt;</option><option value="≤" selected>≤</option><option value="&gt;">&gt;</option><option value="≥">≥</option></select></label></div>
+<div class="labsc"><svg id="ax" viewBox="0 0 660 76" role="img" aria-labelledby="labr"></svg></div><p id="labr" class="labr" aria-live="polite"></p></div>
+<h3>Μεθοδολογία με λυμένα παραδείγματα</h3>
+<article class="ex"><h4><span class="mono tag">Μέθοδος 1</span>Απόλυτη τιμή συγκεκριμένου αριθμού</h4><p class="how">Βρες το πρόσημο του περιεχομένου. Θετικό: βγαίνει ίδιο. Αρνητικό: βγαίνει με αντίθετα πρόσημα.</p><div class="q"><b>Παράδειγμα.</b> Να γραφεί χωρίς απόλυτες τιμές η $|\sqrt5-3|+|\sqrt5-2|$.</div><div class="sol"><b>Λύση.</b> Επειδή $4\lt 5\lt 9$, είναι $2\lt \sqrt5\lt 3$. Άρα $\sqrt5-3\lt 0$ και $\sqrt5-2\gt 0$, οπότε$$|\sqrt5-3|+|\sqrt5-2|=(3-\sqrt5)+(\sqrt5-2)=1.$$</div></article>
+<article class="ex"><h4><span class="mono tag">Μέθοδος 2</span>Όταν δίνεται πού βρίσκεται το x</h4><p class="how">Μετέτρεψε την υπόθεση σε πρόσημο για κάθε περιεχόμενο χωριστά.</p><div class="q"><b>Παράδειγμα.</b> Αν $-1\lt x\lt 4$, να γραφεί χωρίς απόλυτες τιμές η $|x+1|+|x-4|$.</div><div class="sol"><b>Λύση.</b> $x\gt -1$, άρα $x+1\gt 0$. $x\lt 4$, άρα $x-4\lt 0$. Επομένως $|x+1|+|x-4|=x+1+(4-x)=5$.</div></article>
+<article class="ex"><h4><span class="mono tag">Μέθοδος 3</span>Διάκριση περιπτώσεων</h4><p class="how">Βρες πού μηδενίζεται κάθε απόλυτο. Τα σημεία αυτά χωρίζουν τον άξονα σε περιπτώσεις.</p><div class="q"><b>Παράδειγμα.</b> Να γραφεί χωρίς απόλυτες τιμές η $A=|x-1|+|x-5|$.</div><div class="sol"><b>Λύση.</b> Τα περιεχόμενα μηδενίζονται στο $1$ και στο $5$.<ul><li>Αν $x\lt 1$: $A=(1-x)+(5-x)=6-2x$.</li><li>Αν $1\le x\lt 5$: $A=(x-1)+(5-x)=4$.</li><li>Αν $x\ge5$: $A=(x-1)+(x-5)=2x-6$.</li></ul></div></article>
+<article class="ex"><h4><span class="mono tag">Μέθοδος 4</span>Εξισώσεις με απόλυτα</h4><p class="how">$|A|=θ$ με $θ\gt 0$ δίνει $A=\pmθ$. $|A|=|B|$ δίνει $A=\pm B$. Απόλυτο ίσο με αρνητικό: αδύνατη.</p><div class="q"><b>Παράδειγμα.</b> Να λυθούν: i) $|2x-3|=7$ &nbsp; ii) $|x-1|=|2x+4|$ &nbsp; iii) $|x|=-2$</div><div class="sol"><b>Λύση.</b> <ol class="r"><li>$2x-3=7$ ή $2x-3=-7$, άρα $x=5$ ή $x=-2$.</li><li>$x-1=2x+4$ ή $x-1=-2x-4$, άρα $x=-5$ ή $x=-1$.</li><li>Αδύνατη, γιατί $|x|\ge0$.</li></ol></div></article>
+<article class="ex"><h4><span class="mono tag">Μέθοδος 5</span>Από απόλυτο σε διάστημα</h4><p class="how">Διάβασέ το ως απόσταση: «το $x$ απέχει από το $x_0$ το πολύ / περισσότερο από $ρ$». Το $x+2$ γράφεται $x-(-2)$.</p><div class="q"><b>Παράδειγμα.</b> Να βρεθούν τα $x$ για τα οποία: i) $|x-1|\le3$ &nbsp; ii) $|x+2|\gt 5$</div><div class="sol"><b>Λύση.</b> <ol class="r"><li>$1-3\le x\le1+3$, δηλαδή $x\in[-2,4]$.</li><li>$|x-(-2)|\gt 5$: κέντρο $-2$, ακτίνα $5$. Άρα $x\lt -7$ ή $x\gt 3$, δηλαδή $x\in(-\infty,-7)\cup(3,+\infty)$.</li></ol></div></article>
+<article class="ex"><h4><span class="mono tag">Μέθοδος 6</span>Από διάστημα σε απόλυτο</h4><p class="how">Κέντρο = ημιάθροισμα των άκρων, ακτίνα = ημιδιαφορά.</p><div class="q"><b>Παράδειγμα.</b> Να γραφεί με απόλυτη τιμή η σχέση $x\in[-3,7]$.</div><div class="sol"><b>Λύση.</b> Κέντρο $x_0=\dfrac{-3+7}2=2$, ακτίνα $ρ=\dfrac{7-(-3)}2=5$. Άρα $|x-2|\le5$.</div></article>
+<article class="ex"><h4><span class="mono tag">Μέθοδος 7</span>Τριγωνική ανισότητα</h4><p class="how">Σπάσε το απόλυτο του αθροίσματος σε άθροισμα απολύτων και βάλε τα όρια.</p><div class="q"><b>Παράδειγμα.</b> Αν $|x|\le2$ και $|y|\le3$, να δειχθεί ότι $|2x-3y+1|\le14$.</div><div class="sol"><b>Λύση.</b> $|2x-3y+1|\le|2x|+|-3y|+|1|=2|x|+3|y|+1\le4+9+1=14$.</div></article>
+<article class="ex"><h4><span class="mono tag">Μέθοδος 8</span>Πρόβλημα με σφάλμα μέτρησης</h4><p class="how">«Διαφέρει το πολύ κατά» σημαίνει $|\cdot|\le$.</p><div class="q"><b>Παράδειγμα.</b> Μια συσκευασία γράφει 500 g, με απόκλιση το πολύ 4 g. Αν $m$ η πραγματική μάζα, να εκφραστεί αυτό με απόλυτη τιμή και να βρεθούν τα όρια της $m$.</div><div class="sol"><b>Λύση.</b> $d(m,500)\le4$, δηλαδή $|m-500|\le4$. Άρα $496\le m\le504$ (σε g).</div></article>
+<h3>Συχνά λάθη</h3>
+<ul class="err"><li>$|x-3|=x-3$ χωρίς έλεγχο προσήμου.</li><li>Στο $|x+2|$ το κέντρο είναι το $-2$, όχι το $2$.</li><li>Το $|x|\gt 3$ δεν γράφεται $-3\gt x\gt 3$. Είναι $x\lt -3$ <b>ή</b> $x\gt 3$.</li><li>$|α+β|\neq|α|+|β|$ γενικά, π.χ. για $α=2,\ β=-2$.</li></ul>
+<h3>Σωστό ή Λάθος;</h3>
+<div class="quiz">
+<div class="qz" data-a="Λ"><p>Για κάθε $α$: $|-α|=α$.</p><div class="qb"><button type="button" data-v="Σ">Σωστό</button><button type="button" data-v="Λ">Λάθος</button></div><p class="why" role="status" hidden><b></b> Ισχύει $|-α|=|α|$, που είναι ίσο με $α$ μόνο όταν $α\ge0$.</p></div>
+<div class="qz" data-a="Σ"><p>Για κάθε $α$: $|α|^2=α^2$.</p><div class="qb"><button type="button" data-v="Σ">Σωστό</button><button type="button" data-v="Λ">Λάθος</button></div><p class="why" role="status" hidden><b></b> Το $|α|$ είναι $α$ ή $-α$, και τα δύο έχουν τετράγωνο $α^2$.</p></div>
+<div class="qz" data-a="Σ"><p>Η $|x|\gt -1$ ισχύει για κάθε πραγματικό $x$.</p><div class="qb"><button type="button" data-v="Σ">Σωστό</button><button type="button" data-v="Λ">Λάθος</button></div><p class="why" role="status" hidden><b></b> Αφού $|x|\ge0\gt -1$.</p></div>
+<div class="qz" data-a="Σ"><p>$|x-2|\lt 3 \Leftrightarrow -1\lt x\lt 5$.</p><div class="qb"><button type="button" data-v="Σ">Σωστό</button><button type="button" data-v="Λ">Λάθος</button></div><p class="why" role="status" hidden><b></b> Κέντρο 2, ακτίνα 3.</p></div>
+<div class="qz" data-a="Λ"><p>$d(α,β)=|α+β|$.</p><div class="qb"><button type="button" data-v="Σ">Σωστό</button><button type="button" data-v="Λ">Λάθος</button></div><p class="why" role="status" hidden><b></b> Η απόσταση είναι $|α-β|$. Το $|α+β|$ είναι η απόσταση του $α$ από το $-β$.</p></div>
+</div>
+<h3>Ασκήσεις</h3>
+<h4 class="lvl mono">Για ζέσταμα</h4>
+<div class="ask"><div class="askn">2.3.1</div><div><div>Να γραφούν χωρίς απόλυτες τιμές: i) $|2-\sqrt7|$ &nbsp; ii) $|\sqrt3-2|+|\sqrt3-1|$ &nbsp; iii) $|π-5|-|3-π|$</div><details class="hint"><summary>Υπόδειξη</summary><p>$2\lt \sqrt7\lt 3$, $\;1\lt \sqrt3\lt 2$, $\;3\lt π\lt 4$.</p></details><details class="soln"><summary>Λύση</summary><div><ol class="r"><li>$\sqrt7-2$</li><li>$(2-\sqrt3)+(\sqrt3-1)=1$</li><li>$(5-π)-(π-3)=8-2π$</li></ol></div></details></div></div>
+<div class="ask"><div class="askn">2.3.2</div><div><div>Να λυθούν: i) $|x-4|=6$ &nbsp; ii) $|3x+1|=8$ &nbsp; iii) $|x+5|=|3x-1|$ &nbsp; iv) $|x-2|=-1$</div><details class="hint"><summary>Υπόδειξη</summary><p>Θυμήσου: $A=\pmθ$ και $A=\pm B$.</p></details><details class="soln"><summary>Λύση</summary><div><ol class="r"><li>$x=10$ ή $x=-2$</li><li>$x=\dfrac73$ ή $x=-3$</li><li>$x+5=3x-1$ ή $x+5=-3x+1$, άρα $x=3$ ή $x=-1$.</li><li>Αδύνατη.</li></ol></div></details></div></div>
+<div class="ask"><div class="askn">2.3.3</div><div><div>Να συμπληρωθούν: i) $|x-1|\lt 4$, διάστημα; &nbsp; ii) $|x+2|\ge3$, διάστημα; &nbsp; iii) $[-1,9]$, απόλυτη τιμή; &nbsp; iv) $(-\infty,-6)\cup(2,+\infty)$, απόλυτη τιμή;</div><details class="hint"><summary>Υπόδειξη</summary><p>Για τα iii) και iv) βρες κέντρο και ακτίνα από τα άκρα.</p></details><details class="soln"><summary>Λύση</summary><div><ol class="r"><li>$(-3,5)$</li><li>$(-\infty,-5]\cup[1,+\infty)$</li><li>Κέντρο 4, ακτίνα 5: $|x-4|\le5$</li><li>Κέντρο $-2$, ακτίνα 4: $|x+2|\gt 4$</li></ol></div></details></div></div>
+<div class="ask"><div class="askn">2.3.4</div><div><div>Η θερμοκρασία $θ$ ενός θαλάμου πρέπει να διαφέρει από τους 20 °C το πολύ κατά 1,5 °C. Να γραφεί με απόλυτη τιμή και να βρεθούν τα όρια της $θ$.</div><details class="hint"><summary>Υπόδειξη</summary><p>«Το πολύ» σημαίνει $\le$.</p></details><details class="soln"><summary>Λύση</summary><div>$|θ-20|\le1{,}5$, άρα $18{,}5\leθ\le21{,}5$.</div></details></div></div>
+<h4 class="lvl mono">Επίπεδο εξέτασης</h4>
+<div class="ask"><div class="askn">2.3.5</div><div><div>Αν $2\lt x\lt 6$, να απλοποιηθούν: i) $|x-2|+|x-6|$ &nbsp; ii) $|x-7|-|x+1|$</div><details class="hint"><summary>Υπόδειξη</summary><p>Βρες το πρόσημο καθενός από τα $x-2,\ x-6,\ x-7,\ x+1$.</p></details><details class="soln"><summary>Λύση</summary><div><ol class="r"><li>$(x-2)+(6-x)=4$</li><li>$(7-x)-(x+1)=6-2x$</li></ol></div></details></div></div>
+<div class="ask"><div class="askn">2.3.6</div><div><div>Να γραφεί χωρίς απόλυτες τιμές η $B=|x+2|-|x-3|$ για κάθε πραγματικό $x$.</div><details class="hint"><summary>Υπόδειξη</summary><p>Τα σημεία αλλαγής είναι το $-2$ και το $3$.</p></details><details class="soln"><summary>Λύση</summary><div>Αν $x\lt -2$: $B=(-x-2)-(3-x)=-5$.<br>Αν $-2\le x\lt 3$: $B=(x+2)-(3-x)=2x-1$.<br>Αν $x\ge3$: $B=(x+2)-(x-3)=5$.</div></details></div></div>
+<div class="ask"><div class="askn">2.3.7</div><div><div>Αν $x\neq0$ και $y\neq0$, να βρεθούν οι δυνατές τιμές της $A=\dfrac{|x|}x+\dfrac{|y|}y-\dfrac{|xy|}{xy}$.</div><details class="hint"><summary>Υπόδειξη</summary><p>Κάθε κλάσμα είναι $1$ ή $-1$. Πάρε περιπτώσεις για τα πρόσημα.</p></details><details class="soln"><summary>Λύση</summary><div>Και οι δύο θετικοί: $1+1-1=1$.<br>Ετερόσημοι: $0-(-1)=1$.<br>Και οι δύο αρνητικοί: $-1-1-1=-3$.<br>Άρα $A=1$ ή $A=-3$.</div></details></div></div>
+<div class="ask"><div class="askn">2.3.8</div><div><div>Αν $|x|\le1$ και $|y|\le2$, να δειχθεί ότι $|3x-2y+4|\le11$.</div><details class="hint"><summary>Υπόδειξη</summary><p>Τριγωνική ανισότητα για τρεις προσθετέους.</p></details><details class="soln"><summary>Λύση</summary><div>$|3x-2y+4|\le3|x|+2|y|+4\le3+4+4=11$.</div></details></div></div>
+<div class="ask"><div class="askn">2.3.9</div><div><div>Να βρεθούν τα $x,y$: i) $|2x-1|+|y+3|=0$ &nbsp; ii) $|x-y|+|x+y-4|=0$</div><details class="hint"><summary>Υπόδειξη</summary><p>Άθροισμα μη αρνητικών είναι μηδέν μόνο όταν όλοι είναι μηδέν.</p></details><details class="soln"><summary>Λύση</summary><div><ol class="r"><li>$x=\dfrac12,\ y=-3$</li><li>$x=y$ και $x+y=4$, άρα $x=y=2$.</li></ol></div></details></div></div>
+<h4 class="lvl mono">Για απαιτητικούς</h4>
+<div class="ask"><div class="askn">2.3.10</div><div><div>Αν $|x-3|\lt 1$: i) να δειχθεί ότι $|x-2|+|x-4|=2$, ii) να δειχθεί ότι $|x^2-9|\lt 7$.</div><details class="hint"><summary>Υπόδειξη</summary><p>Πρώτα βρες ανάμεσα σε ποιους αριθμούς είναι το $x$. Μετά $x^2-9=(x-3)(x+3)$.</p></details><details class="soln"><summary>Λύση</summary><div><ol class="r"><li>$2\lt x\lt 4$, άρα $(x-2)+(4-x)=2$.</li><li>$5\lt x+3\lt 7$, άρα $|x+3|\lt 7$. Επομένως $|x^2-9|=|x-3|\cdot|x+3|\lt 1\cdot7=7$.</li></ol></div></details></div></div>
+<div class="ask"><div class="askn">2.3.11</div><div><div>i) Να δειχθεί ότι $(|α|-|β|)^2\le(α-β)^2$. ii) Να συμπεράνετε ότι $\big||α|-|β|\big|\le|α-β|$.</div><details class="hint"><summary>Υπόδειξη</summary><p>Ανάπτυξε τα τετράγωνα και χρησιμοποίησε ότι $αβ\le|αβ|$.</p></details><details class="soln"><summary>Λύση</summary><div><ol class="r"><li>Ισοδύναμα: $α^2-2|αβ|+β^2\leα^2-2αβ+β^2 \Leftrightarrow |αβ|\geαβ$, που ισχύει.</li><li>Το i) γράφεται $\big||α|-|β|\big|^2\le|α-β|^2$. Οι βάσεις είναι μη αρνητικές, άρα η ίδια σχέση ισχύει και για αυτές.</li></ol></div></details></div></div>
+<div class="ask"><div class="askn">2.3.12</div><div><div>i) Να βρεθούν τα $x$ με $d(x,1)=2\,d(x,4)$. ii) Να βρεθούν τα $x$ με $d(x,2)\le3$ και ταυτόχρονα $d(x,4)\gt 1$.</div><details class="hint"><summary>Υπόδειξη</summary><p>Γράψε τις αποστάσεις ως απόλυτα. Στο ii) κάνε τομή στον άξονα.</p></details><details class="soln"><summary>Λύση</summary><div><ol class="r"><li>$|x-1|=|2x-8|$, άρα $x-1=2x-8$ ή $x-1=-2x+8$. Επομένως $x=7$ ή $x=3$.</li><li>$-1\le x\le5$ και ($x\lt 3$ ή $x\gt 5$). Άρα $x\in[-1,3)$.</li></ol></div></details></div></div>
+<h3>Πού θα τα βρεις στο σχολικό</h3>
+<div class="tw"><table><thead><tr><th>Ασκήσεις του βιβλίου</th><th>Τι χρειάζεσαι από εδώ</th></tr></thead><tbody><tr><td>Α΄ 1</td><td>Μέθοδος 1 (συγκεκριμένοι αριθμοί)</td></tr><tr><td>Α΄ 2, 3</td><td>Μέθοδοι 2 και 3</td></tr><tr><td>Α΄ 4, 5</td><td>Ιδιότητες, περιπτώσεις προσήμων</td></tr><tr><td>Α΄ 6</td><td>Μέθοδος 8 (σφάλμα μέτρησης)</td></tr><tr><td>Α΄ 7</td><td>Μέθοδοι 5 και 6 (πίνακας)</td></tr><tr><td>Β΄ 1</td><td>Μέθοδος 7 (τριγωνική ανισότητα)</td></tr><tr><td>Β΄ 2, 4</td><td>Μέθοδος 2 και ιδιότητες διάταξης (2.2)</td></tr><tr><td>Β΄ 3</td><td>Άσκηση 2.3.9</td></tr></tbody></table></div>
+</section>
+<section id="test"><div class="sec-h"><span class="mono">Επανάληψη 2.1–2.3</span><h2>Διαγώνισμα εξάσκησης</h2><p>Δύο διδακτικές ώρες, 100 μονάδες. Λύσε το πρώτα σε χαρτί και μετά άνοιξε τις λύσεις.</p></div>
+<div class="theme"><h4>Θέμα Α (25 μονάδες)</h4><div><ol class="r"><li>Να αποδειχθεί ότι $|αβ|=|α|\cdot|β|$ για κάθε $α,β$. (15)</li><li>Σωστό ή Λάθος; α) Αν $α\lt β\lt 0$, τότε $\dfrac1α\gt \dfrac1β$. &nbsp; β) $|α|\geα$ για κάθε $α$. &nbsp; γ) Αν $α\gt β$, τότε $αγ\gt βγ$ για κάθε $γ$. &nbsp; δ) $|x|\lt 3 \Leftrightarrow x\in[-3,3]$. &nbsp; ε) $α^2+β^2=0\Leftrightarrow α=β=0$. (10)</li></ol></div><details class="soln"><summary>Λύση</summary><div><ol class="r"><li>Και τα δύο μέλη είναι μη αρνητικά, άρα ισοδύναμα: $|αβ|^2=(|α||β|)^2 \Leftrightarrow (αβ)^2=|α|^2|β|^2 \Leftrightarrow α^2β^2=α^2β^2$, που ισχύει.</li><li>α) Σ &nbsp; β) Σ &nbsp; γ) Λ (θέλει $γ\gt 0$) &nbsp; δ) Λ (είναι $(-3,3)$) &nbsp; ε) Σ</li></ol></div></details></div>
+<div class="theme"><h4>Θέμα Β (25 μονάδες)</h4><div>Δίνεται η $A=\dfrac{x^2-4}{x^2+2x}$.<ol class="r"><li>Για ποια $x$ ορίζεται; (7)</li><li>Να δειχθεί ότι $A=\dfrac{x-2}x$. (8)</li><li>Αν $x\gt 2$, να δειχθεί ότι $0\lt A\lt 1$. (10)</li></ol></div><details class="soln"><summary>Λύση</summary><div><ol class="r"><li>$x(x+2)\neq0$, άρα $x\neq0$ και $x\neq-2$.</li><li>$A=\dfrac{(x-2)(x+2)}{x(x+2)}=\dfrac{x-2}x$.</li><li>Για $x\gt 2$ είναι $x-2\gt 0$ και $x\gt 0$, άρα $A\gt 0$. Επίσης $A=1-\dfrac2x\lt 1$, αφού $\dfrac2x\gt 0$.</li></ol></div></details></div>
+<div class="theme"><h4>Θέμα Γ (25 μονάδες)</h4><div>Έστω $1\lt x\lt 3$ και $-2\lt y\lt 1$.<ol class="r"><li>Να απλοποιηθεί η $|x-1|+|x-3|$. (7)</li><li>Να απλοποιηθεί η $|y-1|+|y+2|$. (8)</li><li>Να βρεθούν τα όρια της $2x-3y$. (10)</li></ol></div><details class="soln"><summary>Λύση</summary><div><ol class="r"><li>$(x-1)+(3-x)=2$</li><li>$(1-y)+(y+2)=3$</li><li>$2\lt 2x\lt 6$ και $-3\lt -3y\lt 6$, άρα $-1\lt 2x-3y\lt 12$.</li></ol></div></details></div>
+<div class="theme"><h4>Θέμα Δ (25 μονάδες)</h4><div>Για τον πραγματικό αριθμό $α$ ισχύει $d(α,3)\lt 2$.<ol class="r"><li>Να δειχθεί ότι $1\lt α\lt 5$. (5)</li><li>Να δειχθεί ότι $|α-1|+|α-5|=4$. (6)</li><li>Να βρεθούν τα όρια του $\dfrac1α$. (6)</li><li>Να δειχθεί ότι $α+\dfrac9α\ge6$ και να βρεθεί πότε ισχύει η ισότητα. (8)</li></ol></div><details class="soln"><summary>Λύση</summary><div><ol class="r"><li>$|α-3|\lt 2\Leftrightarrow 3-2\lt α\lt 3+2$.</li><li>$(α-1)+(5-α)=4$</li><li>Όλοι είναι θετικοί, άρα $\dfrac15\lt \dfrac1α\lt 1$.</li><li>Επειδή $α\gt 0$: $α+\dfrac9α\ge6\Leftrightarrow α^2-6α+9\ge0\Leftrightarrow (α-3)^2\ge0$, που ισχύει. Ισότητα για $α=3$.</li></ol></div></details></div>
+</section>
+<p style="margin-top:40px; color:var(--muted)">Η ύλη ακολουθεί το <a href="https://ebooks.edu.gr/ebooks/v/html/8547/2656/Algebra_A-Lykeiou_html-empl/index2.html" target="_blank" rel="noopener">σχολικό βιβλίο Άλγεβρας Α΄ Λυκείου</a>. Τα παραδείγματα και οι ασκήσεις εδώ είναι επιπλέον εξάσκηση και δεν το αντικαθιστούν.</p>
+</div>
+</main>
+
+<footer data-shift><div class="wrap mono"><span>Theodoros Drachtidis</span><a href="index.html">Portfolio</a></div></footer>
+
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  if(window.renderMathInElement) renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false, strict:'ignore'});
+});
+
+document.querySelectorAll('.qz').forEach(function(q){
+  q.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if(!b) return;
+    var ok = b.dataset.v === q.dataset.a, why = q.querySelector('.why');
+    q.querySelectorAll('button').forEach(function(x){ x.className = ''; });
+    b.className = ok ? 'ok' : 'no';
+    why.hidden = false;
+    why.querySelector('b').textContent = ok ? 'Σωστή απάντηση.' : 'Όχι ακριβώς.';
+  });
+});
+
+document.getElementById('all').addEventListener('click', function(){
+  var open = this.getAttribute('aria-pressed') !== 'true';
+  document.querySelectorAll('.soln').forEach(function(d){ d.open = open; });
+  this.setAttribute('aria-pressed', String(open));
+  this.textContent = open ? 'Κλείσιμο όλων των λύσεων' : 'Άνοιγμα όλων των λύσεων';
+});
+
+(function(){
+  var c = document.getElementById('r0'), r = document.getElementById('r1'), s = document.getElementById('rs');
+  var X = function(v){ return 330 + v * 29; };
+  var m = function(v){ return String(v).replace('-', '−'); };
+  function draw(){
+    var x0 = +c.value, p = +r.value, op = s.value, a = x0 - p, b = x0 + p;
+    document.getElementById('o0').textContent = m(x0); document.getElementById('o1').textContent = p;
+    var inside = op === '<' || op === '≤', closed = op === '≤' || op === '≥', h = '<line class="ax" x1="5" x2="655" y1="30" y2="30"/>';
+    for(var i = -11; i <= 11; i++) h += '<line class="ax" x1="' + X(i) + '" x2="' + X(i) + '" y1="25" y2="35"/><text x="' + X(i) + '" y="56">' + m(i) + '</text>';
+    var seg = function(u, v){ return '<line class="on" x1="' + u + '" x2="' + v + '" y1="30" y2="30"/>'; };
+    h += inside ? seg(X(a), X(b)) : seg(5, X(a)) + seg(X(b), 655);
+    [a, b].forEach(function(v){ h += '<circle class="' + (closed ? 'f' : 'o') + '" cx="' + X(v) + '" cy="30" r="6"/>'; });
+    h += '<path d="M' + X(x0) + ' 22l-5 -10h10z" fill="#0A0A0A"/>';
+    document.getElementById('ax').innerHTML = h;
+    var e = x0 === 0 ? '|x|' : '|x ' + (x0 < 0 ? '+ ' : '− ') + Math.abs(x0) + '|';
+    var L = closed ? '[' : '(', R = closed ? ']' : ')';
+    document.getElementById('labr').textContent = e + ' ' + op + ' ' + p + '  ⇔  x ∈ ' +
+      (inside ? L + m(a) + ', ' + m(b) + R : '(−∞, ' + m(a) + R + ' ∪ ' + L + m(b) + ', +∞)');
+  }
+  [c, r, s].forEach(function(el){ el.addEventListener('input', draw); }); draw();
+})();
+</script>
+</body>
+</html>
