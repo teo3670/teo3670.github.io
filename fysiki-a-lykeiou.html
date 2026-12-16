@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Το Χρονικό της Κίνησης</title>
+<meta name="description" content="Διαδραστικό παιχνίδι για τη Φυσική Α΄ Λυκείου: θέση, μετατόπιση, ταχύτητα, ευθύγραμμη ομαλή και ομαλά μεταβαλλόμενη κίνηση μέσα από σταθμούς της ιστορίας.">
+<link rel="icon" type="image/svg+xml" href="assets/td-favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/td-favicon-32.png">
+<link rel="apple-touch-icon" href="assets/td-apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=GFS+Didot&family=Commissioner:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a story game for one student, warm and patient
+   IDEA a black-figure vase turned into a chronicle: each station on a timeline is a scene from history
+   PICTURE the live scene of each station (stadium, klepsydra, sea map, Roman road, inclined plane, hippodrome)
+   COLOUR night clay ground, terracotta, gold laurels; fixed meanings: green +, red −, blue time
+   TYPE GFS Didot for titles + Commissioner for text
+   LAYOUT timeline strip on top, scene large on the left, story and one question at a time on the right; stacked on a phone */
+:root{color-scheme:dark;--bg:#14100c;--panel:#211913;--line:#3d2e22;--clay:#d9733a;--clay2:#b85a26;--ink:#f4e8d8;--mute:#cbb8a2;--gold:#e8b04a;--pos:#3ccf7e;--neg:#ff6b5e;--time:#5aaaff;--sea:#123a5a}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Commissioner,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"GFS Didot",Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:18px 0 10px}
+.top h1{font-size:clamp(30px,4.6vw,46px);flex:1 1 280px}
+.laurel{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--gold);white-space:nowrap}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.b{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--panel);font-weight:600}
+.b:hover{border-color:var(--clay)}
+.b.pos{border-color:var(--pos);color:var(--pos)}
+.b.neg{border-color:var(--neg);color:var(--neg)}
+.b.main{background:var(--clay);border-color:var(--clay);color:#1a0f08}
+.b.ghost{background:transparent}
+.b.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1a0f08}
+.tl{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 0 14px;border-bottom:2px solid var(--line)}
+.tl button{flex:none;scroll-snap-align:start;text-align:left;border:2px solid var(--line);background:var(--panel);border-radius:14px;padding:8px 14px;min-width:150px}
+.tl button[aria-current=true]{border-color:var(--clay);background:#2e1d12}
+.tl small{display:block;color:var(--mute);font-size:13px}
+.tl b{display:block;font-family:"GFS Didot",Georgia,serif;font-weight:400;font-size:18px}
+.tl i{font-style:normal;color:var(--gold);font-size:13px}
+.lv{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;padding:20px 0 40px}
+@media(max-width:900px){.lv{grid-template-columns:minmax(0,1fr)}}
+.era{color:var(--clay);font-weight:800;font-size:14px}
+.lv h2{font-size:clamp(30px,4vw,42px);margin:2px 0 10px}
+.scene{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:14px}
+.sv{display:block;width:100%;height:auto}
+.sv text{font-family:Commissioner,sans-serif;fill:var(--ink)}
+.story{color:var(--ink);margin:0 0 14px}
+.story em{color:var(--gold);font-style:normal;font-weight:600}
+.mission{margin-top:14px;border-left:4px solid var(--gold);padding:10px 14px;background:#1b140f;border-radius:0 12px 12px 0}
+.mission b{color:var(--gold)}
+.read{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
+.read div{background:#1a130e;border-radius:12px;padding:8px 10px}
+.read b{display:block;font-size:clamp(20px,3vw,26px);white-space:nowrap}
+.read span{font-size:13px;color:var(--mute)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.lab{color:var(--mute);font-size:14px}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:start}
+@media(max-width:560px){.duo{grid-template-columns:minmax(0,1fr)}}
+.mini{font-size:20px;margin:10px 0 6px}
+.eq{background:#1a130e;border-radius:12px;padding:10px 12px;margin-top:10px;font-size:18px}
+.rl{display:block;margin-top:8px;font-size:15px}
+input[type=range]{width:100%;height:44px;accent-color:var(--time)}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.card{background:#1a130e;border:2px solid var(--line);border-radius:14px;padding:10px}
+.card p{margin:0 0 8px}
+.card .ctl{margin:0}
+.card.ok{border-color:var(--pos)}
+.card.bad{border-color:var(--neg)}
+.scroll{overflow-x:auto}
+.tb{border-collapse:collapse;margin-top:10px;font-variant-numeric:tabular-nums;font-size:15px}
+.tb th,.tb td{border:1px solid var(--line);padding:6px 10px;text-align:right;white-space:nowrap}
+.tb th{color:var(--mute);font-weight:600}
+.qp{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:18px;position:sticky;top:12px}
+@media(max-width:900px){.qp{position:static}}
+.qn{color:var(--mute);font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots span{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots .ok{background:var(--gold)}.dots .rt{background:var(--clay)}
+.qq{font-size:19px;font-weight:600;margin:10px 0 12px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;min-height:48px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:#1a130e}
+.opt:hover{border-color:var(--clay)}
+.opt.ok{border-color:var(--pos);background:#12261a}
+.opt.no{border-color:var(--neg);opacity:.75}
+.fb{margin-top:12px;padding:10px 12px;border-radius:12px;background:#1a130e}
+.fb.ok{border-left:4px solid var(--pos)}.fb.no{border-left:4px solid var(--neg)}.fb.hint{border-left:4px solid var(--gold)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
+.box{background:#1a130e;border:2px dashed var(--line);border-radius:12px;padding:8px 10px;min-height:64px}
+.box small{display:block;color:var(--mute);font-size:13px}
+.box.f{border-style:solid;border-color:var(--gold)}
+.ov{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.ov.on{display:flex}
+.dlg{background:var(--panel);border:2px solid var(--clay);border-radius:20px;padding:18px;max-width:560px;width:100%;max-height:90vh;overflow:auto}
+.dlg h3{font-size:26px;margin-bottom:8px}
+.calc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.calc button{min-height:56px;border-radius:14px;border:2px solid var(--line);background:#1a130e;font-size:22px;font-weight:600}
+.calc .op{color:var(--gold)}.calc .eqk{background:var(--clay);color:#1a0f08;border-color:var(--clay)}
+.disp{background:#0d0a07;border-radius:12px;padding:10px 14px;margin-bottom:10px;text-align:right;min-height:72px}
+.disp small{display:block;color:var(--mute);min-height:20px;overflow-wrap:anywhere}
+.disp b{font-size:32px;overflow-wrap:anywhere}
+.fx td{text-align:left;white-space:normal}
+.fml{font-size:19px;background:#1a130e;border-radius:12px;padding:10px 14px;margin-top:10px;border-left:4px solid var(--clay);overflow-wrap:anywhere}
+.fml small{display:block;color:var(--mute);font-size:13px}
+.fset{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:0 0 14px}
+.fset div{background:var(--panel);border:2px solid var(--clay);border-radius:14px;padding:8px 12px}
+.fset b{display:block;font-size:20px;white-space:nowrap}
+.fset span{font-size:14px;color:var(--mute)}
+.foot{color:var(--mute);font-size:13px;padding:0 0 30px}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.tim{color:var(--time)}.gld{color:var(--gold)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<div class="wrap">
+<header class="top">
+<h1>Το Χρονικό της Κίνησης</h1>
+<div class="laurel"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 25C6 21 4 13 6 5M14 25c8-4 10-12 8-20" fill="none" stroke="#e8b04a" stroke-width="2"/><g fill="#e8b04a"><ellipse cx="5" cy="9" rx="2" ry="4" transform="rotate(-20 5 9)"/><ellipse cx="6" cy="16" rx="2" ry="4" transform="rotate(-40 6 16)"/><ellipse cx="23" cy="9" rx="2" ry="4" transform="rotate(20 23 9)"/><ellipse cx="22" cy="16" rx="2" ry="4" transform="rotate(40 22 16)"/></g></svg><span id="lc">0</span>&nbsp;δάφνες</div>
+<div class="tools"><button class="b" id="bt-f">Κάρτα τύπων</button><button class="b" id="bt-c">Αριθμομηχανή</button></div>
+</header>
+<nav class="tl" id="tl" aria-label="Σταθμοί"></nav>
+<main class="lv" id="lv"></main>
+<p class="foot">Χρώματα που δεν αλλάζουν ποτέ: <span class="pos">πράσινο = θετική φορά</span>, <span class="neg">κόκκινο = αρνητική φορά</span>, <span class="tim">μπλε = χρόνος</span>, <span class="gld">χρυσό = μετατόπιση</span>. Η αριθμομηχανή επιτρέπεται πάντα.</p>
+</div>
+<div class="ov" id="ov-f"><div class="dlg" role="dialog" aria-label="Κάρτα τύπων"><h3>Κάρτα τύπων</h3>
+<div class="scroll"><table class="tb fx"><tr><th>Τύπος</th><th>Με λόγια</th><th>Πότε</th></tr>
+<tr><td>Δx = x₂ − x₁</td><td>Πού κατέληξα μείον πού ξεκίνησα</td><td>Πάντα</td></tr>
+<tr><td>Δt = t₂ − t₁</td><td>Πότε τελείωσε μείον πότε άρχισε</td><td>Πάντα</td></tr>
+<tr><td>υ = Δx / Δt</td><td>Πόσα μέτρα σε πόσα δευτερόλεπτα</td><td>Ομαλή</td></tr>
+<tr><td>x = x₀ + υ · t</td><td>Εκεί που ήμουν, συν όσο προχώρησα</td><td>Ομαλή</td></tr>
+<tr><td>α = Δυ / Δt</td><td>Πόσο αλλάζει η ταχύτητα κάθε δευτερόλεπτο</td><td>Μεταβαλλόμενη</td></tr>
+<tr><td>υ = υ₀ + α · t</td><td>Η ταχύτητα που είχα, συν όσο κέρδισα</td><td>Επιταχυνόμενη</td></tr>
+<tr><td>Δx = υ₀ · t + ½ · α · t²</td><td>Ορθογώνιο συν τρίγωνο</td><td>Επιταχυνόμενη</td></tr>
+<tr><td>υ = υ₀ − α · t</td><td>Η ταχύτητα που είχα, μείον όσο έχασα</td><td>Επιβραδυνόμενη</td></tr>
+<tr><td>Δx = υ₀ · t − ½ · α · t²</td><td>Ορθογώνιο μείον τρίγωνο</td><td>Επιβραδυνόμενη</td></tr>
+</table></div>
+<p>Μονάδες: m, s, m/s, m/s². Από km/h σε m/s: διαιρώ με 3,6.</p>
+<button class="b main" data-close>Κλείσιμο</button></div></div>
+<div class="ov" id="ov-c"><div class="dlg" role="dialog" aria-label="Αριθμομηχανή" style="max-width:380px"><h3>Αριθμομηχανή</h3>
+<div class="disp"><small id="cx"></small><b id="cv">0</b></div>
+<div class="calc" id="calc"></div>
+<div class="row"><button class="b main" data-close>Κλείσιμο</button></div></div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const fm=n=>{const r=Math.round(n*100)/100;return(r<0?'−':'')+String(Math.abs(r)).replace('.',',')};
+const sgn=n=>n>0?'+'+fm(n):fm(n);
+let S={lvl:0,qi:{},res:{},tries:{}};
+let timer=null,ac=null;
+const beep=f=>{try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f||660;g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.12);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+.13)}catch(e){}};
+const mg=(segs,step)=>{step=step||20;let x=0,pts=[[0,0]];segs.forEach((d,i)=>{x+=d*step;pts.push([i+1,x])});const mx=Math.max(...pts.map(p=>p[1]),step),mn=Math.min(...pts.map(p=>p[1]),0);const X=t=>24+t*(150/segs.length),Y=v=>90-(v-mn)/(mx-mn)*76;return `<svg viewBox="0 0 190 104" class="sv" style="max-width:300px"><line x1="24" y1="${Y(0)}" x2="182" y2="${Y(0)}" stroke="#6b5442"/><line x1="24" y1="6" x2="24" y2="96" stroke="#6b5442"/><text x="4" y="14" font-size="12">x</text><text x="176" y="102" font-size="12">t</text><polyline points="${pts.map(p=>X(p[0])+','+Y(p[1])).join(' ')}" fill="none" stroke="#e8b04a" stroke-width="4" stroke-linejoin="round"/></svg>`};
+const runner=c=>`<circle cx="0" cy="-30" r="5" fill="${c}"/><path d="M0-24V-10M0-10l-7 10M0-10l7 10M0-20l-8 6M0-20l8 4" stroke="${c}" stroke-width="3.5" stroke-linecap="round" fill="none"/>`;
+
+/* ---------- Σκηνές ---------- */
+function olympia(el){
+ let x=0,s=0,segs=[];
+ const P=m=>210+m*1.8;
+ el.innerHTML=`<svg viewBox="0 0 420 180" class="sv" id="ol"><g id="olb"></g><g id="olr" style="transition:transform .45s">${runner('#14100c')}</g></svg>
+ <div class="read"><div><b id="ox">0 m</b><span>θέση x</span></div><div><b id="os">0 m</b><span>διάστημα s</span></div><div><b id="od" class="gld">0 m</b><span>μετατόπιση Δx</span></div></div>
+ <div class="fml" id="olf"></div><div class="ctl"><button class="b neg" id="ol-l">← 50 m</button><button class="b pos" id="ol-r">50 m →</button><button class="b ghost" id="ol-0">Από την αρχή</button></div>`;
+ const draw=()=>{
+  const ar=segs.slice(-4).map((g,i)=>{const y=14+i*11,p=g[1]>g[0],c=p?'#3ccf7e':'#ff6b5e',e=P(g[1]),d=p?-7:7;return `<line x1="${P(g[0])}" y1="${y}" x2="${e+d}" y2="${y}" stroke="${c}" stroke-width="4"/><path d="M${e} ${y}l${d} -5v10z" fill="${c}"/>`}).join('');
+  const ticks=[-100,-50,0,50,100].map(m=>`<line x1="${P(m)}" y1="106" x2="${P(m)}" y2="116" stroke="#cbb8a2" stroke-width="2"/><text x="${P(m)}" y="133" font-size="15" text-anchor="middle" style="fill:${m<0?'#ff6b5e':m>0?'#3ccf7e':'#f4e8d8'}">${m<0?'−'+(-m):m>0?'+'+m:'0'}</text>`).join('');
+  const dx=x?`<line x1="${P(0)}" y1="160" x2="${P(x)+(x>0?-7:7)}" y2="160" stroke="#e8b04a" stroke-width="5"/><path d="M${P(x)} 160l${x>0?-8:8} -6v12z" fill="#e8b04a"/>`:'';
+  $('#olb').innerHTML=`${ar}<rect x="22" y="62" width="376" height="44" rx="6" fill="#d9733a"/><path d="M22 84h376" stroke="#b85a26" stroke-width="2" stroke-dasharray="8 6"/>
+  <rect x="${P(-100)-3}" y="56" width="6" height="56" fill="#f4e8d8"/><rect x="${P(100)-3}" y="56" width="6" height="56" fill="#f4e8d8"/>
+  ${ticks}${dx}
+  <text x="${P(0)}" y="176" font-size="13" text-anchor="middle" style="fill:#cbb8a2">${x?'':'0 = ο Ελλανοδίκης στη μέση'}</text>`;
+  $('#olr').style.transform=`translate(${P(x)}px,98px)`;$('#ox').textContent=sgn(x)+' m';$('#os').textContent=fm(s)+' m';$('#od').textContent=sgn(x)+' m';
+  $('#olf').innerHTML=`<small>Μετατόπιση: πού κατέληξα μείον πού ξεκίνησα</small><b>Δx = x₂ − x₁</b> = (${sgn(x)}) − 0 = <b class="gld">${sgn(x)} m</b><small style="margin-top:8px">Διάστημα: προσθέτω όλα τα κομμάτια, χωρίς πρόσημα</small><b>s</b> = ${segs.length?segs.map(g=>Math.abs(g[1]-g[0])).join(' + '):'0'} = <b>${fm(s)} m</b>`;
+ };
+ const mv=d=>{const n=Math.max(-100,Math.min(100,x+d));if(n===x)return;segs.push([x,n]);s+=Math.abs(n-x);x=n;beep(d>0?700:500);draw()};
+ $('#ol-l').onclick=()=>mv(-50);$('#ol-r').onclick=()=>mv(50);$('#ol-0').onclick=()=>{x=0;s=0;segs=[];draw()};
+ draw();
+}
+function klep(el){
+ const C=[['Ο ρήτορας ξεκίνησε στο 2ο λεπτό','s'],['Η αγόρευση κράτησε 6 λεπτά','d'],['Το νερό τελείωσε στο 8ο λεπτό','s'],['Η δίκη κράτησε όλη τη μέρα','d'],['Ο κήρυκας φώναξε «σιωπή» εκείνη τη στιγμή','s'],['Από το πρωί ως το μεσημέρι','d']];
+ el.innerHTML=`<div class="duo"><svg viewBox="0 0 200 190" class="sv" id="kp" style="max-width:260px;margin:auto"></svg><div>
+ <label class="rl" for="k1">Ο ρήτορας αρχίζει: <b id="k1v" class="tim"></b></label><input type="range" id="k1" min="0" max="10" value="2">
+ <label class="rl" for="k2">Ο ρήτορας σταματά: <b id="k2v" class="tim"></b></label><input type="range" id="k2" min="0" max="10" value="8">
+ <div class="eq" id="keq"></div></div></div><svg viewBox="0 0 420 56" class="sv" id="kt"></svg>
+ <h3 class="mini">Φωτογραφία ή βίντεο;</h3><div class="cards">${C.map((c,i)=>`<div class="card" id="kc${i}"><p>${c[0]}</p><div class="ctl"><button class="b" data-k="${i}" data-a="s">Στιγμή</button><button class="b" data-k="${i}" data-a="d">Διάρκεια</button></div></div>`).join('')}</div>`;
+ const draw=()=>{
+  const a=+$('#k1').value,b=+$('#k2').value,lv=Math.max(0,10-b)/10;
+  $('#k1v').textContent='t₁ = '+a+' λεπτά';$('#k2v').textContent='t₂ = '+b+' λεπτά';
+  $('#keq').innerHTML=b>=a?`Δt = t₂ − t₁ = ${b} − ${a} = <b class="tim">${b-a} λεπτά</b>`:'Δεν γίνεται να σταματήσει πριν αρχίσει. Ο χρόνος πάει μόνο μπροστά.';
+  $('#kp').innerHTML=`<path d="M40 20h120l-14 60H54z" fill="#d9733a"/><path d="M${54-14*lv} ${80-60*lv}H${146+14*lv}L146 80H54z" fill="#5aaaff" opacity=".85"/><path d="M48 34h104" stroke="#14100c" stroke-width="3"/><rect x="97" y="80" width="6" height="30" fill="#d9733a"/><path d="M100 110v${8}" stroke="#5aaaff" stroke-width="3"/><path d="M46 120h108l10 56H36z" fill="#d9733a"/><path d="M${36+10*b/10} ${176-56*b/10}H${164-10*b/10}L164 176H36z" fill="#5aaaff" opacity=".85"/><path d="M42 140h116" stroke="#14100c" stroke-width="3"/>`;
+  const X=t=>20+t*38;
+  $('#kt').innerHTML=`<line x1="20" y1="22" x2="400" y2="22" stroke="#6b5442" stroke-width="3"/>${[0,2,4,6,8,10].map(t=>`<text x="${X(t)}" y="50" font-size="13" text-anchor="middle">${t}′</text>`).join('')}${b>=a?`<line x1="${X(a)}" y1="22" x2="${X(b)}" y2="22" stroke="#5aaaff" stroke-width="10" stroke-linecap="round"/>`:''}<circle cx="${X(a)}" cy="22" r="8" fill="#f4e8d8"/><circle cx="${X(b)}" cy="22" r="8" fill="#f4e8d8"/>`;
+ };
+ $('#k1').oninput=draw;$('#k2').oninput=draw;
+ el.querySelectorAll('[data-k]').forEach(btn=>btn.onclick=()=>{const i=+btn.dataset.k,ok=C[i][1]===btn.dataset.a;const c=$('#kc'+i);c.className='card '+(ok?'ok':'bad');beep(ok?880:300)});
+ draw();
+}
+function odyssey(el){
+ const st=[['Τροία',384,64],['Κίκονες',318,30],['Λωτοφάγοι',250,176],['Κύκλωπες',150,190],['Κίρκη',72,52],['Καλυψώ',36,170],['Ιθάκη',112,112]];
+ let d='M'+st[0][1]+' '+st[0][2];for(let i=1;i<st.length;i++){const p=st[i-1],q=st[i];d+=` Q${p[1]+(q[2]-p[2])*.35} ${p[2]-(q[1]-p[1])*.35} ${q[1]} ${q[2]}`}
+ el.innerHTML=`<svg viewBox="0 0 420 220" class="sv" id="od"><defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16476e"/><stop offset="1" stop-color="#0d2c45"/></linearGradient></defs>
+ <rect width="420" height="220" rx="14" fill="url(#sea)"/><path d="M340 0c30 30 10 60 40 90s40 20 40 40V0z" fill="#8a5a36"/><path d="M0 0h70c-10 20 10 30-10 40S20 60 0 60z" fill="#8a5a36"/><ellipse cx="112" cy="120" rx="22" ry="12" fill="#a8703f"/><ellipse cx="36" cy="178" rx="16" ry="9" fill="#a8703f"/><ellipse cx="150" cy="198" rx="26" ry="10" fill="#a8703f"/><path d="M210 220c10-30 50-40 90-30s60 30 60 30z" fill="#8a5a36"/>
+ <path id="trj" d="${d}" fill="none" stroke="#3ccf7e" stroke-width="4" stroke-linecap="round" stroke-dasharray="6 6" opacity="0"/>
+ <g id="dsp" opacity="0"><line x1="384" y1="64" x2="122" y2="110" stroke="#e8b04a" stroke-width="5"/><path d="M114 112l12-9 2 12z" fill="#e8b04a"/></g>
+ ${st.map(s=>`<circle cx="${s[1]}" cy="${s[2]}" r="5" fill="#f4e8d8"/><text x="${s[1]+(s[1]>300?-8:8)}" y="${s[2]+(s[2]<40?16:-8)}" font-size="14" text-anchor="${s[1]>300?'end':'start'}">${s[0]}</text>`).join('')}
+ <text x="410" y="212" font-size="12" text-anchor="end" style="fill:#cbb8a2">σχηματικός χάρτης</text></svg>
+ <div class="ctl"><button class="b pos" id="od-t" aria-pressed="false">Δείξε την τροχιά</button><button class="b" id="od-d" style="border-color:#e8b04a;color:#e8b04a" aria-pressed="false">Δείξε τη μετατόπιση</button></div>
+ <div class="read" style="grid-template-columns:repeat(2,minmax(0,1fr))"><div><b id="lt" class="pos">?</b><span>μήκος τροχιάς (διάστημα)</span></div><div><b id="ld" class="gld">?</b><span>μήκος μετατόπισης</span></div></div>`;
+ const L=Math.round($('#trj').getTotalLength()/20),D=Math.round(Math.hypot(384-114,64-112)/20);
+ $('#od-t').onclick=e=>{$('#trj').setAttribute('opacity',1);$('#lt').textContent='≈ '+L+' εκ.';e.target.setAttribute('aria-pressed','true')};
+ $('#od-d').onclick=e=>{$('#dsp').setAttribute('opacity',1);$('#ld').textContent='≈ '+D+' εκ.';e.target.setAttribute('aria-pressed','true')};
+}
+function egnatia(el){
+ const col={1:'#8fd3ff',2:'#e8b04a',3:'#d9733a'};let v=2,runs=[],x=0,tt=0,fd='v';
+ const P=m=>30+m*24;
+ el.innerHTML=`<svg viewBox="0 0 420 120" class="sv" id="eg"><g id="egb"></g><g id="egs" style="transition:transform .55s">${runner('#f4e8d8')}<circle cx="9" cy="-14" r="7" fill="#c0392b" stroke="#e8b04a" stroke-width="2"/><path d="M-6 -44V2" stroke="#cbb8a2" stroke-width="2"/></g></svg>
+ <div class="ctl"><span class="lab">Ταχύτητα:</span>${[1,2,3].map(k=>`<button class="b chip" data-v="${k}" aria-pressed="${k===2}">${k} m/s</button>`).join('')}<button class="b main" id="eg-go">Βάδισε 5 δευτερόλεπτα</button><button class="b ghost" id="eg-0">Καθάρισε</button></div>
+ <div class="fml" id="egf"></div>
+ <div class="duo"><div><h3 class="mini">Θέση με τον χρόνο</h3><svg viewBox="0 0 230 175" class="sv" id="egx"></svg></div><div><h3 class="mini">Ταχύτητα με τον χρόνο</h3><svg viewBox="0 0 230 175" class="sv" id="egv"></svg><div class="eq" id="egA" style="font-size:16px">Βάδισε για να δεις το εμβαδόν.</div></div></div>
+ <div class="scroll"><table class="tb" id="egt"></table></div>
+ <h3 class="mini">Το τρίγωνο του τύπου</h3>
+ <div class="duo"><svg viewBox="0 0 200 150" class="sv" id="tri" style="max-width:240px;margin:auto"></svg><div><div class="ctl">${[['dx','Ψάχνω Δx'],['v','Ψάχνω υ'],['t','Ψάχνω Δt']].map(k=>`<button class="b chip" data-f="${k[0]}" aria-pressed="${k[0]==='v'}">${k[1]}</button>`).join('')}</div><div class="fml" id="trf"></div></div></div>`;
+ const tri=()=>{
+  const pos={dx:[100,66],v:[62,122],t:[138,122]},lab={dx:'Δx',v:'υ',t:'Δt'};
+  $('#tri').innerHTML=`<path d="M100 8L192 142H8z" fill="#2e1d12" stroke="#d9733a" stroke-width="3"/><path d="M48 92H152M100 92V142" stroke="#d9733a" stroke-width="3"/>`+Object.keys(pos).map(k=>k===fd?`<circle cx="${pos[k][0]}" cy="${pos[k][1]-7}" r="17" fill="#e8b04a"/><text x="${pos[k][0]}" y="${pos[k][1]}" font-size="22" text-anchor="middle" style="fill:#1a0f08;font-weight:800">?</text>`:`<text x="${pos[k][0]}" y="${pos[k][1]}" font-size="22" text-anchor="middle" style="fill:${k==='t'?'#5aaaff':k==='dx'?'#e8b04a':'#f4e8d8'}">${lab[k]}</text>`).join('');
+  const r=runs[runs.length-1],V=r?r.v:2,D=V*5;
+  $('#trf').innerHTML={dx:`Κρύψε το Δx: μένουν υ και Δt δίπλα δίπλα, άρα <b>πολλαπλασιάζω</b>.<br><b>Δx = υ · Δt</b> = ${V} · 5 = ${D} m`,v:`Κρύψε το υ: μένει το Δx πάνω από το Δt, άρα <b>διαιρώ</b>.<br><b>υ = Δx / Δt</b> = ${D} / 5 = ${V} m/s`,t:`Κρύψε το Δt: μένει το Δx πάνω από το υ, άρα <b>διαιρώ</b>.<br><b>Δt = Δx / υ</b> = ${D} / ${V} = 5 s`}[fd];
+ };
+ const draw=()=>{
+  const mk=runs.map((r,j)=>r.xs.map(m=>`<rect x="${P(m)-4}" y="${44+j*7}" width="8" height="12" rx="2" fill="${col[r.v]}"/>`).join('')).join('');
+  $('#egs').style.transform=`translate(${P(x)}px,58px)`;$('#egb').innerHTML=`<rect x="10" y="60" width="400" height="26" fill="#6b5442"/><path d="M10 73h400" stroke="#8a6d55" stroke-dasharray="14 10" stroke-width="3"/>${[0,5,10,15].map(m=>`<text x="${P(m)}" y="108" font-size="14" text-anchor="middle">${m} m</text>`).join('')}<text x="410" y="20" font-size="16" text-anchor="end" style="fill:#5aaaff;font-weight:800">t = ${tt} s</text>${mk}`;
+  const X=t=>32+t*38,Yx=m=>150-m*8.4,Yv=u=>150-u*38;
+  const ax=(lab,yl)=>`<line x1="32" y1="150" x2="226" y2="150" stroke="#6b5442" stroke-width="2"/><line x1="32" y1="8" x2="32" y2="150" stroke="#6b5442" stroke-width="2"/>${[0,1,2,3,4,5].map(t=>`<text x="${X(t)}" y="168" font-size="13" text-anchor="middle" style="fill:#5aaaff">${t}</text>`).join('')}<text x="4" y="16" font-size="13">${lab}</text>${yl}`;
+  $('#egx').innerHTML=ax('x (m)',[5,10,15].map(m=>`<text x="26" y="${Yx(m)+4}" font-size="12" text-anchor="end">${m}</text>`).join(''))+runs.map(r=>`<polyline points="${r.xs.map((m,t)=>X(t)+','+Yx(m)).join(' ')}" fill="none" stroke="${col[r.v]}" stroke-width="3"/>${r.xs.map((m,t)=>`<circle cx="${X(t)}" cy="${Yx(m)}" r="3.5" fill="${col[r.v]}"/>`).join('')}`).join('');
+  let grid='';for(let t=0;t<5;t++)for(let u=0;u<3;u++)grid+=`<rect x="${X(t)}" y="${Yv(u+1)}" width="38" height="38" fill="none" stroke="#3d2e22"/>`;
+  const last=runs[runs.length-1];
+  $('#egv').innerHTML=grid+ax('υ (m/s)',[1,2,3].map(u=>`<text x="26" y="${Yv(u)+4}" font-size="12" text-anchor="end">${u}</text>`).join(''))+(last&&last.xs.length>1?`<rect x="${X(0)}" y="${Yv(last.v)}" width="${(last.xs.length-1)*38}" height="${last.v*38}" fill="${col[last.v]}" opacity=".35"/>`:'')+runs.map(r=>`<line x1="${X(0)}" y1="${Yv(r.v)}" x2="${X(r.xs.length-1)}" y2="${Yv(r.v)}" stroke="${col[r.v]}" stroke-width="3"/>`).join('');
+  if(last&&last.xs.length===6)$('#egA').innerHTML=`Εμβαδόν = υ · Δt = ${last.v} · 5 = ${last.v*5} τετράγωνα. Άρα <b class="gld">Δx = ${last.v*5} m</b>`;
+  $('#egt').innerHTML=`<tr><th>t (s)</th>${[0,1,2,3,4,5].map(t=>`<th class="tim">${t}</th>`).join('')}</tr>`+runs.map(r=>`<tr><td style="color:${col[r.v]}">x με ${r.v} m/s</td>${[0,1,2,3,4,5].map(t=>`<td>${r.xs[t]!==undefined?r.xs[t]:''}</td>`).join('')}</tr>`).join('');
+  $('#egf').innerHTML=!last?'Διάλεξε ταχύτητα και πάτα «Βάδισε». Ο τύπος θα γεμίζει μόνος του κάθε δευτερόλεπτο.':`<small>Θέση στην ομαλή κίνηση</small><b>x = x₀ + υ · t</b> = 0 + ${last.v} · <span class="tim">${tt}</span> = <b class="gld">${x} m</b>`+(last.xs.length===6?`<small style="margin-top:8px">Ταχύτητα από τον ορισμό</small><b>υ = Δx / Δt</b> = ${last.v*5} / <span class="tim">5</span> = <b>${last.v} m/s</b>`:'');
+  tri();
+ };
+ el.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{v=+b.dataset.v;el.querySelectorAll('[data-v]').forEach(c=>c.setAttribute('aria-pressed',c===b))});
+ el.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{fd=b.dataset.f;el.querySelectorAll('[data-f]').forEach(c=>c.setAttribute('aria-pressed',c===b));tri()});
+ $('#eg-go').onclick=()=>{if(timer)return;if(runs.length>=3)runs.shift();const r={v,xs:[0]};runs.push(r);x=0;tt=0;draw();
+  timer=setInterval(()=>{tt++;x=v*tt;r.xs.push(x);draw();if(tt>=5){clearInterval(timer);timer=null}},900)};
+ $('#eg-0').onclick=()=>{if(timer){clearInterval(timer);timer=null}runs=[];x=0;tt=0;$('#egA').textContent='Βάδισε για να δεις το εμβαδόν.';draw()};
+ draw();
+}
+function myrioi(el){
+ const T={f:[20,'προχωρούν 20 km'],F:[40,'κάνουν αναγκαστική πορεία 40 km'],z:[0,'στρατοπεδεύουν'],b:[-20,'υποχωρούν 20 km']};
+ let seq=['f','f','z','b'];
+ el.innerHTML=`<svg viewBox="0 0 420 210" class="sv" id="my"></svg>
+ <div class="ctl"><button class="b pos" data-m="f">Προχωρούν</button><button class="b pos" data-m="F">Αναγκαστική πορεία</button><button class="b" data-m="z">Στρατοπεδεύουν</button><button class="b neg" data-m="b">Υποχωρούν</button><button class="b ghost" id="my-0">Καθάρισε</button></div>
+ <ol id="myl" style="margin:6px 0 0;padding-left:22px"></ol>`;
+ const draw=()=>{
+  let x=0;const pts=[[0,0]];seq.forEach((k,i)=>{x+=T[k][0];pts.push([i+1,x])});
+  const mx=Math.max(60,...pts.map(p=>p[1])),mn=Math.min(0,...pts.map(p=>p[1]));
+  const X=t=>44+t*60,Y=v=>178-(v-mn)/(mx-mn)*160;
+  const ys=[];for(let v=Math.ceil(mn/20)*20;v<=mx;v+=20)ys.push(v);
+  $('#my').innerHTML=ys.map(v=>`<line x1="44" y1="${Y(v)}" x2="410" y2="${Y(v)}" stroke="#3d2e22"/><text x="38" y="${Y(v)+4}" font-size="13" text-anchor="end">${v<0?'−'+(-v):v}</text>`).join('')+`<line x1="44" y1="${Y(0)}" x2="410" y2="${Y(0)}" stroke="#6b5442" stroke-width="2"/><line x1="44" y1="8" x2="44" y2="182" stroke="#6b5442" stroke-width="2"/>${[0,1,2,3,4,5,6].map(t=>`<text x="${X(t)}" y="202" font-size="13" text-anchor="middle" style="fill:#5aaaff">${t}</text>`).join('')}<text x="6" y="14" font-size="13">x (km)</text><text x="410" y="196" font-size="13" text-anchor="end" style="fill:#5aaaff">μέρες</text>`+pts.slice(1).map((p,i)=>{const q=pts[i],c=p[1]>q[1]?'#3ccf7e':p[1]<q[1]?'#ff6b5e':'#f4e8d8';return `<line x1="${X(q[0])}" y1="${Y(q[1])}" x2="${X(p[0])}" y2="${Y(p[1])}" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`}).join('')+pts.map(p=>`<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="4" fill="#f4e8d8"/>`).join('');
+  $('#myl').innerHTML=seq.map((k,i)=>`<li>Μέρα ${i+1}: οι Μύριοι ${T[k][1]}. <span style="color:#cbb8a2">υ = Δx / Δt = ${sgn(T[k][0])} / 1 = ${sgn(T[k][0])} km/μέρα</span></li>`).join('')||'<li>Πάτα ένα κουμπί για να γράψεις την πρώτη μέρα.</li>';
+ };
+ el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{if(seq.length>=6)seq.shift();seq.push(b.dataset.m);beep(660);draw()});
+ $('#my-0').onclick=()=>{seq=[];draw()};
+ draw();
+}
+function galileo(el){
+ let mode='a',f=0,marks=[],tt=0;
+ const A=[30,36],B=[402,176],pt=u=>[A[0]+(B[0]-A[0])*u/25,A[1]+(B[1]-A[1])*u/25];
+ el.innerHTML=`<svg viewBox="0 0 420 200" class="sv" id="gl"></svg>
+ <div class="ctl"><button class="b main" id="gl-a">Άφησε τη σφαίρα (α = 2 m/s²)</button><button class="b" id="gl-u">Σύγκρινε: σταθερή υ = 5 m/s</button></div>
+ <div class="fml" id="glf">Πάτα ένα κουμπί. Κάθε δευτερόλεπτο σημαδεύεται η θέση της σφαίρας και ο τύπος γεμίζει μόνος του.</div>
+ <div class="scroll"><table class="tb" id="glt"></table></div>`;
+ const draw=()=>{
+  const b=pt(f);
+  const ms=marks.map((u,i)=>{const p=pt(u),m=pt(((i?marks[i-1]:0)+u)/2);return `<line x1="${p[0]}" y1="${p[1]-14}" x2="${p[0]}" y2="${p[1]+6}" stroke="#e8b04a" stroke-width="3"/><text x="${m[0]+6}" y="${m[1]-14}" font-size="15" style="fill:#e8b04a;font-weight:800">${u-(i?marks[i-1]:0)}</text>`}).join('');
+  $('#gl').innerHTML=`<path d="M${A[0]} ${A[1]+4}L${B[0]} ${B[1]+4}L${B[0]} 192H${A[0]}z" fill="#8a5a36"/><path d="M${A[0]} ${A[1]+4}L${B[0]} ${B[1]+4}" stroke="#d9733a" stroke-width="5"/><path d="M${A[0]} 192h372" stroke="#6b5442" stroke-width="3"/>${ms}<circle cx="${b[0]}" cy="${b[1]-5}" r="9" fill="#f4e8d8"/><text x="410" y="22" font-size="16" text-anchor="end" style="fill:#5aaaff;font-weight:800">t = ${tt} s</text><text x="40" y="186" font-size="13" style="fill:#f4e8d8">${mode==='a'?'κεκλιμένο επίπεδο, μέτρα σε m':'σταθερή ταχύτητα, μέτρα σε m'}</text>`;
+  const ts=[0,1,2,3,4,5].slice(0,tt+1);
+  $('#glt').innerHTML=`<tr><th>t (s)</th>${ts.map(t=>`<th class="tim">${t}</th>`).join('')}</tr><tr><td>υ (m/s)</td>${ts.map(t=>`<td>${mode==='a'?2*t:5}</td>`).join('')}</tr><tr><td>Δx από την αρχή (m)</td>${ts.map(t=>`<td>${mode==='a'?t*t:5*t}</td>`).join('')}</tr><tr><td>μέτρα σε αυτό το δευτ.</td>${ts.map(t=>`<td class="gld">${t?(mode==='a'?2*t-1:5):''}</td>`).join('')}</tr>`;
+ };
+ const run=m=>{if(timer)return;mode=m;marks=[];f=0;tt=0;draw();
+  timer=setInterval(()=>{tt++;const u=m==='a'?tt*tt:5*tt;marks.push(u);f=u;draw();
+   $('#glf').innerHTML=m==='a'?`<small>Ταχύτητα</small><b>υ = υ₀ + α · t</b> = 0 + 2 · <span class="tim">${tt}</span> = <b>${2*tt} m/s</b><small style="margin-top:8px">Μετατόπιση</small><b>Δx = ½ · α · t²</b> = ½ · 2 · <span class="tim">${tt}</span>² = <b class="gld">${tt*tt} m</b>`:`<small>Ομαλή κίνηση</small><b>Δx = υ · t</b> = 5 · <span class="tim">${tt}</span> = <b class="gld">${5*tt} m</b>`;
+   if(tt>=5){clearInterval(timer);timer=null;const g=marks.map((u,i)=>u-(i?marks[i-1]:0));$('#glf').innerHTML+=`<small style="margin-top:8px">Μέτρα σε κάθε δευτερόλεπτο: <b class="gld">${g.join(', ')}</b>. ${m==='a'?'Μεγαλώνουν: επιταχυνόμενη κίνηση.':'Όλα ίσα: ομαλή κίνηση.'}</small>`}},900)};
+ $('#gl-a').onclick=()=>run('a');$('#gl-u').onclick=()=>run('u');
+ draw();
+}
+function chariot(el){
+ const X=t=>44+t*72,Y=u=>206-u*18,PX=m=>24+m*14.4;
+ el.innerHTML=`<svg viewBox="0 0 420 70" class="sv" id="chT"><rect x="6" y="40" width="408" height="18" fill="#d9733a"/><rect x="${PX(25)-4}" y="10" width="8" height="48" fill="#f4e8d8"/><text x="${PX(25)-10}" y="20" font-size="13" text-anchor="end">καμπτήρας</text><g id="chc" style="transition:transform .35s"><path d="M-34 30c4-10 14-12 22-6l6 6" stroke="#14100c" stroke-width="5" fill="none"/><rect x="-30" y="28" width="16" height="10" fill="#14100c"/><path d="M-14 30h10M-8 22l6 8" stroke="#14100c" stroke-width="4"/><circle cx="-22" cy="44" r="8" fill="none" stroke="#14100c" stroke-width="3"/><path d="M-4 28h20l6-8M2 28l-4 12M12 28l4 12" stroke="#14100c" stroke-width="4" stroke-linecap="round" fill="none"/></g></svg><svg viewBox="0 0 420 232" class="sv" id="chG"></svg>
+ <label class="rl" for="cht">Χρόνος φρεναρίσματος: <b id="chtv" class="tim"></b></label><input type="range" id="cht" min="0" max="5" step="0.5" value="2">
+ <div class="read"><div><b id="chv"></b><span>ταχύτητα υ</span></div><div><b id="chx" class="gld"></b><span>απόσταση Δx</span></div><div><b id="chs"></b><span>τετραγωνάκια</span></div></div>
+ <div class="fml" id="chf"></div><div class="ctl"><button class="b main" id="ch-go">Φρενάρισε μέχρι τον καμπτήρα</button></div>`;
+ const draw=()=>{
+  const t=+$('#cht').value,v=10-2*t,dx=(10+v)/2*t;
+  $('#chtv').textContent='t = '+fm(t)+' s';$('#chv').textContent=fm(v)+' m/s';$('#chx').textContent=fm(dx)+' m';$('#chs').textContent=fm(dx);
+  $('#chf').innerHTML=`<small>Ταχύτητα στο φρενάρισμα</small><b>υ = υ₀ − α · t</b> = 10 − 2 · <span class="tim">${fm(t)}</span> = <b>${fm(v)} m/s</b><small style="margin-top:8px">Μετατόπιση</small><b>Δx = υ₀ · t − ½ · α · t²</b> = 10 · <span class="tim">${fm(t)}</span> − ½ · 2 · <span class="tim">${fm(t)}</span>² = ${fm(10*t)} − ${fm(t*t)} = <b class="gld">${fm(dx)} m</b>`;
+  $('#chc').style.transform=`translate(${PX(dx)}px,0px)`;
+  let g='';for(let a=0;a<5;a++)for(let b=0;b<10;b++)g+=`<rect x="${X(a)}" y="${Y(b+1)}" width="72" height="18" fill="none" stroke="#3d2e22"/>`;
+  $('#chG').innerHTML=g+`<polygon points="${X(0)},${Y(0)} ${X(0)},${Y(10)} ${X(t)},${Y(v)} ${X(t)},${Y(0)}" fill="#e8b04a" opacity=".4"/><line x1="${X(0)}" y1="${Y(10)}" x2="${X(5)}" y2="${Y(0)}" stroke="#ff6b5e" stroke-width="4"/><circle cx="${X(t)}" cy="${Y(v)}" r="7" fill="#f4e8d8"/>
+  <line x1="44" y1="206" x2="414" y2="206" stroke="#6b5442" stroke-width="2"/><line x1="44" y1="12" x2="44" y2="206" stroke="#6b5442" stroke-width="2"/>${[0,1,2,3,4,5].map(a=>`<text x="${X(a)}" y="226" font-size="13" text-anchor="middle" style="fill:#5aaaff">${a}</text>`).join('')}${[0,2,4,6,8,10].map(b=>`<text x="38" y="${Y(b)+4}" font-size="13" text-anchor="end">${b}</text>`).join('')}<text x="50" y="14" font-size="13">υ (m/s)</text><text x="412" y="200" font-size="13" text-anchor="end" style="fill:#5aaaff">t (s)</text>`;
+ };
+ $('#cht').oninput=draw;
+ $('#ch-go').onclick=()=>{if(timer)return;$('#cht').value=0;draw();timer=setInterval(()=>{const s=$('#cht');s.value=+s.value+.5;draw();if(+s.value>=5){clearInterval(timer);timer=null}},400)};
+ draw();
+}
+const PB=[{t:'Ο Φειδιππίδης τρέχει με σταθερή ταχύτητα 5 m/s για 2000 s. Πόσο δρόμο κάνει;',b:['δρομέας, βέλος προς τα δεξιά, ίσα βήματα','υ = 5 m/s, t = 2000 s','Δx','Δx = υ · t','5 · 2000 = 10000','10000 m, δηλαδή 10 km']},
+ {t:'Μια τριήρης ξεκινά από ηρεμία και επιταχύνει με α = 0,5 m/s² για 20 s. Πόση ταχύτητα αποκτά και πόσο προχωρά;',b:['πλοίο, βέλος που μακραίνει','υ₀ = 0, α = 0,5 m/s², t = 20 s','υ και Δx','υ = υ₀ + α · t και Δx = ½ · α · t²','0,5 · 20 = 10 και ½ · 0,5 · 400 = 100','υ = 10 m/s, Δx = 100 m']}];
+const BN=['1. Ζωγραφιά','2. Δεδομένα','3. Ζητούμενο','4. Τύπος','5. Πράξεις','6. Απάντηση'];
+function delphi(el){
+ const lv=L[7];const fill=new Set();lv.qs.forEach((q,i)=>{if(q.box&&S.res['7-'+i]==='ok')q.box.forEach(k=>fill.add(k))});
+ el.innerHTML=PB.map((p,j)=>`<h3 class="mini">Χρησμός ${j+1}</h3><p style="margin:0">${p.t}</p><div class="boxes">${p.b.map((x,k)=>{const f=fill.has(j+'.'+k)||k===0;return `<div class="box ${f?'f':''}"><small>${BN[k]}</small>${f?x:''}</div>`}).join('')}</div>`).join('');
+}
+
+/* ---------- Πίστες ---------- */
+const L=[
+{d:'776 π.Χ.',p:'Ολυμπία',n:'Το στάδιο',sim:olympia,f:[['x','θέση: πόσο απέχω από το 0 και προς τα πού'],['Δx = x₂ − x₁','μετατόπιση: πού κατέληξα μείον πού ξεκίνησα'],['s','διάστημα: όλος ο δρόμος, ποτέ αρνητικό']],
+ s:'Στους πρώτους Ολυμπιακούς Αγώνες το μόνο αγώνισμα ήταν το <em>στάδιο</em>: ένα τρέξιμο περίπου 192 μέτρων. Εδώ το στρογγυλεύουμε σε 200 m. Ο Ελλανοδίκης στέκεται στη μέση και εκεί βάζουμε το <em>0</em>. Δεξιά του είναι τα θετικά, αριστερά τα αρνητικά. Αργότερα ήρθε και ο <em>δίαυλος</em>: πας ως την άκρη και γυρνάς πίσω.',
+ m:'Κόλλησε χαρτοταινία στο πάτωμα με 0 στη μέση. Περπάτα 3 μέτρα δεξιά και 5 αριστερά. Πες φωναχτά: πού είμαι, πόσο περπάτησα, πόσο απέχω από την αρχή.',
+ qs:[
+ {q:'Για να πούμε πού βρίσκεται ο δρομέας, τι χρειαζόμαστε;',o:['Μόνο ένα χρονόμετρο','Ένα σημείο αναφοράς (το 0) και μια θετική φορά','Μόνο το όνομα του δρομέα'],a:1,h:'Θυμήσου τον Ελλανοδίκη στη μέση και τα πράσινα βελάκια.',w:'Η θέση έχει νόημα μόνο αν ξέρουμε από πού μετράμε (σημείο αναφοράς) και ποια μεριά είναι η θετική.'},
+ {q:'Ο δρομέας πάει από το 0 στο +100 m. Ποια είναι η θέση του;',o:['x = +100 m','x = −100 m','x = 0'],a:0,h:'Δεξιά του 0 = θετικά.',w:'Βρίσκεται 100 m δεξιά του σημείου αναφοράς, άρα x = +100 m.'},
+ {q:'Δίαυλος: ξεκινά από το −100, τρέχει ως το +100 και γυρνά πάλι στο −100. Πόσο είναι το διάστημα s;',o:['0 m','200 m','400 m'],a:2,h:'Το διάστημα είναι ό,τι θα μετρούσε ένα βηματόμετρο. Πήγε 200 και γύρισε 200.',w:'200 m πήγαινε συν 200 m έλα = 400 m. Το διάστημα μετρά όλο τον δρόμο.'},
+ {q:'Στον ίδιο δίαυλο, πόση είναι η μετατόπιση Δx;',o:['400 m','0 m','−100 m'],a:1,h:'Κοίτα πού ξεκίνησε και πού τελείωσε.',w:'Ξεκίνησε στο −100 και τελείωσε στο −100. Δx = x₂ − x₁ = −100 − (−100) = 0. Το χρυσό βέλος δεν υπάρχει!'},
+ {q:'Ένας δρομέας πάει από το +50 στο −50. Ποια είναι η μετατόπισή του;',o:['Δx = +100 m','Δx = −100 m','Δx = 0'],a:1,h:'Δx = πού κατέληξα μείον πού ξεκίνησα. Και κοίτα τη φορά: πάει αριστερά.',w:'Δx = −50 − (+50) = −100 m. Το μείον λέει ότι κινήθηκε προς τα αριστερά (κόκκινη φορά).'},
+ {q:'Μπορεί το διάστημα να είναι αρνητικό;',o:['Ναι, όταν πηγαίνει αριστερά','Όχι, το διάστημα είναι πάντα θετικό ή μηδέν'],a:1,h:'Μπορεί ένα βηματόμετρο να δείξει «μείον βήματα»;',w:'Το διάστημα μετρά πόσο δρόμο έκανες, όχι προς τα πού. Δεν είναι ποτέ αρνητικό.'},
+ {q:'Πότε το διάστημα είναι ίσο με το μέτρο της μετατόπισης;',o:['Όταν κινείται σε ευθεία χωρίς να γυρίσει πίσω','Πάντα','Ποτέ'],a:0,h:'Στον δίαυλο ήταν διαφορετικά. Τι έκανε εκεί ο δρομέας;',w:'Αν πας σε ευθεία και δεν αλλάξεις φορά, ο δρόμος που έκανες είναι ίσος με την απόσταση αρχής και τέλους.'}]},
+{d:'5ος αι. π.Χ.',p:'Αθήνα',n:'Η κλεψύδρα',sim:klep,f:[['t','χρονική στιγμή: μια φωτογραφία'],['Δt = t₂ − t₁','χρονική διάρκεια: πότε τελείωσε μείον πότε άρχισε']],
+ s:'Στα δικαστήρια της αρχαίας Αθήνας ο χρόνος κάθε ομιλητή μετριόταν με την <em>κλεψύδρα</em>: νερό έτρεχε από ένα πήλινο δοχείο σε ένα άλλο. Όταν άδειαζε το πάνω δοχείο, ο ρήτορας έπρεπε να σωπάσει. Η κλεψύδρα μάς μαθαίνει τη διαφορά <em>χρονικής στιγμής</em> (μια φωτογραφία) και <em>χρονικής διάρκειας</em> (ένα βίντεο).',
+ m:'Βρες στο σπίτι 3 «φωτογραφίες» (π.χ. «το κουδούνι χτύπησε») και 3 «βίντεο» (π.χ. «το διάλειμμα»). Μέτρα με το κινητό τη διάρκεια ενός τραγουδιού: σημείωσε t₁ και t₂.',
+ qs:[
+ {q:'«Ο ρήτορας ξεκίνησε στο 2ο λεπτό.» Αυτό είναι:',o:['Χρονική στιγμή','Χρονική διάρκεια'],a:0,h:'Είναι φωτογραφία ή βίντεο;',w:'Δείχνει ένα συγκεκριμένο σημείο στον χρόνο, άρα χρονική στιγμή t.'},
+ {q:'Ο ρήτορας αρχίζει στο t₁ = 3 λεπτά και σταματά στο t₂ = 9 λεπτά. Πόση είναι η διάρκεια;',o:['12 λεπτά','6 λεπτά','3 λεπτά'],a:1,h:'Δt = t₂ − t₁. Μπορείς να το δοκιμάσεις με τα ρυθμιστικά.',w:'Δt = 9 − 3 = 6 λεπτά. Η μπλε γραμμή στη χρονογραμμή.'},
+ {q:'Ποια είναι η μονάδα του χρόνου στο Διεθνές Σύστημα (S.I.);',o:['Το λεπτό','Η ώρα','Το δευτερόλεπτο (s)'],a:2,h:'Είναι η μονάδα που βλέπεις σε όλους τους τύπους.',w:'Στο S.I. ο χρόνος μετριέται σε δευτερόλεπτα, s.'},
+ {q:'Μπορεί η χρονική διάρκεια Δt να είναι αρνητική;',o:['Ναι','Όχι, γιατί ο χρόνος πάει μόνο μπροστά'],a:1,h:'Δοκίμασε να βάλεις το «σταματά» πριν από το «αρχίζει».',w:'Το t₂ έρχεται πάντα μετά το t₁, άρα Δt = t₂ − t₁ είναι πάντα θετικό.'}]},
+{d:'περ. 1200 π.Χ.',p:'Αιγαίο και Ιόνιο',n:'Ο νόστος του Οδυσσέα',sim:odyssey,f:[['s ≥ |Δx|','ο δρόμος είναι πάντα τουλάχιστον όσο το ευθύ βέλος'],['s = |Δx|','μόνο σε ευθεία, χωρίς γύρισμα πίσω']],
+ s:'Μετά την άλωση της Τροίας, ο Οδυσσέας χρειάστηκε δέκα χρόνια για να γυρίσει στην Ιθάκη. Η διαδρομή του έκανε κύκλους και στροφές. Όλα τα σημεία από τα οποία πέρασε σχηματίζουν την <em>τροχιά</em> του. Το ευθύ βέλος από την Τροία στην Ιθάκη είναι η <em>μετατόπισή</em> του.',
+ m:'Σε έναν χάρτη στο κινητό, ζωγράφισε τη διαδρομή σπίτι σχολείο (τροχιά) και μετά ένα ευθύ βέλος από το σπίτι στο σχολείο (μετατόπιση). Ποιο είναι πιο μακρύ;',
+ qs:[
+ {q:'Τι είναι η τροχιά;',o:['Η ευθεία από την αρχή ως το τέλος','Η γραμμή που σχηματίζουν όλες οι θέσεις από όπου περνά το σώμα','Ο χρόνος του ταξιδιού'],a:1,h:'Πάτα «Δείξε την τροχιά».',w:'Τροχιά είναι το «ίχνος» της κίνησης: η γραμμή που ενώνει όλες τις διαδοχικές θέσεις.'},
+ {q:'Η τροχιά του Οδυσσέα είναι:',o:['Ευθύγραμμη','Καμπυλόγραμμη'],a:1,h:'Είναι ίσια γραμμή η πράσινη;',w:'Η πράσινη γραμμή στρίβει, άρα η κίνηση είναι καμπυλόγραμμη.'},
+ {q:'Ποιο είναι μεγαλύτερο για τον Οδυσσέα;',o:['Το διάστημα (μήκος τροχιάς)','Το μέτρο της μετατόπισης','Είναι ίσα'],a:0,h:'Σύγκρινε τους δύο αριθμούς κάτω από τον χάρτη.',w:'Η τροχιά είναι πολύ πιο μακριά από το ευθύ βέλος. Το διάστημα είναι πάντα μεγαλύτερο ή ίσο από το μέτρο της μετατόπισης.'},
+ {q:'Ένα μήλο πέφτει κατακόρυφα από το δέντρο. Η τροχιά του είναι:',o:['Ευθύγραμμη','Καμπυλόγραμμη'],a:0,h:'Φαντάσου το ίχνος του.',w:'Πέφτει σε ευθεία γραμμή προς τα κάτω: ευθύγραμμη κίνηση.'},
+ {q:'Ένα βέλος τοξότη που ρίχνεται λοξά προς τα πάνω κάνει τροχιά:',o:['Ευθύγραμμη','Καμπυλόγραμμη'],a:1,h:'Ανεβαίνει και μετά κατεβαίνει.',w:'Σχηματίζει καμπύλη (τόξο), άρα καμπυλόγραμμη.'}]},
+{d:'2ος αι. π.Χ.',p:'Εγνατία Οδός',n:'Το βήμα του λεγεωνάριου',sim:egnatia,f:[['υ = Δx / Δt','ταχύτητα: μέτρα διά δευτερόλεπτα'],['Δx = υ · Δt','μετατόπιση: ταχύτητα επί χρόνο'],['x = x₀ + υ · t','θέση: εκεί που ήμουν συν όσο προχώρησα']],
+ s:'Οι Ρωμαίοι έφτιαξαν την <em>Εγνατία Οδό</em>, από το Δυρράχιο ως τη Θεσσαλονίκη και αργότερα το Βυζάντιο. Οι λεγεωνάριοι βάδιζαν με <em>σταθερό βήμα</em>. Σε ίσους χρόνους έκαναν ίσα κομμάτια δρόμου: αυτή είναι η <em>ευθύγραμμη ομαλή κίνηση</em>.',
+ m:'Μέτρησε με μεζούρα 10 m σε έναν διάδρομο. Περπάτησέ τα με σταθερό βήμα ενώ κάποιος μετρά τον χρόνο με το χρονόμετρο του κινητού. Γράψε τα 6 κουτιά και βρες υ = Δx / Δt. Ξανά πιο γρήγορα: τι έπαθε το Δt;',
+ qs:[
+ {q:'Με σταθερό βήμα, πώς είναι οι αποστάσεις ανάμεσα στα σημάδια;',o:['Ίσες','Μεγαλώνουν','Μικραίνουν'],a:0,h:'Βάδισε και κοίτα τα χρωματιστά σημάδια στον δρόμο.',w:'Ίσες αποστάσεις σε ίσους χρόνους: αυτό είναι η ευθύγραμμη ομαλή κίνηση.'},
+ {q:'Ο λεγεωνάριος κάνει 10 m σε 5 s. Ποια είναι η ταχύτητά του;',o:['50 m/s','2 m/s','15 m/s'],a:1,h:'υ = Δx / Δt: πόσα μέτρα σε κάθε δευτερόλεπτο; Χρησιμοποίησε την αριθμομηχανή.',w:'υ = 10 / 5 = 2 m/s. Κάθε δευτερόλεπτο κάνει 2 μέτρα.'},
+ {q:'Πώς φαίνεται πιο γρήγορο βάδισμα στον δρόμο;',o:['Τα σημάδια είναι πιο αραιά','Τα σημάδια είναι πιο πυκνά'],a:0,h:'Σύγκρινε τα σημάδια του 1 m/s με του 3 m/s.',w:'Πιο γρήγορα σημαίνει περισσότερα μέτρα σε κάθε δευτερόλεπτο, άρα πιο αραιά σημάδια.'},
+ {q:'Στην ομαλή κίνηση, το διάγραμμα θέσης με τον χρόνο είναι:',o:['Οριζόντια γραμμή','Πλάγια ευθεία γραμμή','Καμπύλη'],a:1,h:'Κοίτα το αριστερό διάγραμμα.',w:'Ευθεία που ανεβαίνει. Όσο πιο απότομη, τόσο μεγαλύτερη η ταχύτητα.'},
+ {q:'Και το διάγραμμα ταχύτητας με τον χρόνο;',o:['Οριζόντια γραμμή','Πλάγια ευθεία γραμμή'],a:0,h:'Αλλάζει η ταχύτητα του λεγεωνάριου;',w:'Η ταχύτητα δεν αλλάζει, άρα η γραμμή μένει στο ίδιο ύψος: οριζόντια.'},
+ {q:'Στο διάγραμμα ταχύτητας, τι μας δίνει το εμβαδόν κάτω από τη γραμμή;',o:['Την επιτάχυνση','Τη μετατόπιση','Τον χρόνο'],a:1,h:'Μέτρα τα χρωματιστά τετράγωνα και σύγκρινε με τον πίνακα.',w:'Το εμβαδόν (υ × t) ισούται με τη μετατόπιση. Για 3 m/s επί 4 s: 12 τετράγωνα = 12 m.'},
+ {q:'Ένας αγγελιοφόρος ξεκινά από x₀ = 20 m και τρέχει με 5 m/s. Πού είναι μετά από 4 s;',o:['x = 40 m','x = 20 m','x = 29 m'],a:0,h:'x = x₀ + υ · t: εκεί που ήταν, συν όσο προχώρησε.',w:'x = 20 + 5 · 4 = 20 + 20 = 40 m.'},
+ {q:'Ένα άρμα τρέχει με 36 km/h. Πόσο είναι σε m/s;',o:['10 m/s','36 m/s','100 m/s'],a:0,h:'Από km/h σε m/s διαιρώ με 3,6.',w:'36 ÷ 3,6 = 10 m/s.'}]},
+{d:'401 π.Χ.',p:'Μικρά Ασία',n:'Η κάθοδος των Μυρίων',sim:myrioi,f:[['υ = Δx / Δt','η κλίση της γραμμής στο διάγραμμα θέσης'],['υ = 0','οριζόντια γραμμή: στέκονται']],
+ s:'Ο Ξενοφών διηγείται στην <em>Κύρου Ανάβαση</em> πώς δέκα χιλιάδες Έλληνες μισθοφόροι γύρισαν από τα βάθη της Περσίας ως τη Μαύρη Θάλασσα. Άλλες μέρες προχωρούσαν, άλλες στρατοπέδευαν, άλλες υποχωρούσαν. Κάθε μέρα αφήνει ένα κομμάτι στο <em>διάγραμμα θέσης με τον χρόνο</em>. Φτιάξε τη δική σου ιστορία με τα κουμπιά.',
+ m:'Ο δάσκαλος ζωγραφίζει ένα διάγραμμα θέσης στο χαρτί. Εσύ πρέπει να το «περπατήσεις» στο δωμάτιο. Μετά αλλάζετε ρόλους.',
+ qs:[
+ {q:'Στο διάγραμμα θέσης, μια οριζόντια γραμμή σημαίνει ότι οι Μύριοι:',o:['Προχωρούν γρήγορα','Στέκονται (στρατοπεδεύουν)','Υποχωρούν'],a:1,h:'Πάτα «Στρατοπεδεύουν» και δες τι γραμμή βγαίνει.',w:'Η θέση δεν αλλάζει, άρα στέκονται. Ταχύτητα μηδέν.'},
+ {q:'Ποια ιστορία ταιριάζει σε αυτό το διάγραμμα;',g:['1','1','0','-1'],o:['Προχωρούν 2 μέρες, στρατοπεδεύουν, υποχωρούν','Υποχωρούν, στρατοπεδεύουν, προχωρούν 2 μέρες','Στρατοπεδεύουν 4 μέρες'],a:0,h:'Διάβασε τη γραμμή από αριστερά προς τα δεξιά, σαν πρόταση.',w:'Ανεβαίνει δύο φορές, μένει ίσια, κατεβαίνει: προχωρούν, προχωρούν, στέκονται, γυρνούν πίσω.'},
+ {q:'Ποια ιστορία ταιριάζει εδώ;',g:['2','0','1'],o:['Αργή πορεία, στάση, γρήγορη πορεία','Γρήγορη πορεία, στάση, πιο αργή πορεία','Υποχώρηση και μετά στάση'],a:1,h:'Όσο πιο απότομη η γραμμή, τόσο πιο γρήγορα.',w:'Το πρώτο κομμάτι είναι το πιο απότομο: εκεί κινούνται πιο γρήγορα.'},
+ {q:'Αν η γραμμή κατεβαίνει, τι κάνουν;',o:['Κινούνται προς την αρνητική φορά (γυρνούν πίσω)','Σταματούν','Επιταχύνουν'],a:0,h:'Πάτα «Υποχωρούν». Τι χρώμα παίρνει η γραμμή;',w:'Η θέση μικραίνει, άρα κινούνται προς τα πίσω. Η ταχύτητα είναι αρνητική.'}]},
+{d:'1604',p:'Πάδοβα',n:'Ο Γαλιλαίος και η κατηφόρα',sim:galileo,f:[['α = Δυ / Δt','επιτάχυνση: πόσο αλλάζει η υ κάθε δευτερόλεπτο'],['υ = υ₀ + α · t','ταχύτητα: όση είχα συν όση κέρδισα'],['Δx = υ₀ · t + ½ · α · t²','μετατόπιση: ορθογώνιο συν τρίγωνο']],
+ s:'Ο <em>Γαλιλαίος</em> ήθελε να μελετήσει την πτώση, αλλά τα σώματα έπεφταν πολύ γρήγορα για τα ρολόγια της εποχής. Μετρούσε τον χρόνο ζυγίζοντας το νερό που έτρεχε από ένα δοχείο. Έτσι άφηνε σφαίρες να κυλούν σε <em>κεκλιμένο επίπεδο</em> και μετρούσε πόσο προχωρούσαν σε ίσους χρόνους. Ανακάλυψε ότι τα κομμάτια μεγαλώνουν σαν τους μονούς αριθμούς 1, 3, 5, 7. Η ταχύτητα αυξάνεται: αυτή είναι η <em>επιτάχυνση</em>.',
+ m:'Βάλε έναν χάρακα με αυλάκι πάνω σε δύο βιβλία. Άφησε μια μπίλια μία φορά από τη μέση και μία από την κορυφή, και μέτρα τον χρόνο με το χρονόμετρο. Διπλάσιος δρόμος θέλει διπλάσιο χρόνο; Ο τύπος Δx = ½ · α · t² λέει πως όχι: θέλει λιγότερο!',
+ qs:[
+ {q:'Στο κεκλιμένο επίπεδο, τα κενά ανάμεσα στα σημάδια:',o:['Είναι ίσα','Μεγαλώνουν','Μικραίνουν'],a:1,h:'Πάτα «Άφησε τη σφαίρα» και κοίτα τους χρυσούς αριθμούς.',w:'1, 3, 5, 7, 9: κάθε δευτερόλεπτο η σφαίρα κάνει περισσότερο δρόμο, άρα πάει όλο και πιο γρήγορα.'},
+ {q:'Τι είναι η επιτάχυνση;',o:['Πόσο δρόμο κάνω κάθε δευτερόλεπτο','Πόσο αλλάζει η ταχύτητα κάθε δευτερόλεπτο','Πόσος χρόνος περνά'],a:1,h:'Κοίτα τη γραμμή «αλλαγή κάθε 1 s» στον πίνακα.',w:'α = Δυ / Δt. Αν η ταχύτητα ανεβαίνει 2 m/s κάθε δευτερόλεπτο, τότε α = 2 m/s².'},
+ {q:'Στον πίνακα το κοντέρ δείχνει 0, 2, 4, 6, 8 m/s. Πόση είναι η επιτάχυνση;',o:['8 m/s²','2 m/s²','0'],a:1,h:'Πόσο ανεβαίνει κάθε φορά;',w:'Κάθε δευτερόλεπτο +2 m/s, άρα α = 2 m/s².'},
+ {q:'Ποια είναι η μονάδα της επιτάχυνσης;',o:['m/s','m/s²','s'],a:1,h:'«Μέτρα ανά δευτερόλεπτο, κάθε δευτερόλεπτο».',w:'m/s²: ταχύτητα (m/s) που αλλάζει ανά δευτερόλεπτο.'},
+ {q:'Μια σφαίρα ξεκινά από ηρεμία με α = 2 m/s². Ποια ταχύτητα έχει μετά από 5 s;',o:['7 m/s','10 m/s','2,5 m/s'],a:1,h:'υ = υ₀ + α · t. «Από ηρεμία» σημαίνει υ₀ = 0.',w:'υ = 0 + 2 · 5 = 10 m/s.'},
+ {q:'Στην ομαλά επιταχυνόμενη κίνηση, το διάγραμμα ταχύτητας με τον χρόνο είναι:',o:['Οριζόντια γραμμή','Πλάγια ευθεία που ανεβαίνει','Κατακόρυφη γραμμή'],a:1,h:'Η ταχύτητα ανεβαίνει το ίδιο κάθε δευτερόλεπτο.',w:'Ίση αύξηση κάθε δευτερόλεπτο δίνει ευθεία που ανεβαίνει.'},
+ {q:'Και το διάγραμμα επιτάχυνσης με τον χρόνο;',o:['Οριζόντια γραμμή (η α μένει σταθερή)','Πλάγια ευθεία'],a:0,h:'Αλλάζει το +2 στον πίνακα;',w:'Η επιτάχυνση είναι σταθερή, άρα οριζόντια γραμμή.'},
+ {q:'Και το διάγραμμα θέσης με τον χρόνο;',o:['Ευθεία γραμμή','Καμπύλη που γίνεται όλο και πιο απότομη (παραβολή)'],a:1,h:'Τα κομμάτια δρόμου μεγαλώνουν κάθε δευτερόλεπτο.',w:'Αφού κάθε δευτερόλεπτο κάνει περισσότερο δρόμο, η γραμμή στρίβει προς τα πάνω: παραβολή.'}]},
+{d:'1ος αι. μ.Χ.',p:'Ιππόδρομος',n:'Το φρενάρισμα του ηνιόχου',sim:chariot,f:[['υ = υ₀ − α · t','ταχύτητα: όση είχα μείον όση έχασα'],['Δx = υ₀ · t − ½ · α · t²','μετατόπιση: ορθογώνιο μείον τρίγωνο'],['t = υ₀ / α','χρόνος μέχρι να σταματήσει']],
+ s:'Στις <em>αρματοδρομίες</em> το πιο επικίνδυνο σημείο ήταν ο <em>καμπτήρας</em>, η κολόνα όπου τα άρματα έστριβαν. Ο καλός ηνίοχος έπρεπε να φρενάρει σωστά: όχι πολύ νωρίς, όχι πολύ αργά. Το άρμα μας τρέχει με 10 m/s και χάνει 2 m/s κάθε δευτερόλεπτο: <em>επιβραδυνόμενη κίνηση</em>.',
+ m:'Τρέξε σε έναν διάδρομο και φρενάρισε ώστε να σταματήσεις ακριβώς πάνω σε ένα σημάδι. Ποιο ήταν πιο εύκολο: νωρίς ή αργά φρενάρισμα;',
+ qs:[
+ {q:'Η ταχύτητα του άρματος μικραίνει σταθερά. Η κίνηση είναι:',o:['Ομαλή','Ομαλά επιταχυνόμενη','Ομαλά επιβραδυνόμενη'],a:2,h:'Τι κάνει η κόκκινη γραμμή στο διάγραμμα;',w:'Η ταχύτητα πέφτει το ίδιο κάθε δευτερόλεπτο: ομαλά επιβραδυνόμενη.'},
+ {q:'υ₀ = 10 m/s, α = 2 m/s². Ποια είναι η ταχύτητα μετά από 3 s;',o:['16 m/s','4 m/s','7 m/s'],a:1,h:'υ = υ₀ − α · t. Δοκίμασε και το ρυθμιστικό στο t = 3.',w:'υ = 10 − 2 · 3 = 10 − 6 = 4 m/s.'},
+ {q:'Πότε σταματά το άρμα;',o:['Στα 5 s','Στα 10 s','Στα 2 s'],a:0,h:'«Σταματά» σημαίνει υ = 0. Πόσες φορές χωράει το 2 στο 10;',w:'Χάνει 2 m/s κάθε δευτερόλεπτο, άρα από 10 m/s φτάνει στο 0 σε 10 ÷ 2 = 5 s.'},
+ {q:'Πόσα μέτρα κάνει μέχρι να σταματήσει;',o:['50 m','25 m','10 m'],a:1,h:'Βάλε το ρυθμιστικό στο 5 και μέτρα το χρυσό τρίγωνο: μισό από βάση επί ύψος.',w:'Τρίγωνο με βάση 5 και ύψος 10: ½ · 5 · 10 = 25 m. Ή με τον τύπο: Δx = 10 · 5 − ½ · 2 · 25 = 50 − 25 = 25 m.'},
+ {q:'Ένα άλλο άρμα έχει υ₀ = 4 m/s και επιταχύνει με α = 2 m/s² για 3 s. Πόσο προχωρά;',o:['21 m','12 m','9 m'],a:0,h:'Δx = υ₀ · t + ½ · α · t²: ορθογώνιο συν τρίγωνο.',w:'Ορθογώνιο: 4 · 3 = 12. Τρίγωνο: ½ · 2 · 9 = 9. Σύνολο 12 + 9 = 21 m.'}]},
+{d:'Εκτός χρόνου',p:'Δελφοί',n:'Οι χρησμοί του μαντείου',sim:delphi,f:[['1 → 6','Ζωγραφιά, Δεδομένα, Ζητούμενο, Τύπος, Πράξεις, Απάντηση'],['Κάρτα τύπων','πάνω δεξιά, πάντα ανοιχτή για σένα']],
+ s:'Το <em>Μαντείο των Δελφών</em> έδινε χρησμούς σε όσους ανέβαιναν ως εκεί. Τώρα η Πυθία ρωτά εσένα. Λύσε τους δύο χρησμούς βήμα βήμα με τα <em>6 κουτιά</em>: κάθε σωστή απάντηση γράφεται μόνη της στο κουτί της. Μετά απάντησε στις ερωτήσεις θεωρίας. Η αριθμομηχανή είναι πάνω δεξιά.',
+ m:'Πάρε το τετράδιο του σχολείου. Για κάθε απόδειξη που έχετε γράψει, ζωγράφισε μια «ιστορία σε 3 εικόνες» και εξήγησέ τη στον δάσκαλό σου σαν να ήσουν εσύ ο δάσκαλος.',
+ qs:[
+ {q:'Χρησμός 1: Τι κίνηση κάνει ο Φειδιππίδης;',o:['Ομαλή (σταθερή ταχύτητα)','Επιταχυνόμενη'],a:0,box:['0.1','0.2'],h:'Διάβασε ξανά: «με σταθερή ταχύτητα».',w:'Σταθερή ταχύτητα = ευθύγραμμη ομαλή κίνηση. Γράφουμε δεδομένα και ζητούμενο.'},
+ {q:'Χρησμός 1: Ποιον τύπο διαλέγουμε;',o:['Δx = υ · t','υ = υ₀ + α · t'],a:0,box:['0.3'],h:'Κάρτα τύπων, γραμμή «Ομαλή».',w:'Στην ομαλή κίνηση: Δx = υ · t.'},
+ {q:'Χρησμός 1: Πόσο δρόμο κάνει;',o:['400 m','10000 m = 10 km','2005 m'],a:1,box:['0.4','0.5'],h:'5 · 2000 στην αριθμομηχανή.',w:'5 · 2000 = 10000 m = 10 km.'},
+ {q:'Χρησμός 2: «Ξεκινά από ηρεμία» σημαίνει:',o:['α = 0','υ₀ = 0','t = 0'],a:1,box:['1.1','1.2'],h:'Ηρεμία = δεν κινείται ακόμα.',w:'Στην αρχή είναι ακίνητη, άρα υ₀ = 0.'},
+ {q:'Χρησμός 2: Ποια ταχύτητα αποκτά σε 20 s;',o:['10 m/s','20,5 m/s','40 m/s'],a:0,box:['1.3'],h:'υ = υ₀ + α · t = 0 + 0,5 · 20.',w:'υ = 0 + 0,5 · 20 = 10 m/s.'},
+ {q:'Χρησμός 2: Πόσο προχωρά σε 20 s;',o:['200 m','100 m','10 m'],a:1,box:['1.4','1.5'],h:'Δx = ½ · α · t² = ½ · 0,5 · 20 · 20. Ή τρίγωνο με βάση 20 και ύψος 10.',w:'½ · 0,5 · 400 = 100 m. Έλεγχος με τρίγωνο: ½ · 20 · 10 = 100 m.'},
+ {q:'Θεωρία: Η ταχύτητα είναι μέγεθος:',o:['Μόνο με αριθμό (μονόμετρο)','Με αριθμό και κατεύθυνση (διανυσματικό)'],a:1,h:'Θυμήσου τα πράσινα και κόκκινα βέλη.',w:'Η ταχύτητα έχει μέτρο και κατεύθυνση, γι’ αυτό τη ζωγραφίζουμε με βέλος.'},
+ {q:'Θεωρία: Ποια σχέση ορίζει τη μέση ταχύτητα;',o:['υ = Δx / Δt','υ = Δt / Δx','υ = Δx · Δt'],a:0,h:'«Πόσα μέτρα, σε πόσα δευτερόλεπτα».',w:'υ = Δx / Δt: μετατόπιση διά χρόνο.'},
+ {q:'Θεωρία: Πώς αποδεικνύουμε τον τύπο Δx = υ₀ · t + ½ · α · t²;',o:['Από το εμβαδόν στο διάγραμμα υ με t: ορθογώνιο συν τρίγωνο','Μετρώντας με μεζούρα','Δεν αποδεικνύεται'],a:0,h:'Θυμήσου το άρμα στον Ιππόδρομο.',w:'Το εμβαδόν κάτω από τη γραμμή ταχύτητας είναι η μετατόπιση. Το ορθογώνιο δίνει υ₀ · t και το τρίγωνο ½ · α · t².'},
+ {q:'Θεωρία: Τι κοινό έχουν η επιταχυνόμενη και η επιβραδυνόμενη κίνηση;',o:['Η ταχύτητα αλλάζει το ίδιο κάθε δευτερόλεπτο (σταθερή α)','Η ταχύτητα μένει σταθερή'],a:0,h:'Γαλιλαίος και ηνίοχος: τι έμενε ίδιο;',w:'Και στις δύο η επιτάχυνση είναι σταθερή. Στη μία η ταχύτητα ανεβαίνει, στην άλλη πέφτει.'}]}
+];
+
+
+const XQ={
+0:[{q:'Ποιος τύπος δίνει τη μετατόπιση;',o:['Δx = x₂ − x₁','Δx = x₁ + x₂','Δx = x₂ · x₁'],a:0,h:'Πού κατέληξα ΜΕΙΟΝ πού ξεκίνησα.',w:'Δx = x₂ − x₁: τελική θέση μείον αρχική θέση.'},
+ {q:'Ο δρομέας πάει από x₁ = −50 m σε x₂ = +100 m. Ποια αντικατάσταση είναι σωστή;',o:['Δx = 100 − (−50) = 150 m','Δx = 100 − 50 = 50 m','Δx = −50 − 100 = −150 m'],a:0,h:'Βάλε το x₂ πρώτο και το x₁ σε παρένθεση. Μείον επί μείον κάνει συν.',w:'Δx = 100 − (−50) = 100 + 50 = +150 m. Πήγε 150 m προς τα δεξιά.'}],
+1:[{q:'Ποιος τύπος δίνει τη χρονική διάρκεια;',o:['Δt = t₂ − t₁','Δt = t₁ − t₂','Δt = t₁ · t₂'],a:0,h:'Ίδια λογική με τη μετατόπιση: τέλος μείον αρχή.',w:'Δt = t₂ − t₁: πότε τελείωσε μείον πότε άρχισε.'}],
+2:[{q:'Ποια σχέση ισχύει πάντα ανάμεσα στο διάστημα s και τη μετατόπιση Δx;',o:['s ≥ |Δx|','s < |Δx|','s = Δx πάντα'],a:0,h:'Ο Οδυσσέας: πράσινη γραμμή ή χρυσό βέλος, ποιο είναι πιο μακρύ;',w:'Το διάστημα είναι μεγαλύτερο ή ίσο από το μέτρο της μετατόπισης. Ίσα μόνο σε ευθεία χωρίς γύρισμα.'}],
+3:[{q:'Λύσε τον τύπο υ = Δx / Δt ως προς Δx. Ποιο βγαίνει;',o:['Δx = υ · Δt','Δx = υ / Δt','Δx = Δt / υ'],a:0,h:'Τρίγωνο του τύπου: κρύψε το Δx. Τι μένει;',w:'Κρύβοντας το Δx μένουν υ και Δt δίπλα δίπλα: Δx = υ · Δt.'},
+ {q:'Ένας λεγεωνάριος πρέπει να κάνει 30 m με 2 m/s. Ποιον τύπο χρειάζεσαι για τον χρόνο;',o:['Δt = Δx / υ','Δt = υ · Δx','Δt = υ / Δx'],a:0,h:'Τρίγωνο: κρύψε το Δt. Τι μένει πάνω και τι κάτω;',w:'Μένει το Δx πάνω από το υ: Δt = Δx / υ.'},
+ {q:'Και πόσος είναι ο χρόνος; (Δt = Δx / υ = 30 / 2)',o:['15 s','60 s','32 s'],a:0,h:'30 ÷ 2 στην αριθμομηχανή.',w:'Δt = 30 / 2 = 15 s.'},
+ {q:'Στον τύπο x = x₀ + υ · t, τι είναι το x₀;',o:['Η θέση τη στιγμή t = 0 (από πού ξεκινά)','Η τελική θέση','Η ταχύτητα'],a:0,h:'Το μηδενάκι δίπλα στο x σημαίνει «στην αρχή».',w:'x₀ είναι η αρχική θέση, εκεί που βρίσκεται όταν ξεκινά το χρονόμετρο.'}],
+4:[{q:'Οι Μύριοι προχωρούν 40 km σε 2 μέρες. Ποια είναι η ταχύτητά τους;',o:['υ = 40 / 2 = 20 km/μέρα','υ = 40 · 2 = 80 km/μέρα','υ = 2 / 40 km/μέρα'],a:0,h:'υ = Δx / Δt.',w:'υ = Δx / Δt = 40 / 2 = 20 km τη μέρα.'},
+ {q:'Υποχωρούν 20 km σε 1 μέρα. Ποια είναι η ταχύτητα με το πρόσημό της;',o:['+20 km/μέρα','−20 km/μέρα','0'],a:1,h:'Δx = πού κατέληξα μείον πού ξεκίνησα. Γυρνούν πίσω.',w:'Δx = −20 km, άρα υ = −20 / 1 = −20 km/μέρα. Το μείον δείχνει τη φορά.'}],
+5:[{q:'Ποιος τύπος δίνει τη μετατόπιση όταν ξεκινά από ηρεμία (υ₀ = 0);',o:['Δx = ½ · α · t²','Δx = α · t','Δx = υ · t²'],a:0,h:'Ξεκίνα από Δx = υ₀ · t + ½ · α · t² και βάλε υ₀ = 0.',w:'Το υ₀ · t γίνεται 0, μένει Δx = ½ · α · t².'},
+ {q:'Η σφαίρα με α = 2 m/s² ξεκινά από ηρεμία. Πόσα μέτρα έχει κάνει στα 3 s;',o:['6 m','9 m','3 m'],a:1,h:'Δx = ½ · 2 · 3². Πρώτα το τετράγωνο: 3 · 3.',w:'Δx = ½ · 2 · 9 = 9 m. Κοίτα τον πίνακα της σκηνής: ίδιο νούμερο!'},
+ {q:'Ένα άρμα πάει από 0 σε 12 m/s σε 4 s. Ποια είναι η επιτάχυνση;',o:['α = 12 / 4 = 3 m/s²','α = 12 · 4 = 48 m/s²','α = 4 / 12 m/s²'],a:0,h:'α = Δυ / Δt.',w:'α = Δυ / Δt = (12 − 0) / 4 = 3 m/s².'}],
+6:[{q:'Ποιος τύπος δίνει την ταχύτητα στο φρενάρισμα;',o:['υ = υ₀ − α · t','υ = υ₀ + α · t','υ = α / t'],a:0,h:'Η ταχύτητα μικραίνει: συν ή μείον;',w:'Στην επιβραδυνόμενη κίνηση: υ = υ₀ − α · t.'},
+ {q:'Βάζουμε υ = 0 (σταματά) στο 0 = υ₀ − α · t. Ποιος τύπος βγαίνει για τον χρόνο;',o:['t = υ₀ / α','t = α / υ₀','t = υ₀ · α'],a:0,h:'Το α · t πάει απέναντι: α · t = υ₀. Μετά διαιρώ με το α.',w:'α · t = υ₀, άρα t = υ₀ / α. Για το άρμα: 10 / 2 = 5 s.'}],
+7:[{q:'Θεωρία: Ποιος τύπος δίνει τη θέση στην ευθύγραμμη ομαλή κίνηση;',o:['x = x₀ + υ · t','x = υ / t','x = ½ · α · t²'],a:0,h:'Ο αγγελιοφόρος της Εγνατίας.',w:'x = x₀ + υ · t: εκεί που ήταν, συν όσο προχώρησε.'},
+ {q:'Θεωρία: Από ποιον ορισμό ξεκινάμε για τον τύπο υ = υ₀ + α · t;',o:['α = Δυ / Δt','υ = Δx / Δt','Δx = x₂ − x₁'],a:0,h:'Ο τύπος μιλά για αλλαγή ταχύτητας.',w:'Από α = (υ − υ₀) / t, πολλαπλασιάζω με t: υ − υ₀ = α · t, άρα υ = υ₀ + α · t.'}]};
+Object.keys(XQ).forEach(k=>L[k].qs.push(...XQ[k]));
+/* ---------- Μηχανή ---------- */
+const TOT=L.reduce((a,l)=>a+l.qs.length,0);
+const save=()=>{try{localStorage.setItem('xk-state',JSON.stringify(S))}catch(e){}};
+const laurels=()=>Object.keys(S.res).filter(k=>S.res[k]==='ok'&&!(S.tries[k]>0)).length;
+function nav(){$('#tl').innerHTML=L.map((l,i)=>{const n=l.qs.filter((q,j)=>S.res[i+'-'+j]).length;return `<button data-l="${i}" aria-current="${i===S.lvl}"><small>${l.d} · ${l.p}</small><b>${l.n}</b><i>${n}/${l.qs.length} ερωτήσεις</i></button>`}).join('');
+ $('#tl').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.lvl=+b.dataset.l;render();const c=$('#tl [aria-current=true]');if(c)c.scrollIntoView({inline:'center',block:'nearest'})});
+ $('#lc').textContent=laurels()+' / '+TOT;}
+function render(){
+ if(timer){clearInterval(timer);timer=null}
+ const l=L[S.lvl];nav();
+ $('#lv').innerHTML=`<section><div class="era">Σταθμός ${S.lvl+1} · ${l.d} · ${l.p}</div><h2>${l.n}</h2><p class="story">${l.s}</p><div class="fset">${l.f.map(f=>`<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('')}</div><div class="scene" id="sc"></div><div class="mission"><b>Αποστολή έξω από την οθόνη:</b> ${l.m}</div></section><aside class="qp" id="qp"></aside>`;
+ l.sim($('#sc'));quiz();save();
+}
+function quiz(){
+ const l=L[S.lvl],i=S.qi[S.lvl]||0,qp=$('#qp');
+ const dots=l.qs.map((q,j)=>{const r=S.res[S.lvl+'-'+j];return `<span class="${r==='ok'?(S.tries[S.lvl+'-'+j]?'rt':'ok'):''}"></span>`}).join('');
+ if(i>=l.qs.length){const got=l.qs.filter((q,j)=>S.res[S.lvl+'-'+j]==='ok'&&!S.tries[S.lvl+'-'+j]).length;
+  qp.innerHTML=`<div class="qn"><span>Ο σταθμός ολοκληρώθηκε</span><div class="dots">${dots}</div></div><h3 style="font-size:30px;margin:12px 0">Μάζεψες ${got} από ${l.qs.length} δάφνες</h3><p>Οι χρυσές τελείες είναι σωστές με την πρώτη. Οι πορτοκαλί θέλησαν δεύτερη προσπάθεια, κι αυτό είναι μάθηση.</p><div class="row">${S.lvl<L.length-1?'<button class="b main" id="nx">Επόμενος σταθμός</button>':'<p class="gld" style="font-weight:800">Ολοκλήρωσες όλη την ύλη. Το μαντείο σε στεφανώνει!</p>'}<button class="b" id="rp">Ξαναπαίξε τον σταθμό</button></div>`;
+  if($('#nx'))$('#nx').onclick=()=>{S.lvl++;render();window.scrollTo({top:0,behavior:'smooth'})};
+  $('#rp').onclick=()=>{l.qs.forEach((q,j)=>{delete S.res[S.lvl+'-'+j];delete S.tries[S.lvl+'-'+j]});S.qi[S.lvl]=0;render()};return}
+ const q=l.qs[i],id=S.lvl+'-'+i;
+ qp.innerHTML=`<div class="qn"><span>Ερώτηση ${i+1} από ${l.qs.length}</span><div class="dots">${dots}</div></div>${q.g?mg(q.g.map(Number)):''}<div class="qq">${q.q}</div><div class="opts">${q.o.map((o,k)=>`<button class="opt" data-o="${k}">${o}</button>`).join('')}</div><div id="fb"></div><div class="row"><button class="b ghost" id="hn">Βοήθεια</button></div>`;
+ $('#hn').onclick=()=>{$('#fb').innerHTML=`<div class="fb hint">${q.h}</div>`};
+ qp.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
+  const k=+b.dataset.o;
+  if(k===q.a){b.classList.add('ok');qp.querySelectorAll('.opt').forEach(x=>x.disabled=true);S.res[id]='ok';beep(880);
+   $('#fb').innerHTML=`<div class="fb ok"><b>${S.tries[id]?'Σωστά!':'Σωστά με την πρώτη! +1 δάφνη.'}</b> ${q.w}</div>`;
+   qp.querySelector('.row').innerHTML='<button class="b main" id="nq">Συνέχεια</button>';
+   $('#nq').onclick=()=>{S.qi[S.lvl]=i+1;quiz();save()};nav();save();if(q.box)L[7].sim($('#sc'))}
+  else{b.classList.add('no');b.disabled=true;S.tries[id]=(S.tries[id]||0)+1;beep(300);$('#fb').innerHTML=`<div class="fb no">Όχι ακόμα. Δοκίμασε ξανά.</div><div class="fb hint">${q.h}</div>`;nav();save()}
+ });
+}
+/* Αριθμομηχανή */
+let ex='';
+const keys=['7','8','9','÷','4','5','6','×','1','2','3','−','0',',','C','+','(',')','⌫','='];
+$('#calc').innerHTML=keys.map(k=>`<button class="${'÷×−+()'.includes(k)?'op':k==='='?'eqk':''}" data-c="${k}">${k}</button>`).join('');
+const calc=s=>{const t=s.replace(/,/g,'.').match(/\d+\.?\d*|[+−×÷()]/g)||[];let p=0;
+ const E=()=>{let v=T();while(t[p]==='+'||t[p]==='−'){const o=t[p++],r=T();v=o==='+'?v+r:v-r}return v};
+ const T=()=>{let v=F();while(t[p]==='×'||t[p]==='÷'){const o=t[p++],r=F();v=o==='×'?v*r:v/r}return v};
+ const F=()=>{const x=t[p++];if(x==='(' ){const v=E();p++;return v}if(x==='−')return -F();return parseFloat(x)};
+ const v=E();return isFinite(v)?v:NaN};
+$('#calc').onclick=e=>{const k=e.target.dataset.c;if(!k)return;
+ if(k==='C')ex='';else if(k==='⌫')ex=ex.slice(0,-1);else if(k==='='){const v=calc(ex);$('#cx').textContent=ex+' =';ex=isNaN(v)?'':fm(v);$('#cv').textContent=isNaN(v)?'Λάθος':fm(v);return}else ex+=k;
+ $('#cv').textContent=ex||'0'};
+const open=id=>{$(id).classList.add('on')};
+$('#bt-f').onclick=()=>open('#ov-f');$('#bt-c').onclick=()=>open('#ov-c');
+document.querySelectorAll('.ov').forEach(o=>o.onclick=e=>{if(e.target===o||e.target.hasAttribute('data-close'))o.classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'))});
+const start=d=>{try{const ls=JSON.parse(localStorage.getItem('xk-state')||'null');if(ls)S=Object.assign(S,ls)}catch(e){}if(d&&d.lvl!==undefined)S=Object.assign(S,d);render()};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script></body></html>
