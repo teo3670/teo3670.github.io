@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="el"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Το Χρονικό των Τριγώνων</title>
+<meta name="description" content="Διαδραστικό παιχνίδι για τη Γεωμετρία Α΄ Λυκείου: ισότητα τριγώνων και ανισοτικές σχέσεις (§3.1 έως 3.7 και §3.10 έως 3.12) μέσα από σταθμούς της ιστορίας.">
+<link rel="icon" type="image/svg+xml" href="assets/td-favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/td-favicon-32.png">
+<link rel="apple-touch-icon" href="assets/td-apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=GFS+Didot&family=Commissioner:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a story game for one student, patient and clear
+   IDEA a chalkboard of the ancient geometers: each station is a scene where Thales, Euclid, Heron worked
+   PICTURE the live figure of each station, with vertices the student drags
+   COLOUR night slate ground, chalk white; equal elements share colour and marks: gold, cyan, pink
+   TYPE GFS Didot for titles + Commissioner for text
+   LAYOUT timeline strip on top, figure large on the left, one question at a time on the right; stacked on a phone */
+:root{color-scheme:dark;--bg:#0f1a26;--panel:#162433;--deep:#112030;--line:#2b4058;--ink:#eef3f7;--mute:#a9bccc;--gold:#f2c14e;--cy:#5ad1e6;--pk:#ff7aa8;--acc:#ff8a5b;--ok:#4fd18b;--no:#ff6b5e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Commissioner,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"GFS Didot",Georgia,serif;font-weight:400;line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(16px,4vw)}
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;padding:18px 0 10px}
+.top h1{font-size:clamp(30px,4.6vw,46px);flex:1 1 280px}
+.laurel{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--gold);white-space:nowrap}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.b{min-height:44px;padding:8px 16px;border-radius:999px;border:2px solid var(--line);background:var(--panel);font-weight:600}
+.b:hover{border-color:var(--acc)}
+.b.main{background:var(--acc);border-color:var(--acc);color:#1a0f08}
+.b.ghost{background:transparent}
+.b.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#1a1405}
+.tl{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 0 14px;border-bottom:2px solid var(--line)}
+.tl button{flex:none;scroll-snap-align:start;text-align:left;border:2px solid var(--line);background:var(--panel);border-radius:14px;padding:8px 14px;min-width:160px}
+.tl button[aria-current=true]{border-color:var(--acc);background:#1d2f42}
+.tl small{display:block;color:var(--mute);font-size:13px}
+.tl b{display:block;font-family:"GFS Didot",Georgia,serif;font-weight:400;font-size:18px}
+.tl i{font-style:normal;color:var(--gold);font-size:13px}
+.lv{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;padding:20px 0 40px}
+@media(max-width:900px){.lv{grid-template-columns:minmax(0,1fr)}}
+.era{color:var(--acc);font-weight:800;font-size:14px}
+.lv h2{font-size:clamp(30px,4vw,42px);margin:2px 0 10px}
+.scene{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:14px}
+.sv{display:block;width:100%;height:auto;touch-action:none;user-select:none}
+.sv text{font-family:Commissioner,sans-serif;fill:var(--ink)}
+.hd{cursor:grab}
+.story{margin:0 0 14px}
+.story em{color:var(--gold);font-style:normal;font-weight:600}
+.mission{margin-top:14px;border-left:4px solid var(--gold);padding:10px 14px;background:var(--deep);border-radius:0 12px 12px 0}
+.mission b{color:var(--gold)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.lab{color:var(--mute);font-size:14px}
+.mini{font-size:21px;margin:14px 0 6px}
+.fml{font-size:18px;background:var(--deep);border-radius:12px;padding:10px 14px;margin-top:10px;border-left:4px solid var(--acc);overflow-wrap:anywhere}
+.fml small{display:block;color:var(--mute);font-size:13px}
+.fset{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:0 0 14px}
+.fset div{background:var(--panel);border:2px solid var(--acc);border-radius:14px;padding:8px 12px}
+.fset b{display:block;font-size:19px}
+.fset span{font-size:14px;color:var(--mute)}
+.rows{display:grid;gap:6px;margin-top:10px}
+.rw{display:grid;grid-template-columns:9em minmax(0,1fr) 4em;gap:8px;align-items:center;font-size:15px}
+.bar{height:16px;border-radius:8px}
+.rw b{text-align:right;white-space:nowrap}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:10px}
+.cols div{background:var(--deep);border-radius:12px;padding:8px 12px}
+.cols p{margin:4px 0;font-weight:600;font-size:17px}
+.cols small{color:var(--mute)}
+label.rl{display:block;margin-top:6px;font-size:15px}
+input[type=range]{width:100%;height:40px;accent-color:var(--gold)}
+.sl3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.sl3{grid-template-columns:minmax(0,1fr)}}
+.qp{background:var(--panel);border:2px solid var(--line);border-radius:20px;padding:18px;position:sticky;top:12px}
+@media(max-width:900px){.qp{position:static}}
+.qn{color:var(--mute);font-size:14px;display:flex;justify-content:space-between;gap:8px}
+.dots{display:flex;gap:4px;flex-wrap:wrap}
+.dots span{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.dots .ok{background:var(--gold)}.dots .rt{background:var(--acc)}
+.qq{font-size:19px;font-weight:600;margin:10px 0 12px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;min-height:48px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--deep)}
+.opt:hover{border-color:var(--acc)}
+.opt.ok{border-color:var(--ok);background:#12301f}
+.opt.no{border-color:var(--no);opacity:.75}
+.fb{margin-top:12px;padding:10px 12px;border-radius:12px;background:var(--deep)}
+.fb.ok{border-left:4px solid var(--ok)}.fb.no{border-left:4px solid var(--no)}.fb.hint{border-left:4px solid var(--gold)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:8px}
+.box{background:var(--deep);border:2px dashed var(--line);border-radius:12px;padding:8px 10px;min-height:64px}
+.box small{display:block;color:var(--mute);font-size:13px}
+.box.f{border-style:solid;border-color:var(--gold)}
+.ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px}
+.ins .opt{min-height:44px;font-size:15px}
+.ov{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.ov.on{display:flex}
+.dlg{background:var(--panel);border:2px solid var(--acc);border-radius:20px;padding:18px;max-width:600px;width:100%;max-height:90vh;overflow:auto}
+.dlg h3{font-size:26px;margin-bottom:8px}
+.scroll{overflow-x:auto}
+.tb{border-collapse:collapse;font-size:15px}
+.tb th,.tb td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+.tb th{color:var(--mute);font-weight:600}
+.calc{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.calc button{min-height:56px;border-radius:14px;border:2px solid var(--line);background:var(--deep);font-size:22px;font-weight:600}
+.calc .op{color:var(--gold)}.calc .eqk{background:var(--acc);color:#1a0f08;border-color:var(--acc)}
+.disp{background:#0a121b;border-radius:12px;padding:10px 14px;margin-bottom:10px;text-align:right;min-height:72px}
+.disp small{display:block;color:var(--mute);min-height:20px;overflow-wrap:anywhere}
+.disp b{font-size:32px;overflow-wrap:anywhere}
+.foot{color:var(--mute);font-size:13px;padding:0 0 30px}
+.g{color:var(--gold)}.c{color:var(--cy)}.p{color:var(--pk)}.okc{color:var(--ok)}.noc{color:var(--no)}
+</style></head><body>
+<div class="wrap">
+<header class="top">
+<h1>Το Χρονικό των Τριγώνων</h1>
+<div class="laurel"><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><path d="M14 25C6 21 4 13 6 5M14 25c8-4 10-12 8-20" fill="none" stroke="#f2c14e" stroke-width="2"/><g fill="#f2c14e"><ellipse cx="5" cy="9" rx="2" ry="4" transform="rotate(-20 5 9)"/><ellipse cx="6" cy="16" rx="2" ry="4" transform="rotate(-40 6 16)"/><ellipse cx="23" cy="9" rx="2" ry="4" transform="rotate(20 23 9)"/><ellipse cx="22" cy="16" rx="2" ry="4" transform="rotate(40 22 16)"/></g></svg><span id="lc">0</span>&nbsp;δάφνες</div>
+<div class="tools"><button class="b" id="bt-f">Κάρτα θεωρημάτων</button><button class="b" id="bt-c">Αριθμομηχανή</button></div>
+</header>
+<nav class="tl" id="tl" aria-label="Σταθμοί"></nav>
+<main class="lv" id="lv"></main>
+<p class="foot">Ίδιο χρώμα και ίδια σημαδάκια σημαίνουν ίσα στοιχεία. Τα σημεία με κύκλο τα σέρνεις με το δάχτυλο ή το ποντίκι. Ύλη: §3.1 έως 3.7 και §3.10 έως 3.12 (χωρίς τις αποδείξεις που είναι εκτός ύλης).</p>
+</div>
+<div class="ov" id="ov-f"><div class="dlg" role="dialog" aria-label="Κάρτα θεωρημάτων"><h3>Κάρτα θεωρημάτων</h3>
+<div class="scroll"><table class="tb">
+<tr><th>Τι θέλω</th><th>Τι μου αρκεί</th></tr>
+<tr><td><b>ΠΓΠ</b> (1ο κριτήριο)</td><td>2 πλευρές ίσες μία προς μία και η γωνία ανάμεσά τους</td></tr>
+<tr><td><b>ΓΠΓ</b> (2ο κριτήριο)</td><td>1 πλευρά και οι 2 γωνίες στις άκρες της</td></tr>
+<tr><td><b>ΠΠΠ</b> (3ο κριτήριο)</td><td>οι 3 πλευρές ίσες μία προς μία</td></tr>
+<tr><td>Ορθογώνια τρίγωνα</td><td>2 κάθετες, ή κάθετη και προσκείμενη οξεία, ή υποτείνουσα και οξεία, ή υποτείνουσα και κάθετη</td></tr>
+<tr><td>Ισοσκελές ΑΒ = ΑΓ</td><td>Β̂ = Γ̂, και διάμεσος, διχοτόμος, ύψος από το Α συμπίπτουν</td></tr>
+<tr><td>Μεσοκάθετος του ΑΒ</td><td>τα σημεία με ΜΑ = ΜΒ</td></tr>
+<tr><td>Διχοτόμος γωνίας</td><td>τα σημεία που ισαπέχουν από τις πλευρές της</td></tr>
+<tr><td>Εξωτερική γωνία</td><td>μεγαλύτερη από καθεμία από τις δύο απέναντι εσωτερικές</td></tr>
+<tr><td>Πλευρές και γωνίες</td><td>απέναντι από μεγαλύτερη πλευρά, μεγαλύτερη γωνία (και αντίστροφα)</td></tr>
+<tr><td>Τριγωνική ανισότητα</td><td>|β − γ| &lt; α &lt; β + γ</td></tr>
+</table></div>
+<div class="row"><button class="b main" data-close>Κλείσιμο</button></div></div></div>
+<div class="ov" id="ov-c"><div class="dlg" role="dialog" aria-label="Αριθμομηχανή" style="max-width:380px"><h3>Αριθμομηχανή</h3>
+<div class="disp"><small id="cx"></small><b id="cv">0</b></div>
+<div class="calc" id="calc"></div>
+<div class="row"><button class="b main" data-close>Κλείσιμο</button></div></div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const C1='#f2c14e',C2='#5ad1e6',C3='#ff7aa8',CH='#eef3f7',MU='#a9bccc',LN='#2b4058';
+const fm=n=>String(Math.round(n*10)/10).replace('.',',');
+const D=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1]);
+const ang=(p,q,r)=>{let d=Math.abs(Math.atan2(p[1]-q[1],p[0]-q[0])-Math.atan2(r[1]-q[1],r[0]-q[0]))*180/Math.PI;return d>180?360-d:d};
+const NM=['Α','Β','Γ'],AN=['Α̂','Β̂','Γ̂'],SN=['ΒΓ','ΑΓ','ΑΒ'];
+let S={lvl:0,qi:{},res:{},tries:{}};
+
+/* ---------- σχεδίαση ---------- */
+function tick(p,q,n,c){if(!n)return'';const L=D(p,q)||1,u=[(q[0]-p[0])/L,(q[1]-p[1])/L],m=[(p[0]+q[0])/2,(p[1]+q[1])/2];let s='';
+ for(let k=0;k<n;k++){const o=(k-(n-1)/2)*6,x=m[0]+u[0]*o,y=m[1]+u[1]*o;s+=`<line x1="${x-u[1]*7}" y1="${y+u[0]*7}" x2="${x+u[1]*7}" y2="${y-u[0]*7}" stroke="${c}" stroke-width="3"/>`}return s}
+function arc(q,p,r,n,c,R){if(!n)return'';R=R||20;const a1=Math.atan2(p[1]-q[1],p[0]-q[0]),a2=Math.atan2(r[1]-q[1],r[0]-q[0]);let d=a2-a1;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;let s='';
+ for(let k=0;k<n;k++){const rr=R+k*5;s+=`<path d="M${q[0]+rr*Math.cos(a1)} ${q[1]+rr*Math.sin(a1)}A${rr} ${rr} 0 0 ${d>0?1:0} ${q[0]+rr*Math.cos(a2)} ${q[1]+rr*Math.sin(a2)}" fill="none" stroke="${c}" stroke-width="3"/>`}return s}
+function rmark(q,p,r,c){const L1=D(p,q),L2=D(r,q),u=[(p[0]-q[0])/L1*12,(p[1]-q[1])/L1*12],v=[(r[0]-q[0])/L2*12,(r[1]-q[1])/L2*12];return `<path d="M${q[0]+u[0]} ${q[1]+u[1]}l${v[0]} ${v[1]}l${-u[0]} ${-u[1]}" fill="none" stroke="${c||CH}" stroke-width="2.5"/>`}
+function tri(P,o){o=o||{};const G=[(P[0][0]+P[1][0]+P[2][0])/3,(P[0][1]+P[1][1]+P[2][1])/3];
+ const sc=o.sc||[CH,CH,CH],sw=o.sw||[3,3,3],st=o.st||[0,0,0],stc=o.stc||[C1,C2,C3],aa=o.aa||[0,0,0],ac=o.ac||[C1,C2,C3];
+ let s=`<polygon points="${P.map(p=>p.join(',')).join(' ')}" fill="${o.fill||'#ffffff0d'}"/>`;
+ for(let i=0;i<3;i++){const p=P[(i+1)%3],q=P[(i+2)%3];s+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="${sc[i]}" stroke-width="${sw[i]}" stroke-linecap="round"/>`+tick(p,q,st[i],stc[i])}
+ for(let i=0;i<3;i++){const q=P[i],p=P[(i+1)%3],r=P[(i+2)%3];s+=o.rt===i?rmark(q,p,r):arc(q,p,r,aa[i],ac[i],o.R)}
+ if(o.names!==false)for(let i=0;i<3;i++){const p=P[i],dx=p[0]-G[0],dy=p[1]-G[1],L=Math.hypot(dx,dy)||1;s+=`<text x="${p[0]+dx/L*19}" y="${p[1]+dy/L*19+6}" font-size="17" text-anchor="middle" style="font-weight:800">${(o.nm||NM)[i]}</text>`}
+ if(o.h)for(let i=0;i<3;i++)s+=hdl(P[i],i);return s}
+const hdl=(p,i)=>`<g class="hd" data-h="${i}"><circle cx="${p[0]}" cy="${p[1]}" r="20" fill="transparent"/><circle cx="${p[0]}" cy="${p[1]}" r="8" fill="${C1}" stroke="#0f1a26" stroke-width="3"/></g>`;
+function drag(svg,P,o,cb){let act=-1;
+ const at=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const r=p.matrixTransform(svg.getScreenCTM().inverse());return[r.x,r.y]};
+ svg.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-h]');if(!h)return;act=+h.dataset.h;try{svg.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
+ svg.addEventListener('pointermove',e=>{if(act<0)return;let[x,y]=at(e);const b=o.box;x=Math.max(b[0],Math.min(b[2],x));y=Math.max(b[1],Math.min(b[3],y));if(o.snap){x=Math.round(x/o.snap)*o.snap;y=Math.round(y/o.snap)*o.snap}if(o.ly!==undefined)y=o.ly;P[act]=[x,y];cb()});
+ const up=()=>{act=-1};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up)}
+const grid=(w,h)=>{let s='';for(let x=20;x<w;x+=20)for(let y=20;y<h;y+=20)s+=`<circle cx="${x}" cy="${y}" r="1" fill="#2b4058"/>`;return s};
+const cm=px=>fm(px/40)+' εκ.';
+const sides=P=>[D(P[1],P[2]),D(P[0],P[2]),D(P[0],P[1])];
+const angs=P=>[ang(P[1],P[0],P[2]),ang(P[0],P[1],P[2]),ang(P[0],P[2],P[1])];
+const eq=(a,b)=>Math.abs(a-b)<.012*Math.max(a,b);
+
+/* ---------- Σκηνές ---------- */
+function thales(el){
+ const P=[[200,50],[80,220],[320,220]];let sh={m:0,d:0,h:0};
+ const PR={'Ισόπλευρο':[[200,47],[100,220],[300,220]],'Ισοσκελές':[[200,50],[120,220],[280,220]],'Ορθογώνιο':[[100,50],[100,220],[320,220]],'Αμβλυγώνιο':[[90,120],[150,220],[380,220]],'Σκαληνό':[[160,40],[60,220],[340,200]]};
+ el.innerHTML=`<svg viewBox="0 0 420 260" class="sv" id="th"></svg>
+ <div class="ctl"><span class="lab">Έτοιμα:</span>${Object.keys(PR).map(k=>`<button class="b" data-p="${k}">${k}</button>`).join('')}</div>
+ <div class="ctl"><span class="lab">Από το Α:</span><button class="b chip" data-s="m" aria-pressed="false">Διάμεσος</button><button class="b chip" data-s="d" aria-pressed="false">Διχοτόμος</button><button class="b chip" data-s="h" aria-pressed="false">Ύψος</button></div>
+ <div class="fml" id="thf"></div>`;
+ const svg=$('#th');
+ const draw=()=>{const s=sides(P),a=angs(P);
+  const st=[0,0,0],aa=[0,0,0];
+  const pairs=[[0,1],[0,2],[1,2]];let g=1;pairs.forEach(([i,j])=>{if(eq(s[i],s[j])){if(!st[i]&&!st[j]){st[i]=st[j]=g;g++}else{st[i]=st[j]=st[i]||st[j]}}});
+  pairs.forEach(([i,j])=>{if(Math.abs(a[i]-a[j])<.6){aa[i]=aa[j]=aa[i]||aa[j]||1}});
+  const B=P[1],Cc=P[2],A=P[0];let ex='';
+  if(sh.m){const M=[(B[0]+Cc[0])/2,(B[1]+Cc[1])/2];ex+=`<line x1="${A[0]}" y1="${A[1]}" x2="${M[0]}" y2="${M[1]}" stroke="${C2}" stroke-width="3" stroke-dasharray="7 5"/><circle cx="${M[0]}" cy="${M[1]}" r="4" fill="${C2}"/><text x="${M[0]}" y="${M[1]+22}" font-size="14" text-anchor="middle" style="fill:${C2}">Μ</text>`}
+  if(sh.d){const t=s[2]/(s[1]+s[2]),Dd=[B[0]+(Cc[0]-B[0])*t,B[1]+(Cc[1]-B[1])*t];ex+=`<line x1="${A[0]}" y1="${A[1]}" x2="${Dd[0]}" y2="${Dd[1]}" stroke="${C3}" stroke-width="3"/><circle cx="${Dd[0]}" cy="${Dd[1]}" r="4" fill="${C3}"/><text x="${Dd[0]}" y="${Dd[1]+38}" font-size="14" text-anchor="middle" style="fill:${C3}">Δ</text>`}
+  if(sh.h){const ux=Cc[0]-B[0],uy=Cc[1]-B[1],t=((A[0]-B[0])*ux+(A[1]-B[1])*uy)/(ux*ux+uy*uy),H=[B[0]+ux*t,B[1]+uy*t];
+   if(t<0||t>1){const E=t<0?B:Cc;ex+=`<line x1="${E[0]}" y1="${E[1]}" x2="${H[0]}" y2="${H[1]}" stroke="${MU}" stroke-width="2" stroke-dasharray="4 4"/>`}
+   ex+=`<line x1="${A[0]}" y1="${A[1]}" x2="${H[0]}" y2="${H[1]}" stroke="${C1}" stroke-width="3"/>${D(A,H)>14?rmark(H,A,t>.5?B:Cc,C1):''}<text x="${H[0]}" y="${H[1]+54}" font-size="14" text-anchor="middle" style="fill:${C1}">Η</text>`}
+  svg.innerHTML=grid(420,260)+tri(P,{st,aa,stc:[C1,C1,C1],ac:[C2,C2,C2]})+ex+[0,1,2].map(i=>hdl(P[i],i)).join('');
+  const kp=st[0]&&st[0]===st[1]&&st[1]===st[2]?'ισόπλευρο':st.some(x=>x)?'ισοσκελές':'σκαληνό';
+  const mx=Math.max(...a),kg=Math.abs(mx-90)<.6?'ορθογώνιο':mx>90?'αμβλυγώνιο':'οξυγώνιο';
+  const iso=eq(s[1],s[2]);
+  $('#thf').innerHTML=`<small>Κύρια στοιχεία</small>α = ΒΓ = ${cm(s[0])} · β = ΑΓ = ${cm(s[1])} · γ = ΑΒ = ${cm(s[2])}<br>Α̂ = ${Math.round(a[0])}° · Β̂ = ${Math.round(a[1])}° · Γ̂ = ${Math.round(a[2])}°<br>Περίμετρος 2τ = ${cm(s[0]+s[1]+s[2])}
+  <small style="margin-top:8px">Είδος</small>Κατά πλευρές: <b class="g">${kp}</b> · Κατά γωνίες: <b class="c">${kg}</b>${iso&&(sh.m+sh.d+sh.h)>1?`<small style="margin-top:8px;color:var(--gold)">Αφού ΑΒ = ΑΓ, οι γραμμές από το Α συμπίπτουν: η διάμεσος είναι και διχοτόμος και ύψος!</small>`:''}`;
+ };
+ drag(svg,P,{box:[20,20,400,240],snap:10},draw);
+ el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{PR[b.dataset.p].forEach((p,i)=>P[i]=p.slice());draw()});
+ el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;sh[k]=sh[k]?0:1;b.setAttribute('aria-pressed',!!sh[k]);draw()});
+ draw();
+}
+function euclid(el){
+ const a=6,b=4,c=5,U=26,SD={a,b,c};
+ const AV={A:Math.acos((b*b+c*c-a*a)/(2*b*c)),B:Math.acos((a*a+c*c-b*b)/(2*a*c)),G:Math.acos((a*a+b*b-c*c)/(2*a*b))};
+ const xa=(c*c-b*b+a*a)/(2*a),ya=Math.sqrt(c*c-xa*xa),T=[[xa,ya],[0,0],[a,0]];
+ const EL=[['a','πλευρά ΒΓ'],['b','πλευρά ΑΓ'],['c','πλευρά ΑΒ'],['A','γωνία Α̂'],['B','γωνία Β̂'],['G','γωνία Γ̂']];
+ let sel=['b','c','A'];
+ el.innerHTML=`<p style="margin:0 0 8px">Ο Ευκλείδης στέλνει στον αντιγραφέα <b>μόνο 3 στοιχεία</b> του τριγώνου. Θα βγει σίγουρα ίδιο τρίγωνο;</p>
+ <svg viewBox="0 0 420 200" class="sv" id="eu"></svg>
+ <div class="ctl">${EL.map(e=>`<button class="b chip" data-e="${e[0]}">${e[1]}</button>`).join('')}</div>
+ <div class="fml" id="euf"></div>`;
+ const map=(o,p)=>[o[0]+p[0]*U,o[1]-p[1]*U];
+ const draw=()=>{
+  el.querySelectorAll('[data-e]').forEach(x=>x.setAttribute('aria-pressed',sel.includes(x.dataset.e)));
+  const L=T.map(p=>map([32,180],p));
+  const sc=['a','b','c'].map(k=>sel.includes(k)?C1:MU),sw=['a','b','c'].map(k=>sel.includes(k)?5:2);
+  const aa=['A','B','G'].map(k=>sel.includes(k)?1:0);
+  let s=`<text x="18" y="18" font-size="14" style="fill:${MU}">Το πρωτότυπο</text><text x="230" y="18" font-size="14" style="fill:${MU}">Τι φτιάχνει ο αντιγραφέας</text><line x1="218" y1="10" x2="218" y2="195" stroke="${LN}" stroke-width="2"/>`;
+  s+=tri(L,{sc,sw,aa,ac:[C1,C1,C1]});
+  const sd=sel.filter(k=>'abc'.includes(k)),an=sel.filter(k=>'ABG'.includes(k));
+  let res='',tris=[];
+  const O=[236,180];
+  if(sel.length<3){res=`Διάλεξε ακόμα ${3-sel.length} ${3-sel.length===1?'στοιχείο':'στοιχεία'}.`}
+  else if(sd.length===3){res='<b class="okc">ΠΠΠ: ένα μόνο τρίγωνο, ίσο με το πρωτότυπο ✓</b><small>Οι τρεις πλευρές ίσες μία προς μία (3ο κριτήριο).</small>';tris=[[T,C1]]}
+  else if(an.length===3){res='<b class="noc">Βγαίνουν τρίγωνα με ίδιο σχήμα αλλά άλλο μέγεθος ✗</b><small>Με τρεις γωνίες μόνο, δεν ξέρουμε πόσο μεγάλο είναι. ΓΓΓ δεν είναι κριτήριο ισότητας.</small>';tris=[.55,.78,1].map((k,i)=>[T.map(p=>[p[0]*k,p[1]*k]),[C3,C2,C1][i]])}
+  else if(sd.length===2){const miss='abc'.split('').find(k=>!sd.includes(k)),inc={a:'A',b:'B',c:'G'}[miss];
+   if(an[0]===inc){res='<b class="okc">ΠΓΠ: ένα μόνο τρίγωνο, ίσο με το πρωτότυπο ✓</b><small>Δύο πλευρές και η γωνία που περιέχεται ανάμεσά τους (1ο κριτήριο).</small>';tris=[[T,C1]]}
+   else{const t=an[0],th=AV[t],q=SD[{A:'a',B:'b',G:'c'}[t]],p=SD[sd.find(k=>k!=={A:'a',B:'b',G:'c'}[t])],dd=q*q-p*p*Math.sin(th)**2;
+    const rs=[p*Math.cos(th)+Math.sqrt(Math.max(0,dd)),p*Math.cos(th)-Math.sqrt(Math.max(0,dd))].filter(r=>r>.2);
+    tris=rs.map((r,i)=>[[[r*Math.cos(th),r*Math.sin(th)],[0,0],[p,0]],[C2,C3][i]]);
+    res=rs.length>1?'<b class="noc">Βγαίνουν ΔΥΟ διαφορετικά τρίγωνα ✗</b><small>Η γωνία δεν είναι ανάμεσα στις δύο πλευρές. Δεν είναι κριτήριο ισότητας.</small>':'<b class="noc">Εδώ βγήκε ένα, αλλά δεν είναι κριτήριο ✗</b><small>Η γωνία δεν είναι ανάμεσα στις δύο πλευρές. Με άλλο τρίγωνο θα έβγαιναν δύο. Μένουμε στα ΠΓΠ, ΓΠΓ, ΠΠΠ.</small>'}}
+  else{const sv=sd[0],adj={a:['B','G'],b:['A','G'],c:['A','B']}[sv];
+   if(an.every(x=>adj.includes(x))){res='<b class="okc">ΓΠΓ: ένα μόνο τρίγωνο, ίσο με το πρωτότυπο ✓</b><small>Μία πλευρά και οι δύο γωνίες στις άκρες της (2ο κριτήριο).</small>';tris=[[T,C1]]}
+   else{res='<b class="g">Το τρίγωνο βγαίνει ίδιο, αλλά όχι με τα κριτήρια του Κεφαλαίου 3</b><small>Μία γωνία δεν είναι στην άκρη της πλευράς. Αυτό θα το εξηγήσουμε στο Κεφάλαιο 4. Για τώρα: ΠΓΠ, ΓΠΓ, ΠΠΠ.</small>';tris=[[T,C1]]}}
+  tris.forEach(([Q,col])=>{s+=tri(Q.map(p=>map(O,p)),{sc:[col,col,col],fill:'#ffffff08',names:false})});
+  $('#eu').innerHTML=s;$('#euf').innerHTML=res;
+ };
+ el.querySelectorAll('[data-e]').forEach(x=>x.onclick=()=>{const k=x.dataset.e;if(sel.includes(k))sel=sel.filter(z=>z!==k);else{sel.push(k);if(sel.length>3)sel.shift()}draw()});
+ draw();
+}
+function ships(el){
+ const A=[150,140],B=[280,140],P=[[230,50]];let cp=false;
+ el.innerHTML=`<svg viewBox="0 0 420 280" class="sv" id="sh"></svg>
+ <div class="ctl"><button class="b main" id="sh-c">Αντέγραψε τις γωνίες στη στεριά</button><span class="lab">Σύρε το πλοίο Σ στη θάλασσα.</span></div><div class="fml" id="shf"></div>`;
+ const svg=$('#sh');
+ const draw=()=>{const Sp=P[0],S2=[Sp[0],280-Sp[1]],a=ang(B,A,Sp),b=ang(A,B,Sp);
+  let s=`<rect width="420" height="140" fill="#123a5a"/><rect y="140" width="420" height="140" fill="#2a2a22"/><path d="M0 140H420" stroke="${MU}" stroke-width="2"/><text x="10" y="22" font-size="13" style="fill:${MU}">θάλασσα</text><text x="10" y="268" font-size="13" style="fill:${MU}">στεριά</text>
+  <line x1="${A[0]}" y1="140" x2="${B[0]}" y2="140" stroke="${CH}" stroke-width="5"/>${tick(A,B,0)}
+  <line x1="${A[0]}" y1="${A[1]}" x2="${Sp[0]}" y2="${Sp[1]}" stroke="${CH}" stroke-width="2" stroke-dasharray="6 5"/><line x1="${B[0]}" y1="${B[1]}" x2="${Sp[0]}" y2="${Sp[1]}" stroke="${CH}" stroke-width="2" stroke-dasharray="6 5"/>
+  ${arc(A,B,Sp,1,C2,24)}${arc(B,A,Sp,2,C3,24)}`;
+  if(cp)s+=`<line x1="${A[0]}" y1="${A[1]}" x2="${S2[0]}" y2="${S2[1]}" stroke="${C1}" stroke-width="3"/><line x1="${B[0]}" y1="${B[1]}" x2="${S2[0]}" y2="${S2[1]}" stroke="${C1}" stroke-width="3"/>${arc(A,B,S2,1,C2,24)}${arc(B,A,S2,2,C3,24)}${tick(A,S2,1,C1)}${tick(A,Sp,1,C1)}<circle cx="${S2[0]}" cy="${S2[1]}" r="6" fill="${C1}"/><text x="${S2[0]+12}" y="${S2[1]+6}" font-size="16" style="fill:${C1};font-weight:800">Σ′</text>`;
+  s+=`<text x="${A[0]-6}" y="${A[1]+22}" font-size="16" text-anchor="end" style="font-weight:800">Α</text><text x="${B[0]+6}" y="${B[1]+22}" font-size="16" style="font-weight:800">Β</text>
+  <g transform="translate(${Sp[0]},${Sp[1]})"><path d="M-22 4h44l-8 10h-28z" fill="#c98a4b"/><path d="M0 4V-22l14 18z" fill="${CH}"/></g><text x="${Sp[0]+26}" y="${Sp[1]+6}" font-size="16" style="font-weight:800">Σ</text>`+hdl(Sp,0);
+  svg.innerHTML=s;const d=Math.round(D(A,Sp)*3);
+  $('#shf').innerHTML=`Γωνία στο Α: <b class="c">${Math.round(a)}°</b> · Γωνία στο Β: <b class="p">${Math.round(b)}°</b> · ΑΒ = ${Math.round(D(A,B)*3)} m<br>`+(cp?`Στη στεριά μετράμε <b class="g">ΑΣ′ = ${d} m</b>, άρα και <b class="g">ΑΣ = ${d} m</b>.<small style="margin-top:6px">Τα τρίγωνα ΑΒΣ και ΑΒΣ′ έχουν ΑΒ κοινή και ίσες τις γωνίες στις άκρες της: ίσα με <b>ΓΠΓ</b>. Άρα και ΑΣ = ΑΣ′.</small>`:'Η απόσταση ΑΣ ως το πλοίο: <b>?</b> (δεν μπορούμε να τη μετρήσουμε μέσα στη θάλασσα)');
+ };
+ drag(svg,P,{box:[40,20,380,118]},()=>{cp=false;draw()});
+ $('#sh-c').onclick=()=>{cp=true;draw()};
+ draw();
+}
+function rope(el){
+ let br=false;
+ el.innerHTML=`<svg viewBox="0 0 420 220" class="sv" id="rp"></svg>
+ <label class="rl" for="rpv">Σπρώξε τα πλαίσια προς τα πλάγια</label><input type="range" id="rpv" min="-35" max="35" value="0">
+ <div class="ctl"><button class="b chip" id="rp-b" aria-pressed="false">Βάλε διαγώνιο δοκάρι στο τετράπλευρο</button></div><div class="fml" id="rpf"></div>`;
+ const draw=()=>{const push=+$('#rpv').value,th=(90-(br?0:push))*Math.PI/180,L=100,x0=30,x1=170,y=190;
+  const t0=[x0+L*Math.cos(th),y-L*Math.sin(th)],t1=[x1+L*Math.cos(th),y-L*Math.sin(th)];
+  const T=[[320,90],[250,190],[390,190]];
+  let s=`<path d="M10 ${y+2}H410" stroke="${LN}" stroke-width="4"/>
+  <polygon points="${x0},${y} ${x1},${y} ${t1.join(',')} ${t0.join(',')}" fill="#ffffff0d" stroke="${C2}" stroke-width="6" stroke-linejoin="round"/>${br?`<line x1="${x0}" y1="${y}" x2="${t1[0]}" y2="${t1[1]}" stroke="${C1}" stroke-width="6"/>`:''}
+  ${[[x0,y],[x1,y],t1,t0].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="${CH}"/>`).join('')}
+  <polygon points="${T.map(p=>p.join(',')).join(' ')}" fill="#ffffff0d" stroke="${C3}" stroke-width="6" stroke-linejoin="round"/>${T.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="6" fill="${CH}"/>`).join('')}
+  ${push?`<path d="M${push>0?40:150} 60h${push>0?60:-60}" stroke="${C1}" stroke-width="4"/><path d="M${push>0?104:96} 60l${push>0?-12:12} -7v14z" fill="${C1}"/><path d="M${push>0?262:380} 60h${push>0?50:-50}" stroke="${C1}" stroke-width="4"/><path d="M${push>0?316:326} 60l${push>0?-12:12} -7v14z" fill="${C1}"/>`:''}
+  <text x="100" y="214" font-size="14" text-anchor="middle" style="fill:${C2}">τετράπλευρο</text><text x="320" y="214" font-size="14" text-anchor="middle" style="fill:${C3}">τρίγωνο</text>`;
+  $('#rp').innerHTML=s;const g=Math.round(90-(br?0:push));
+  $('#rpf').innerHTML=`<span class="c">Τετράπλευρο:</span> πλευρές πάντα 3,5 · 2,5 · 3,5 · 2,5 εκ., γωνία κάτω αριστερά <b>${g}°</b> ${br?'(δεν αλλάζει: το δοκάρι το χώρισε σε δύο τρίγωνα)':g!==90?'(άλλαξε σχήμα!)':''}<br><span class="p">Τρίγωνο:</span> πλευρές 3,5 · 2,5 · 2,5 εκ., <b>δεν κουνιέται</b>.<small style="margin-top:6px">Τρεις πλευρές ορίζουν ένα μόνο τρίγωνο: αυτό λέει το κριτήριο <b>ΠΠΠ</b>. Γι' αυτό οι στέγες και οι γέφυρες είναι γεμάτες τρίγωνα.</small>`;
+ };
+ $('#rpv').oninput=draw;$('#rp-b').onclick=e=>{br=!br;e.target.setAttribute('aria-pressed',br);draw()};
+ draw();
+}
+function eupal(el){
+ const OP=['ΠΓΠ','ΓΠΓ','ΠΠΠ','2 κάθετες','κάθετη και προσκείμενη οξεία','υποτείνουσα και οξεία','υποτείνουσα και κάθετη','Δεν αρκούν'];
+ const GT=[[1.6,3.2],[0,0],[5,0]],RT=[[0,3],[0,0],[4,0]];
+ const CD=[
+  {T:GT,st:[1,0,2],aa:[0,1,0],a:0,w:'Πλευρές ΒΓ και ΑΒ με τη γωνία Β̂ ανάμεσά τους: ΠΓΠ.'},
+  {T:GT,st:[0,0,1],aa:[1,2,0],a:1,w:'Η πλευρά ΑΒ και οι γωνίες Α̂, Β̂ στις άκρες της: ΓΠΓ.'},
+  {T:GT,st:[1,2,3],aa:[0,0,0],a:2,w:'Και οι τρεις πλευρές ίσες: ΠΠΠ.'},
+  {T:GT,st:[0,0,0],aa:[1,2,3],a:7,w:'Μόνο γωνίες: μπορεί να διαφέρουν στο μέγεθος. Δεν αρκούν.'},
+  {T:GT,st:[1,0,2],aa:[0,0,1],a:7,w:'Η γωνία Γ̂ δεν είναι ανάμεσα στις ΒΓ και ΑΒ. Δεν αρκούν.'},
+  {T:RT,rt:1,st:[1,0,2],aa:[0,0,0],a:3,w:'Ίσες οι δύο κάθετες ΑΒ και ΒΓ.'},
+  {T:RT,rt:1,st:[0,1,2],aa:[0,0,0],a:6,w:'Ίση η υποτείνουσα ΑΓ και η κάθετη ΑΒ.'},
+  {T:RT,rt:1,st:[0,1,0],aa:[1,0,0],a:5,w:'Ίση η υποτείνουσα ΑΓ και η οξεία γωνία Α̂.'},
+  {T:RT,rt:1,st:[1,0,0],aa:[0,0,1],a:4,w:'Η κάθετη ΒΓ και η οξεία Γ̂, που είναι στην άκρη της.'}];
+ let i=0,sc=0,done=false;
+ el.innerHTML=`<p style="margin:0 0 8px">Ο επόπτης του Ευπαλίνου ελέγχει ζευγάρια τριγώνων από τα σχέδια. Τα ίδια σημαδάκια δείχνουν ποια στοιχεία είναι ίσα. Ποιο κριτήριο αποδεικνύει ότι τα τρίγωνα είναι ίσα;</p>
+ <svg viewBox="0 0 420 170" class="sv" id="eps"></svg><div class="qn" style="margin:6px 0"><span id="epn"></span><span id="eps2"></span></div><div class="ins" id="epo"></div><div id="epf"></div>`;
+ const show=()=>{const c=CD[i],U=28;
+  const L=c.T.map(p=>[20+p[0]*U,150-p[1]*U]),R=c.T.map(p=>[400-p[0]*U,150-p[1]*U]);
+  const o={st:c.st,aa:c.aa,rt:c.rt,stc:[C1,C2,C3],ac:[C1,C2,C3]};
+  $('#eps').innerHTML=tri(L,o)+tri(R,Object.assign({nm:['Α′','Β′','Γ′']},o));
+  $('#epn').textContent=`Σχέδιο ${i+1} από ${CD.length}`;$('#eps2').textContent=`Σωστά με την πρώτη: ${sc}`;
+  $('#epo').innerHTML=OP.map((t,k)=>`<button class="opt" data-k="${k}">${t}</button>`).join('');$('#epf').innerHTML='';let first=true;
+  $('#epo').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.k;
+   if(k===c.a){b.classList.add('ok');if(first)sc++;$('#eps2').textContent=`Σωστά με την πρώτη: ${sc}`;$('#epo').querySelectorAll('.opt').forEach(x=>x.disabled=true);
+    $('#epf').innerHTML=`<div class="fb ok">${c.w}</div><div class="row">${i<CD.length-1?'<button class="b main" id="epn2">Επόμενο σχέδιο</button>':`<b class="g">Τέλος ελέγχου: ${sc} από ${CD.length} με την πρώτη.</b><button class="b" id="epr">Από την αρχή</button>`}</div>`;
+    if($('#epn2'))$('#epn2').onclick=()=>{i++;show()};if($('#epr'))$('#epr').onclick=()=>{i=0;sc=0;show()}}
+   else{first=false;b.classList.add('no');b.disabled=true;$('#epf').innerHTML='<div class="fb no">Όχι αυτό. Μέτρα: πόσες πλευρές, πόσες γωνίες, και πού βρίσκονται οι γωνίες;</div>'}})};
+ show();
+}
+function loci(el){
+ let md='m',P=[[300,60]],tr={c:[],m:[],d:[]},rv={c:0,m:0,d:0};
+ const K=[210,130],R=80,A=[130,170],B=[290,100],O=[40,230],u1=[1,0],u2=[Math.cos(40*Math.PI/180),-Math.sin(40*Math.PI/180)];
+ el.innerHTML=`<div class="ctl">${[['c','Κύκλος'],['m','Μεσοκάθετος'],['d','Διχοτόμος']].map(k=>`<button class="b chip" data-m="${k[0]}" aria-pressed="${k[0]==='m'}">${k[1]}</button>`).join('')}</div>
+ <svg viewBox="0 0 420 260" class="sv" id="lo"></svg><div class="ctl"><button class="b" id="lo-r">Δείξε τον γεωμετρικό τόπο</button><button class="b ghost" id="lo-0">Καθάρισε</button></div><div class="fml" id="lof"></div>`;
+ const svg=$('#lo');
+ const dl=(p,u)=>Math.abs((p[0]-O[0])*u[1]-(p[1]-O[1])*u[0]);
+ const draw=()=>{const p=P[0];let s=grid(420,260),txt='',ok=false;
+  if(md==='c'){const d=D(p,K);ok=Math.abs(d-R)<3;
+   if(rv.c||tr.c.length>=4)s+=`<circle cx="${K[0]}" cy="${K[1]}" r="${R}" fill="none" stroke="${C1}" stroke-width="3" stroke-dasharray="8 6"/>`;
+   s+=`<line x1="${K[0]}" y1="${K[1]}" x2="${p[0]}" y2="${p[1]}" stroke="${C2}" stroke-width="3"/><circle cx="${K[0]}" cy="${K[1]}" r="6" fill="${CH}"/><text x="${K[0]-12}" y="${K[1]+20}" font-size="16" style="font-weight:800">Κ</text>`;
+   txt=`Θέλουμε σημεία που απέχουν <b>ρ = 2 εκ.</b> από το Κ.<br>ΡΚ = <b class="c">${cm(d)}</b>`}
+  if(md==='m'){const a=D(p,A),b=D(p,B);ok=Math.abs(a-b)<3;
+   if(rv.m||tr.m.length>=4){const M=[(A[0]+B[0])/2,(A[1]+B[1])/2],v=[-(B[1]-A[1]),B[0]-A[0]],L=Math.hypot(...v);s+=`<line x1="${M[0]-v[0]/L*300}" y1="${M[1]-v[1]/L*300}" x2="${M[0]+v[0]/L*300}" y2="${M[1]+v[1]/L*300}" stroke="${C1}" stroke-width="3" stroke-dasharray="8 6"/>`}
+   s+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${MU}" stroke-width="2"/><line x1="${A[0]}" y1="${A[1]}" x2="${p[0]}" y2="${p[1]}" stroke="${C2}" stroke-width="3"/><line x1="${B[0]}" y1="${B[1]}" x2="${p[0]}" y2="${p[1]}" stroke="${C3}" stroke-width="3"/>${ok?tick(A,p,1,C1)+tick(B,p,1,C1):''}
+   ${[[A,'Α'],[B,'Β']].map(([q,n])=>`<circle cx="${q[0]}" cy="${q[1]}" r="6" fill="${CH}"/><text x="${q[0]}" y="${q[1]+24}" font-size="16" text-anchor="middle" style="font-weight:800">${n}</text>`).join('')}`;
+   txt=`Θέλουμε σημεία με <b>ΡΑ = ΡΒ</b> (π.χ. μια κρήνη στην ίδια απόσταση από δύο σπίτια).<br>ΡΑ = <b class="c">${cm(a)}</b> · ΡΒ = <b class="p">${cm(b)}</b>`}
+  if(md==='d'){const d1=dl(p,u1),d2=dl(p,u2),inside=(p[1]<O[1])&&((p[0]-O[0])*u2[1]-(p[1]-O[1])*u2[0])<0;ok=inside&&Math.abs(d1-d2)<3;
+   if(rv.d||tr.d.length>=4){const h=[Math.cos(20*Math.PI/180),-Math.sin(20*Math.PI/180)];s+=`<line x1="${O[0]}" y1="${O[1]}" x2="${O[0]+h[0]*420}" y2="${O[1]+h[1]*420}" stroke="${C1}" stroke-width="3" stroke-dasharray="8 6"/>`}
+   const f1=[p[0],O[1]],t=(p[0]-O[0])*u2[0]+(p[1]-O[1])*u2[1],f2=[O[0]+u2[0]*t,O[1]+u2[1]*t];
+   s+=`<line x1="${O[0]}" y1="${O[1]}" x2="410" y2="${O[1]}" stroke="${CH}" stroke-width="4"/><line x1="${O[0]}" y1="${O[1]}" x2="${O[0]+u2[0]*320}" y2="${O[1]+u2[1]*320}" stroke="${CH}" stroke-width="4"/><text x="${O[0]-8}" y="${O[1]+6}" font-size="16" text-anchor="end" style="font-weight:800">Ο</text>
+   <line x1="${p[0]}" y1="${p[1]}" x2="${f1[0]}" y2="${f1[1]}" stroke="${C2}" stroke-width="3"/><line x1="${p[0]}" y1="${p[1]}" x2="${f2[0]}" y2="${f2[1]}" stroke="${C3}" stroke-width="3"/>${D(p,f1)>14?rmark(f1,p,[f1[0]+20,f1[1]],MU):''}${D(p,f2)>14?rmark(f2,p,O,MU):''}`;
+   txt=`Θέλουμε σημεία που <b>ισαπέχουν από τις δύο πλευρές</b> της γωνίας (π.χ. ένας δρόμος ανάμεσα σε δύο τείχη).<br>Απόσταση από την κάτω πλευρά <b class="c">${cm(d1)}</b> · από την πάνω <b class="p">${cm(d2)}</b>`}
+  if(ok&&tr[md].every(q=>D(q,p)>16))tr[md].push(p.slice());
+  s+=tr[md].map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="6" fill="${C1}"/>`).join('');
+  s+=`<text x="${p[0]+12}" y="${p[1]-10}" font-size="16" style="font-weight:800;fill:${C1}">Ρ</text>`+hdl(p,0);
+  svg.innerHTML=s;
+  const n=tr[md].length,shown=rv[md]||n>=4;
+  $('#lof').innerHTML=txt+`<br>${ok?'<b class="okc">Ισχύει! Το σημείο μπήκε στη συλλογή.</b>':'Σύρε το Ρ μέχρι να ισχύει.'} Σημεία που βρήκες: <b class="g">${n}</b>`+(shown?`<small style="margin-top:6px;color:var(--gold)">${{c:'Όλα αυτά τα σημεία σχηματίζουν τον κύκλο (Κ, ρ).',m:'Όλα αυτά τα σημεία βρίσκονται πάνω στη μεσοκάθετο του ΑΒ: αυτός είναι ο γεωμετρικός τόπος.',d:'Όλα αυτά τα σημεία βρίσκονται πάνω στη διχοτόμο της γωνίας.'}[md]}</small>`:'<small style="margin-top:6px">Βρες 4 σημεία και θα φανεί η γραμμή που σχηματίζουν.</small>');
+ };
+ drag(svg,P,{box:[15,15,405,245]},draw);
+ el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{md=b.dataset.m;el.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));P[0]=md==='d'?[300,120]:[300,60];draw()});
+ $('#lo-r').onclick=()=>{rv[md]=1;draw()};$('#lo-0').onclick=()=>{tr[md]=[];rv[md]=0;draw()};
+ draw();
+}
+function exterior(el){
+ const P=[[150,60],[60,210],[260,210]];
+ el.innerHTML=`<svg viewBox="0 0 420 250" class="sv" id="ex"></svg><div class="rows" id="exr"></div><div class="fml" id="exf"></div>`;
+ const svg=$('#ex');
+ const draw=()=>{const a=angs(P),[A,B,Cc]=P,L=D(B,Cc)||1,E=[Cc[0]+(Cc[0]-B[0])/L*90,Cc[1]+(Cc[1]-B[1])/L*90],fe=180-a[2];
+  svg.innerHTML=grid(420,250)+`<line x1="${Cc[0]}" y1="${Cc[1]}" x2="${E[0]}" y2="${E[1]}" stroke="${MU}" stroke-width="3" stroke-dasharray="7 5"/><text x="${E[0]}" y="${E[1]+22}" font-size="15" text-anchor="middle" style="fill:${MU}">Δ</text>`+tri(P,{aa:[1,2,0],ac:[C2,C3,C1]})+arc(Cc,E,A,1,C1,26)+[0,1,2].map(i=>hdl(P[i],i)).join('');
+  const R=[['εξωτερική στο Γ',fe,C1],['Α̂',a[0],C2],['Β̂',a[1],C3]];
+  $('#exr').innerHTML=R.map(r=>`<div class="rw"><span>${r[0]}</span><div class="bar" style="width:${r[1]/180*100}%;background:${r[2]}"></div><b>${Math.round(r[1])}°</b></div>`).join('');
+  const big=a.filter(x=>x>=89.5).length;
+  $('#exf').innerHTML=`<b class="g">φ<sub>εξ</sub> = ${Math.round(fe)}°</b> ${fe>a[0]+.4?'&gt;':'≈'} Α̂ = ${Math.round(a[0])}° και ${fe>a[1]+.4?'&gt;':'≈'} Β̂ = ${Math.round(a[1])}°<small style="margin-top:6px">Η εξωτερική γωνία είναι πάντα μεγαλύτερη από καθεμία από τις δύο απέναντι εσωτερικές. Δοκίμασε να το χαλάσεις: δεν γίνεται!</small><small style="margin-top:8px">Ορθές ή αμβλείες γωνίες σε αυτό το τρίγωνο: <b class="g">${big}</b> (το πολύ 1). Άθροισμα Α̂ + Β̂ = ${Math.round(a[0]+a[1])}° &lt; 180°.</small>`;
+ };
+ drag(svg,P,{box:[20,20,330,235],snap:10},draw);
+ draw();
+}
+function salamis(el){
+ const P=[[170,50],[60,210],[340,190]],COL=[C2,C1,C3];
+ el.innerHTML=`<svg viewBox="0 0 420 250" class="sv" id="sa"></svg><div class="cols"><div><small>Πλευρές, από τη μεγαλύτερη</small><div id="sas"></div></div><div><small>Γωνίες, από τη μεγαλύτερη</small><div id="saa"></div></div></div><div class="fml" id="saf"></div>`;
+ const svg=$('#sa');
+ const draw=()=>{const s=sides(P),a=angs(P);
+  let sv=`<rect width="420" height="250" fill="#123a5a"/>`+tri(P,{sc:COL,sw:[5,5,5],aa:[1,1,1],ac:COL,fill:'#ffffff10'});
+  sv+=P.map(p=>`<path d="M${p[0]-14} ${p[1]+10}h28l-6 7h-16z" fill="#c98a4b"/>`).join('')+[0,1,2].map(i=>hdl(P[i],i)).join('');
+  svg.innerHTML=sv;
+  const os=[0,1,2].sort((x,y)=>s[y]-s[x]),oa=[0,1,2].sort((x,y)=>a[y]-a[x]);
+  $('#sas').innerHTML=os.map(i=>`<p style="color:${COL[i]}">${SN[i]} = ${cm(s[i])}</p>`).join('');
+  $('#saa').innerHTML=oa.map(i=>`<p style="color:${COL[i]}">${AN[i]} = ${Math.round(a[i])}°</p>`).join('');
+  const m=os[0],iso=[[0,1],[0,2],[1,2]].find(([i,j])=>eq(s[i],s[j]));
+  $('#saf').innerHTML=`Η μεγαλύτερη πλευρά είναι η <b style="color:${COL[m]}">${SN[m]}</b> και απέναντί της είναι η μεγαλύτερη γωνία, η <b style="color:${COL[m]}">${AN[m]}</b>.<small style="margin-top:6px">Κοίτα τα χρώματα: οι δύο στήλες έχουν πάντα την ίδια σειρά!</small>`+(iso?`<small style="margin-top:6px;color:var(--gold)">${SN[iso[0]]} = ${SN[iso[1]]}, άρα και ${AN[iso[0]]} = ${AN[iso[1]]}: ισοσκελές.</small>`:'');
+ };
+ drag(svg,P,{box:[25,25,395,225],snap:10},draw);
+ draw();
+}
+function heron(el){
+ const P=[[170,190]],A=[80,70],B=[340,130],B2=[340,250],Y=190;let im=false;
+ el.innerHTML=`<h3 class="mini" style="margin-top:0">Α. Τα τρία ξύλα</h3><div class="sl3">${[['a','α',6],['b','β',5],['c','γ',3]].map(k=>`<div><label class="rl" for="hs-${k[0]}">${k[1]} = <b id="hv-${k[0]}"></b></label><input type="range" id="hs-${k[0]}" min="1" max="10" value="${k[2]}"></div>`).join('')}</div>
+ <svg viewBox="0 0 420 190" class="sv" id="hs"></svg><div class="fml" id="hsf"></div>
+ <h3 class="mini">Β. Ο σταθμός του Ήρωνα</h3><p style="margin:0">Δύο χωριά Α και Β θέλουν έναν σταθμό Σ πάνω στον δρόμο, ώστε ο δρόμος Α → Σ → Β να είναι ο συντομότερος. Σύρε το Σ.</p>
+ <svg viewBox="0 0 420 270" class="sv" id="hr"></svg><div class="ctl"><button class="b chip" id="hr-i" aria-pressed="false">Δείξε το συμμετρικό Β′</button></div><div class="fml" id="hrf"></div>`;
+ const sticks=()=>{const a=+$('#hs-a').value,b=+$('#hs-b').value,c=+$('#hs-c').value;['a','b','c'].forEach(k=>$('#hv-'+k).textContent=$('#hs-'+k).value);
+  const ok1=a<b+c,ok2=a>Math.abs(b-c),ok=ok1&&ok2;let s='';
+  if(ok){const xa=(a*a+c*c-b*b)/(2*a),ya=Math.sqrt(Math.max(0,c*c-xa*xa)),mn=Math.min(0,xa),mx=Math.max(a,xa),U=Math.min(34,370/(mx-mn),150/ya);
+   const o=[25-mn*U,175],T=[[o[0]+xa*U,o[1]-ya*U],[o[0],o[1]],[o[0]+a*U,o[1]]];s=tri(T,{sc:[C1,C2,C3],sw:[6,6,6]})}
+  else{const U=Math.min(34,370/Math.max(a,b,c,1)),o=[25,150];
+   s=`<line x1="${o[0]}" y1="${o[1]}" x2="${o[0]+a*U}" y2="${o[1]}" stroke="${C1}" stroke-width="6"/><line x1="${o[0]}" y1="${o[1]-16}" x2="${o[0]+c*U}" y2="${o[1]-16}" stroke="${C3}" stroke-width="6"/><line x1="${o[0]+a*U}" y1="${o[1]-32}" x2="${o[0]+a*U-b*U}" y2="${o[1]-32}" stroke="${C2}" stroke-width="6"/>
+   <text x="${o[0]}" y="${o[1]+24}" font-size="14" style="fill:${C1}">α</text><text x="${o[0]}" y="${o[1]-24}" font-size="14" style="fill:${C3}">γ</text><text x="${o[0]+a*U}" y="${o[1]-40}" font-size="14" text-anchor="end" style="fill:${C2}">β</text>
+   <text x="210" y="40" font-size="16" text-anchor="middle" style="fill:var(--no);font-weight:800">${a===b+c||b===a+c||c===a+b?'Ξαπλώνουν πάνω στη βάση: δεν κλείνει τρίγωνο':'Τα ξύλα δεν συναντιούνται: δεν κλείνει τρίγωνο'}</text>`}
+  $('#hs').innerHTML=s;
+  $('#hsf').innerHTML=`<small>Τριγωνική ανισότητα για την πλευρά α</small><b>|β − γ| &lt; α &lt; β + γ</b><br>|${b} − ${c}| = ${Math.abs(b-c)} ${ok2?'&lt;':'≥'} <b class="g">${a}</b> ${ok1?'&lt;':'≥'} ${b} + ${c} = ${b+c} &nbsp;${ok?'<b class="okc">✓ κλείνει τρίγωνο</b>':'<b class="noc">✗ δεν κλείνει</b>'}`};
+ ['a','b','c'].forEach(k=>$('#hs-'+k).oninput=sticks);sticks();
+ const svg=$('#hr'),best=[A[0]+(B2[0]-A[0])*(Y-A[1])/(B2[1]-A[1]),Y],mn=D(A,B2);
+ const draw=()=>{const S0=P[0],tot=D(A,S0)+D(S0,B);
+  let s=`<rect y="${Y}" width="420" height="80" fill="#123a5a"/><path d="M0 ${Y}H420" stroke="${CH}" stroke-width="4"/><text x="410" y="${Y-8}" font-size="13" text-anchor="end" style="fill:${MU}">δρόμος δίπλα στο ποτάμι</text>
+  <line x1="${A[0]}" y1="${A[1]}" x2="${S0[0]}" y2="${S0[1]}" stroke="${C2}" stroke-width="4"/><line x1="${B[0]}" y1="${B[1]}" x2="${S0[0]}" y2="${S0[1]}" stroke="${C3}" stroke-width="4"/>`;
+  if(im)s+=`<line x1="${S0[0]}" y1="${S0[1]}" x2="${B2[0]}" y2="${B2[1]}" stroke="${C3}" stroke-width="3" stroke-dasharray="7 5"/><line x1="${A[0]}" y1="${A[1]}" x2="${B2[0]}" y2="${B2[1]}" stroke="${C1}" stroke-width="2"/><line x1="${B[0]}" y1="${B[1]}" x2="${B2[0]}" y2="${B2[1]}" stroke="${MU}" stroke-width="2" stroke-dasharray="3 4"/><circle cx="${B2[0]}" cy="${B2[1]}" r="6" fill="${C3}"/><text x="${B2[0]+12}" y="${B2[1]+6}" font-size="16" style="fill:${C3};font-weight:800">Β′</text>${tick(S0,B,1,C3)}${tick(S0,B2,1,C3)}<circle cx="${best[0]}" cy="${Y}" r="5" fill="${C1}"/>`;
+  s+=[[A,'Α'],[B,'Β']].map(([q,n])=>`<rect x="${q[0]-12}" y="${q[1]-12}" width="24" height="18" fill="#c98a4b"/><path d="M${q[0]-15} ${q[1]-12}l15 -12l15 12z" fill="#e0a86a"/><text x="${q[0]}" y="${q[1]+26}" font-size="16" text-anchor="middle" style="font-weight:800">${n}</text>`).join('');
+  s+=`<text x="${S0[0]}" y="${Y-16}" font-size="16" text-anchor="middle" style="fill:${C1};font-weight:800">Σ</text>`+hdl(S0,0);
+  svg.innerHTML=s;const m=v=>Math.round(v*5);
+  $('#hrf').innerHTML=`ΑΣ + ΣΒ = ${m(D(A,S0))} + ${m(D(S0,B))} = <b class="g">${m(tot)} m</b>`+(Math.abs(S0[0]-best[0])<5?' <b class="okc">Βρήκες το συντομότερο!</b>':'')+(im?`<small style="margin-top:6px">ΣΒ = ΣΒ′ (το Σ είναι πάνω στη μεσοκάθετο του ΒΒ′). Άρα ΑΣ + ΣΒ = ΑΣ + ΣΒ′ ≥ ΑΒ′ = ${m(mn)} m από την τριγωνική ανισότητα. Το ελάχιστο γίνεται όταν το Σ πέφτει πάνω στην ευθεία ΑΒ′ (χρυσή τελεία).</small>`:'<small style="margin-top:6px">Δυσκολεύεσαι; Πάτα «Δείξε το συμμετρικό Β′».</small>');
+ };
+ drag(svg,P,{box:[15,Y,405,Y],ly:Y},draw);
+ $('#hr-i').onclick=e=>{im=!im;e.target.setAttribute('aria-pressed',im);draw()};
+ draw();
+}
+const PB=[{t:'Ισοσκελές τρίγωνο ΑΒΓ με ΑΒ = ΑΓ. Πάνω στη βάση ΒΓ παίρνουμε σημεία Δ και Ε με ΒΔ = ΓΕ. Να δείξεις ότι ΑΔ = ΑΕ.',
+ fig:`<svg viewBox="0 0 300 150" class="sv" style="max-width:340px"><polygon points="150,20 30,130 270,130" fill="#ffffff0d" stroke="#eef3f7" stroke-width="3"/><line x1="150" y1="20" x2="100" y2="130" stroke="#5ad1e6" stroke-width="3"/><line x1="150" y1="20" x2="200" y2="130" stroke="#5ad1e6" stroke-width="3"/>${tick([150,20],[30,130],1,C1)}${tick([150,20],[270,130],1,C1)}${tick([30,130],[100,130],2,C3)}${tick([200,130],[270,130],2,C3)}<g font-size="16" font-weight="800" fill="#eef3f7" font-family="Commissioner"><text x="145" y="14">Α</text><text x="12" y="140">Β</text><text x="276" y="140">Γ</text><text x="94" y="148">Δ</text><text x="196" y="148">Ε</text></g></svg>`,
+ b:['ισοσκελές ΑΒΓ, Δ και Ε πάνω στη ΒΓ','ΑΒ = ΑΓ και ΒΔ = ΓΕ','ΑΔ = ΑΕ','ΑΒΔ και ΑΓΕ','ΑΒ = ΑΓ, ΒΔ = ΓΕ, Β̂ = Γ̂ (γωνίες βάσης ισοσκελούς)','ΠΓΠ','ΑΔ = ΑΕ ως αντίστοιχες πλευρές ίσων τριγώνων']},
+ {t:'Το Κ είναι το μέσο του ΑΒ και το Μ ένα σημείο της μεσοκαθέτου του ΑΒ. Να δείξεις ότι ΜΑ = ΜΒ.',
+ fig:`<svg viewBox="0 0 300 150" class="sv" style="max-width:340px"><line x1="40" y1="130" x2="260" y2="130" stroke="#eef3f7" stroke-width="3"/><line x1="150" y1="10" x2="150" y2="140" stroke="#f2c14e" stroke-width="2" stroke-dasharray="6 5"/><line x1="150" y1="30" x2="40" y2="130" stroke="#5ad1e6" stroke-width="3"/><line x1="150" y1="30" x2="260" y2="130" stroke="#5ad1e6" stroke-width="3"/>${rmark([150,130],[150,30],[260,130])}${tick([40,130],[150,130],1,C3)}${tick([150,130],[260,130],1,C3)}<g font-size="16" font-weight="800" fill="#eef3f7" font-family="Commissioner"><text x="22" y="140">Α</text><text x="266" y="140">Β</text><text x="140" y="148">Κ</text><text x="158" y="30">Μ</text></g></svg>`,
+ b:['τμήμα ΑΒ, μέσο Κ, Μ πάνω στη μεσοκάθετο','ΚΑ = ΚΒ και ΜΚ ⊥ ΑΒ','ΜΑ = ΜΒ','ΜΚΑ και ΜΚΒ','ΚΑ = ΚΒ, ΜΚ κοινή, οι γωνίες στο Κ ορθές','ΠΓΠ (ή: δύο κάθετες, για ορθογώνια)','ΜΑ = ΜΒ']}];
+const BN=['1. Σχήμα','2. Δεδομένα','3. Ζητούμενο','4. Τρίγωνα','5. Ίσα στοιχεία','6. Κριτήριο','7. Συμπέρασμα'];
+function academy(el){
+ const fill=new Set();L[9].qs.forEach((q,i)=>{if(q.box&&S.res['9-'+i]==='ok')q.box.forEach(k=>fill.add(k))});
+ el.innerHTML=PB.map((p,j)=>`<h3 class="mini">Άσκηση ${j+1}</h3><p style="margin:0">${p.t}</p>${p.fig}<div class="boxes">${p.b.map((x,k)=>{const f=fill.has(j+'.'+k)||k<3;return `<div class="box ${f?'f':''}"><small>${BN[k]}</small>${f?x:''}</div>`}).join('')}</div>`).join('');
+}
+
+/* ---------- Σταθμοί ---------- */
+const L=[
+{d:'6ος αι. π.Χ.',p:'Μίλητος',n:'Τα τρίγωνα του Θαλή',sim:thales,sec:'§3.1',
+ f:[['3 + 3','κύρια στοιχεία: 3 πλευρές, 3 γωνίες'],['Διάμεσος','από την κορυφή στο μέσο της απέναντι πλευράς'],['Διχοτόμος','χωρίζει τη γωνία σε δύο ίσες'],['Ύψος','κάθετο από την κορυφή στην απέναντι πλευρά']],
+ s:'Ο <em>Θαλής ο Μιλήσιος</em> θεωρείται ο πρώτος που δεν αρκέστηκε να μετρά σχήματα, αλλά ζήτησε να <em>αποδείξει</em> γιατί ισχύει κάτι. Ξεκινάμε από το πιο απλό σχήμα που δεν λυγίζει: το <em>τρίγωνο</em>. Σύρε τις κορυφές και δες πώς αλλάζει το είδος του.',
+ m:'Κόψε από χαρτόνι ένα ισόπλευρο, ένα ορθογώνιο και ένα αμβλυγώνιο τρίγωνο. Μετά κόψε ένα ισοσκελές και δίπλωσέ το στη μέση: η τσάκιση είναι ταυτόχρονα διάμεσος, διχοτόμος και ύψος. Έλεγξε με χάρακα και γνώμονα.',
+ qs:[
+ {q:'Τρίγωνο με όλες τις πλευρές άνισες λέγεται:',o:['Ισοσκελές','Σκαληνό','Ισόπλευρο'],a:1,h:'Πάτα «Σκαληνό» στα έτοιμα σχήματα.',w:'Σκαληνό: καμία πλευρά δεν είναι ίση με άλλη.'},
+ {q:'Σε ισοσκελές τρίγωνο ΑΒΓ με ΑΒ = ΑΓ, η πλευρά ΒΓ λέγεται:',o:['Υποτείνουσα','Διάμεσος','Βάση'],a:2,h:'Είναι η πλευρά που δεν είναι ίση με τις άλλες.',w:'Η ΒΓ είναι η βάση και το Α η κορυφή του ισοσκελούς.'},
+ {q:'Σε ορθογώνιο τρίγωνο, η πλευρά απέναντι από την ορθή γωνία λέγεται:',o:['Υποτείνουσα','Κάθετη πλευρά','Βάση'],a:0,h:'Οι δύο πλευρές της ορθής λέγονται κάθετες.',w:'Υποτείνουσα είναι η πλευρά απέναντι από την ορθή γωνία.'},
+ {q:'Η διάμεσος ΑΜ ενώνει την κορυφή Α με:',o:['Το σημείο όπου η ΒΓ τέμνεται κάθετα','Το μέσο της απέναντι πλευράς ΒΓ','Οποιοδήποτε σημείο της ΒΓ'],a:1,h:'Άναψε τη «Διάμεσο». Πού πέφτει το Μ;',w:'Διάμεσος: από την κορυφή στο μέσο της απέναντι πλευράς.'},
+ {q:'Το ύψος ΑΗ είναι:',o:['Το τμήμα που χωρίζει τη γωνία Α̂ σε δύο ίσες','Το κάθετο τμήμα από το Α προς την ευθεία ΒΓ','Το τμήμα από το Α στο μέσο της ΒΓ'],a:1,h:'Άναψε το «Ύψος». Τι σημάδι βλέπεις στο Η;',w:'Το ύψος πέφτει κάθετα στην ευθεία της απέναντι πλευράς. Σε αμβλυγώνιο μπορεί να πέσει στην προέκτασή της!'},
+ {q:'Αμβλυγώνιο λέγεται το τρίγωνο που έχει:',o:['Μία αμβλεία γωνία','Όλες τις γωνίες αμβλείες','Μία ορθή γωνία'],a:0,h:'Πάτα «Αμβλυγώνιο» και κοίτα τις γωνίες.',w:'Αμβλυγώνιο: μία γωνία του είναι αμβλεία (μεγαλύτερη από 90°).'},
+ {q:'Σε ισοσκελές τρίγωνο με ΑΒ = ΑΓ, η διχοτόμος της γωνίας Α̂ είναι επίσης:',o:['Μόνο διάμεσος','Διάμεσος και ύψος','Τίποτα από τα δύο'],a:1,h:'Πάτα «Ισοσκελές» και άναψε και τις τρεις γραμμές.',w:'Στο ισοσκελές, διάμεσος, διχοτόμος και ύψος από την κορυφή είναι η ίδια γραμμή.'},
+ {q:'Με τι συμβολίζουμε την περίμετρο του τριγώνου;',o:['τ','2τ','Π'],a:1,h:'Κοίτα στις μετρήσεις κάτω από το σχήμα.',w:'Περίμετρος = α + β + γ = 2τ. Το τ είναι η ημιπερίμετρος.'}]},
+{d:'περ. 300 π.Χ.',p:'Αλεξάνδρεια',n:'Ο αντιγραφέας του Ευκλείδη',sim:euclid,sec:'§3.2 έως 3.4',
+ f:[['ΠΓΠ','2 πλευρές και η γωνία ανάμεσά τους'],['ΓΠΓ','1 πλευρά και οι 2 γωνίες στις άκρες της'],['ΠΠΠ','οι 3 πλευρές']],
+ s:'Στη Βιβλιοθήκη της Αλεξάνδρειας ο <em>Ευκλείδης</em> έγραψε τα <em>Στοιχεία</em>, το πιο διάσημο βιβλίο μαθηματικών όλων των εποχών. Εκεί αποδεικνύει πότε δύο τρίγωνα είναι <em>ίσα</em>, δηλαδή αν κόψεις το ένα και το βάλεις πάνω στο άλλο, ταιριάζουν ακριβώς. Ποια 3 στοιχεία αρκούν;',
+ m:'Ζωγράφισε ένα τρίγωνο και γράψε σε χαρτάκι μόνο 3 στοιχεία του (π.χ. δύο πλευρές και τη γωνία ανάμεσα). Δώσ\' το στον δάσκαλο να το σχεδιάσει με χάρακα και μοιρογνωμόνιο. Βγήκε ίδιο; Μετά δοκιμάστε με 3 γωνίες.',
+ qs:[
+ {q:'Το 1ο κριτήριο (ΠΓΠ) λέει ότι δύο τρίγωνα είναι ίσα αν έχουν ίσες μία προς μία:',o:['Δύο πλευρές και την περιεχόμενη γωνία','Δύο γωνίες και μία οποιαδήποτε πλευρά','Τρεις γωνίες'],a:0,h:'Διάλεξε ΑΓ, ΑΒ και Α̂ στο σχήμα.',w:'ΠΓΠ: δύο πλευρές και η γωνία που σχηματίζουν μεταξύ τους.'},
+ {q:'Η «περιεχόμενη» γωνία των πλευρών ΑΒ και ΑΓ είναι η:',o:['Β̂','Α̂','Γ̂'],a:1,h:'Σε ποια κορυφή συναντιούνται οι ΑΒ και ΑΓ;',w:'Οι ΑΒ και ΑΓ ξεκινούν από το Α, άρα περιέχουν τη γωνία Α̂.'},
+ {q:'Το 2ο κριτήριο (ΓΠΓ) ζητά:',o:['Μία πλευρά και τις δύο προσκείμενες γωνίες της','Δύο πλευρές και μία γωνία','Μία γωνία και τις δύο απέναντι πλευρές'],a:0,h:'Οι γωνίες πρέπει να είναι στις άκρες της πλευράς.',w:'ΓΠΓ: η πλευρά και οι γωνίες που βρίσκονται στις δύο άκρες της.'},
+ {q:'Το 3ο κριτήριο (ΠΠΠ) ζητά:',o:['Τρεις γωνίες ίσες','Τρεις πλευρές ίσες','Δύο πλευρές ίσες'],a:1,h:'Π σημαίνει πλευρά.',w:'ΠΠΠ: και οι τρεις πλευρές ίσες μία προς μία.'},
+ {q:'Δύο τρίγωνα έχουν και τις τρεις γωνίες τους ίσες. Είναι σίγουρα ίσα;',o:['Ναι, πάντα','Όχι, μπορεί να έχουν διαφορετικό μέγεθος'],a:1,h:'Διάλεξε Α̂, Β̂, Γ̂ και κοίτα τι φτιάχνει ο αντιγραφέας.',w:'Ίδιο σχήμα αλλά άλλο μέγεθος. Το ΓΓΓ δεν είναι κριτήριο ισότητας.'},
+ {q:'Διαλέγεις ΑΓ, ΑΒ και τη γωνία Β̂. Γιατί δεν είναι κριτήριο;',o:['Γιατί η Β̂ δεν είναι ανάμεσα στις δύο πλευρές','Γιατί χρειάζονται 4 στοιχεία','Είναι κριτήριο'],a:0,h:'Δοκίμασέ το στο σχήμα: πόσα τρίγωνα βγαίνουν;',w:'Η Β̂ δεν περιέχεται ανάμεσα στις ΑΒ και ΑΓ. Βγαίνουν δύο διαφορετικά τρίγωνα!'},
+ {q:'Σε δύο ίσα τρίγωνα, απέναντι από ίσες πλευρές βρίσκονται:',o:['Ίσες γωνίες','Άνισες γωνίες','Ορθές γωνίες'],a:0,h:'Αν τα τρίγωνα ταιριάζουν, τα πάντα ταιριάζουν.',w:'Στα ίσα τρίγωνα, απέναντι από ίσες πλευρές είναι ίσες γωνίες (και αντίστροφα). Αυτό χρησιμοποιούμε στις ασκήσεις.'},
+ {q:'Σε ισοσκελές τρίγωνο ΑΒΓ με ΑΒ = ΑΓ ισχύει:',o:['Β̂ = Γ̂','Α̂ = Β̂','Α̂ = 90°'],a:0,h:'Ποιες είναι οι γωνίες της βάσης;',w:'Οι γωνίες της βάσης του ισοσκελούς είναι ίσες: Β̂ = Γ̂ (πόρισμα του ΠΓΠ).'},
+ {q:'Οι γωνίες ενός ισόπλευρου τριγώνου είναι:',o:['Όλες ίσες','Δύο ίσες και μία διαφορετική','Όλες διαφορετικές'],a:0,h:'Το ισόπλευρο είναι ισοσκελές από όποια κορυφή κι αν το δεις.',w:'Όλες οι γωνίες του ισόπλευρου είναι ίσες.'}]},
+{d:'6ος αι. π.Χ.',p:'Μίλητος',n:'Ο Θαλής μετρά τα πλοία',sim:ships,sec:'§3.3',
+ f:[['ΓΠΓ','κοινή πλευρά ΑΒ, ίσες οι γωνίες στο Α και στο Β'],['Ίσα τρίγωνα','ίσες και όλες οι αντίστοιχες πλευρές']],
+ s:'Ο φιλόσοφος <em>Πρόκλος</em> γράφει ότι ο Θαλής βρήκε πόσο μακριά είναι ένα πλοίο στη θάλασσα χωρίς να μπει σε βάρκα, με το 2ο κριτήριο. Από δύο σημεία της ακτής Α και Β μετράς τις γωνίες προς το πλοίο. Τις ίδιες γωνίες τις φτιάχνεις στη στεριά και μετράς εκεί με τα πόδια σου!',
+ m:'Στην αυλή σημάδεψε δύο σημεία Α και Β κι ένα «πλοίο» (μια τσάντα) μακριά. Φτιάξε μοιρογνωμόνιο από χαρτόνι, μέτρα τις γωνίες στο Α και στο Β, αντέγραψέ τες από την άλλη μεριά της ΑΒ και μέτρα με βήματα. Βγήκε ίδια απόσταση με την ΑΣ;',
+ qs:[
+ {q:'Ποιο κριτήριο χρησιμοποίησε ο Θαλής;',o:['ΠΠΠ','ΓΠΓ','ΠΓΠ'],a:1,h:'Τι ξέρει; Μια πλευρά στην ακτή και δύο γωνίες.',w:'Πλευρά ΑΒ και οι δύο γωνίες στις άκρες της: ΓΠΓ.'},
+ {q:'Ποια πλευρά είναι κοινή στα τρίγωνα ΑΒΣ και ΑΒΣ′;',o:['ΑΣ','ΑΒ','ΒΣ′'],a:1,h:'Ποια πλευρά ανήκει και στα δύο τρίγωνα;',w:'Η ΑΒ πάνω στην ακτή ανήκει και στα δύο.'},
+ {q:'Γιατί ΑΣ = ΑΣ′;',o:['Γιατί μοιάζουν','Γιατί είναι αντίστοιχες πλευρές ίσων τριγώνων','Γιατί είναι κάθετες'],a:1,h:'Πρώτα δείξαμε ότι τα τρίγωνα είναι ίσα.',w:'Αφού τα τρίγωνα είναι ίσα (ΓΠΓ), ίσες είναι και οι αντίστοιχες πλευρές τους.'},
+ {q:'Αν αντέγραφε μόνο τη γωνία στο Α, θα έφτανε;',o:['Ναι','Όχι, χρειάζεται και τη γωνία στο Β'],a:1,h:'Το ΓΠΓ θέλει δύο γωνίες.',w:'Με μία μόνο γωνία το Σ′ θα μπορούσε να είναι οπουδήποτε πάνω σε μια ημιευθεία.'},
+ {q:'Στο ΓΠΓ, οι δύο γωνίες πρέπει να είναι:',o:['Στις άκρες της ίσης πλευράς (προσκείμενες)','Οποιεσδήποτε','Απέναντι από την πλευρά'],a:0,h:'Κοίτα πού είναι οι γαλάζιες και ροζ γωνίες.',w:'Οι γωνίες στο Α και στο Β είναι προσκείμενες στην πλευρά ΑΒ.'}]},
+{d:'Αρχαία Αίγυπτος',p:'Όχθες του Νείλου',n:'Το σχοινί των αρπεδοναπτών',sim:rope,sec:'§3.4',
+ f:[['ΠΠΠ','3 πλευρές ορίζουν ένα μόνο τρίγωνο'],['ΜΑ = ΜΒ','τότε το Μ είναι στη μεσοκάθετο του ΑΒ'],['Ίσες χορδές','αντιστοιχούν σε ίσα τόξα']],
+ s:'Οι <em>αρπεδονάπτες</em> ήταν οι «τεντωτές του σχοινιού» της Αιγύπτου. Μετά τις πλημμύρες του Νείλου ξανάστηναν τα σύνορα των χωραφιών τεντώνοντας σχοινιά με κόμπους. Ήξεραν κάτι που ο Ευκλείδης απέδειξε αργότερα: <em>τρεις πλευρές ορίζουν ένα μόνο τρίγωνο</em>. Γι\' αυτό ένα τρίγωνο δεν λυγίζει.',
+ m:'Φτιάξε με καλαμάκια και πλαστελίνη ένα τρίγωνο κι ένα τετράγωνο και πίεσέ τα. Ποιο λυγίζει; Μετά δέσε σε ένα σχοινί 12 κόμπους σε ίσες αποστάσεις και τέντωσέ το σε τρίγωνο με πλευρές 3, 4 και 5 κενά: η γωνία ανάμεσα στο 3 και στο 4 βγαίνει ορθή, όπως έκαναν στην Αίγυπτο.',
+ qs:[
+ {q:'Γιατί το τριγωνικό πλαίσιο δεν παραμορφώνεται;',o:['Γιατί οι τρεις πλευρές ορίζουν ένα μόνο τρίγωνο (ΠΠΠ)','Γιατί είναι μικρότερο','Γιατί οι γωνίες του είναι ορθές'],a:0,h:'Τι μένει ίδιο όταν το σπρώχνεις;',w:'Αφού οι πλευρές δεν αλλάζουν, κατά το ΠΠΠ ούτε το τρίγωνο αλλάζει.'},
+ {q:'Ένα τετράπλευρο με τις ίδιες πλευρές μπορεί να αλλάξει γωνίες;',o:['Ναι','Όχι'],a:0,h:'Μετακίνησε το ρυθμιστικό.',w:'Ναι: οι πλευρές μένουν ίδιες, αλλά οι γωνίες αλλάζουν. Για τα τετράπλευρα δεν υπάρχει «ΠΠΠΠ».'},
+ {q:'Τι κάνει το διαγώνιο δοκάρι;',o:['Χωρίζει το τετράπλευρο σε δύο τρίγωνα, που δεν λυγίζουν','Το κάνει πιο βαρύ','Τίποτα'],a:0,h:'Πάτα το κουμπί και σπρώξε ξανά.',w:'Με τη διαγώνιο έχουμε δύο τρίγωνα, και το καθένα είναι άκαμπτο λόγω ΠΠΠ.'},
+ {q:'Δύο τρίγωνα έχουν πλευρές 3, 4, 5 εκ. και 5, 3, 4 εκ. Είναι ίσα;',o:['Ναι, με ΠΠΠ','Όχι, η σειρά είναι διαφορετική','Δεν φτάνουν τα στοιχεία'],a:0,h:'Η σειρά που τις γράφουμε δεν έχει σημασία.',w:'Οι τρεις πλευρές είναι ίσες μία προς μία, άρα τα τρίγωνα είναι ίσα (ΠΠΠ).'},
+ {q:'Ένα σημείο Μ έχει ΜΑ = ΜΒ. Πού βρίσκεται;',o:['Πάνω στη μεσοκάθετο του ΑΒ','Πάνω στο ΑΒ','Οπουδήποτε'],a:0,h:'Πόρισμα του 3ου κριτηρίου.',w:'Κάθε σημείο που ισαπέχει από τα Α και Β είναι πάνω στη μεσοκάθετο του ΑΒ.'},
+ {q:'Σε ισοσκελές τρίγωνο με ΑΒ = ΑΓ, η διάμεσος ΑΜ είναι και:',o:['Διχοτόμος και ύψος','Μόνο ύψος','Υποτείνουσα'],a:0,h:'Τα τρίγωνα ΑΒΜ και ΑΓΜ είναι ίσα με ΠΠΠ.',w:'ΑΒ = ΑΓ, ΒΜ = ΜΓ, ΑΜ κοινή: ίσα με ΠΠΠ. Άρα η ΑΜ είναι και διχοτόμος και ύψος.'},
+ {q:'Σε έναν κύκλο, δύο ίσες χορδές αντιστοιχούν σε:',o:['Ίσα τόξα','Άνισα τόξα','Ίσες ακτίνες μόνο'],a:0,h:'Τα τρίγωνα με κορυφή το κέντρο είναι ίσα με ΠΠΠ.',w:'Ίσες χορδές ↔ ίσα τόξα (για τόξα μικρότερα, ή μεγαλύτερα, του ημικυκλίου).'}]},
+{d:'6ος αι. π.Χ.',p:'Σάμος',n:'Το τούνελ του Ευπαλίνου',sim:eupal,sec:'§3.5 και 3.6',
+ f:[['2 κάθετες','ίσες οι δύο κάθετες πλευρές'],['Κάθετη + οξεία','η κάθετη και η προσκείμενη οξεία γωνία'],['Υποτείνουσα + οξεία','ίσες υποτείνουσες και μία οξεία'],['Υποτείνουσα + κάθετη','ίσες υποτείνουσες και μία κάθετη']],
+ s:'Ο <em>Ευπαλίνος</em> έσκαψε στη Σάμο ένα τούνελ 1036 μέτρων μέσα από ένα βουνό. Οι εργάτες ξεκίνησαν <em>ταυτόχρονα από τις δύο πλευρές</em> και συναντήθηκαν στη μέση! Πιθανότατα χάραξε ορθές γωνίες και ορθογώνια τρίγωνα γύρω από το βουνό για να ξέρει την κατεύθυνση. Γίνε ο επόπτης του: ελέγξε αν τα τρίγωνα των σχεδίων είναι ίσα.',
+ m:'Με έναν γνώμονα (ή τη γωνία ενός βιβλίου) βρες 3 ορθογώνια τρίγωνα στο σπίτι. Πάρε δύο τριγωνικούς γνώμονες: ποια δύο στοιχεία είναι αρκετό να μετρήσεις για να ξέρεις αν είναι ίσοι;',
+ qs:[
+ {q:'Από ένα σημείο έξω από μια ευθεία, πόσες κάθετες προς αυτήν μπορούμε να φέρουμε;',o:['Καμία','Μία μόνο','Άπειρες'],a:1,h:'Ύπαρξη και μοναδικότητα καθέτου.',w:'Από σημείο εκτός ευθείας άγεται μία και μοναδική κάθετη προς αυτήν.'},
+ {q:'Δύο ορθογώνια τρίγωνα με ίσες τις δύο κάθετες πλευρές είναι:',o:['Ίσα','Όχι απαραίτητα ίσα'],a:0,h:'Η ορθή γωνία είναι ανάμεσα στις δύο κάθετες. Ποιο κριτήριο θυμίζει;',w:'Είναι το ΠΓΠ: δύο πλευρές και η ορθή γωνία ανάμεσά τους.'},
+ {q:'Δύο ορθογώνια τρίγωνα έχουν ίσες υποτείνουσες και μία κάθετη πλευρά ίση. Είναι:',o:['Ίσα','Όχι απαραίτητα ίσα'],a:0,h:'Κοίτα το σχέδιο 7 του επόπτη.',w:'Ίσα: υποτείνουσα και μία κάθετη είναι κριτήριο για ορθογώνια.'},
+ {q:'Δύο ορθογώνια τρίγωνα έχουν ίσες υποτείνουσες και μία οξεία γωνία ίση. Είναι:',o:['Ίσα','Όχι απαραίτητα ίσα'],a:0,h:'Κοίτα το σχέδιο 8.',w:'Ίσα: υποτείνουσα και μία οξεία γωνία.'},
+ {q:'Σε ισοσκελές τρίγωνο, το ύψος προς τη βάση είναι και:',o:['Διάμεσος και διχοτόμος','Μόνο διάμεσος','Υποτείνουσα'],a:0,h:'Τα δύο ορθογώνια τρίγωνα που σχηματίζει έχουν ίσες υποτείνουσες και κοινή κάθετη.',w:'Το ύψος προς τη βάση είναι και διάμεσος και διχοτόμος της γωνίας της κορυφής.'},
+ {q:'Η κάθετη από το κέντρο ενός κύκλου σε μια χορδή:',o:['Περνά από το μέσο της χορδής','Είναι πάντα ίση με την ακτίνα','Δεν τέμνει τη χορδή'],a:0,h:'Το κέντρο και τα άκρα της χορδής φτιάχνουν ισοσκελές τρίγωνο.',w:'Η κάθετη από το κέντρο διχοτομεί τη χορδή και το τόξο της.'},
+ {q:'Κάθε σημείο της διχοτόμου μιας γωνίας:',o:['Ισαπέχει από τις πλευρές της γωνίας','Ισαπέχει από την κορυφή','Είναι πάνω σε μία πλευρά'],a:0,h:'Τα δύο ορθογώνια τρίγωνα έχουν κοινή υποτείνουσα και ίσες οξείες γωνίες.',w:'Κάθε σημείο της διχοτόμου ισαπέχει από τις πλευρές της γωνίας, και αντίστροφα.'},
+ {q:'Σε έναν κύκλο, δύο χορδές είναι ίσες αν και μόνο αν:',o:['Έχουν ίσα αποστήματα','Είναι παράλληλες','Περνούν από το κέντρο'],a:0,h:'Απόστημα είναι η απόσταση της χορδής από το κέντρο.',w:'Ίσες χορδές έχουν ίσα αποστήματα, και αντίστροφα.'}]},
+{d:'5ος αι. π.Χ.',p:'Πειραιάς',n:'Η πόλη του Ιππόδαμου',sim:loci,sec:'§3.7',
+ f:[['Κύκλος (Κ, ρ)','τα σημεία που απέχουν ρ από το Κ'],['Μεσοκάθετος','τα σημεία με ΜΑ = ΜΒ'],['Διχοτόμος','τα σημεία που ισαπέχουν από τις πλευρές']],
+ s:'Ο <em>Ιππόδαμος ο Μιλήσιος</em> σχεδίασε τον Πειραιά με ίσια οικοδομικά τετράγωνα, τον πρώτο «πολεοδομικό σχεδιασμό». Ένας πολεοδόμος ρωτά συνέχεια: «πού μπορώ να βάλω κάτι ώστε να ισχύει μια συνθήκη;». Όλα τα σημεία που ικανοποιούν μια ιδιότητα λέγονται <em>γεωμετρικός τόπος</em>.',
+ m:'Βάλε δύο αντικείμενα Α και Β στο πάτωμα. Με ένα σχοινί μέτρα και βρες 4 σημεία που απέχουν το ίδιο από τα δύο. Σημάδεψέ τα με αυτοκόλλητα. Τι γραμμή σχηματίζουν;',
+ qs:[
+ {q:'Τι είναι γεωμετρικός τόπος;',o:['Το σύνολο των σημείων που έχουν μια ιδιότητα (και μόνο αυτά)','Ένα σημείο σε έναν χάρτη','Ένα τρίγωνο'],a:0,h:'Μάζεψε σημεία στο σχήμα: τι σχηματίζουν όλα μαζί;',w:'Γεωμετρικός τόπος είναι το σχήμα που αποτελείται από όλα τα σημεία με μια ιδιότητα.'},
+ {q:'Ο κύκλος (Κ, ρ) είναι ο γεωμετρικός τόπος των σημείων που:',o:['Απέχουν ρ από το Κ','Ισαπέχουν από δύο σημεία','Είναι μέσα στον κύκλο'],a:0,h:'Διάλεξε «Κύκλος».',w:'Κύκλος: όλα τα σημεία σε απόσταση ρ από το κέντρο Κ.'},
+ {q:'Η μεσοκάθετος του ΑΒ είναι ο γεωμετρικός τόπος των σημείων που:',o:['Ισαπέχουν από τα Α και Β','Είναι πάνω στο ΑΒ','Απέχουν ρ από το Α'],a:0,h:'Διάλεξε «Μεσοκάθετος».',w:'Μεσοκάθετος: όλα τα σημεία Μ με ΜΑ = ΜΒ.'},
+ {q:'Η διχοτόμος μιας γωνίας είναι ο γεωμετρικός τόπος των σημείων που:',o:['Ισαπέχουν από τις πλευρές της','Ισαπέχουν από την κορυφή','Είναι πάνω στις πλευρές'],a:0,h:'Διάλεξε «Διχοτόμος».',w:'Διχοτόμος: όλα τα σημεία της γωνίας που ισαπέχουν από τις δύο πλευρές της.'},
+ {q:'Θέλουμε μια κρήνη στην ίδια απόσταση από δύο σπίτια Α και Β. Πού μπορεί να μπει;',o:['Πάνω στη μεσοκάθετο του ΑΒ','Πάνω στη διχοτόμο','Μόνο στο μέσο του ΑΒ'],a:0,h:'Δεν είναι ένα σημείο μόνο: είναι μια ολόκληρη γραμμή.',w:'Οπουδήποτε πάνω στη μεσοκάθετο του ΑΒ, όχι μόνο στο μέσο.'},
+ {q:'Πού βρίσκονται τα κέντρα όλων των κύκλων που περνούν από δύο σταθερά σημεία Α και Β;',o:['Πάνω στη μεσοκάθετο του ΑΒ','Πάνω στο ΑΒ','Πάνω σε κύκλο'],a:0,h:'Το κέντρο Κ πρέπει να απέχει ίσο από Α και Β (ακτίνες).',w:'ΚΑ = ΚΒ = ρ, άρα το Κ είναι πάνω στη μεσοκάθετο του ΑΒ.'}]},
+{d:'3ος αι. π.Χ.',p:'Σάμος',n:'Ο Αρίσταρχος και ο Ήλιος',sim:exterior,sec:'§3.10',
+ f:[['φ εξ > Α̂, φ εξ > Β̂','η εξωτερική ξεπερνά καθεμία απέναντι εσωτερική'],['Το πολύ 1','ορθή ή αμβλεία γωνία σε κάθε τρίγωνο'],['Α̂ + Β̂ < 180°','δύο γωνίες τριγώνου']],
+ s:'Ο <em>Αρίσταρχος ο Σάμιος</em> σχημάτισε ένα τεράστιο τρίγωνο: Γη, Σελήνη, Ήλιος. Όταν η Σελήνη φαίνεται μισή, η γωνία στη Σελήνη είναι <em>ορθή</em>. Μέτρησε τη γωνία στη Γη κοντά στις 87°. Άρα η γωνία στον Ήλιο έπρεπε να είναι πολύ μικρή, γιατί ένα τρίγωνο <em>δεν μπορεί να έχει δεύτερη ορθή</em>. Έτσι κατάλαβε ότι ο Ήλιος είναι πολύ πιο μακριά από τη Σελήνη.',
+ m:'Κόψε ένα χάρτινο τρίγωνο. Προέκτεινε τη ΒΓ με χάρακα και σημάδεψε την εξωτερική γωνία στο Γ. Σκίσε τις γωνίες Α̂ και Β̂ και βάλε την καθεμία πάνω στην εξωτερική. Χωράει μέσα της;',
+ qs:[
+ {q:'Η εξωτερική γωνία ενός τριγώνου σχηματίζεται από:',o:['Μια πλευρά και την προέκταση μιας άλλης πλευράς','Δύο ύψη','Δύο διαμέσους'],a:0,h:'Δες τη διακεκομμένη γραμμή ΓΔ.',w:'Προεκτείνουμε μια πλευρά: η γωνία ανάμεσα στην προέκταση και τη διπλανή πλευρά είναι εξωτερική.'},
+ {q:'Η εξωτερική γωνία στο Γ είναι:',o:['Μεγαλύτερη από καθεμία από τις Α̂ και Β̂','Μικρότερη από την Α̂','Πάντα 90°'],a:0,h:'Σύρε τις κορυφές και κοίτα τις μπάρες.',w:'Θεώρημα: η εξωτερική γωνία είναι μεγαλύτερη από καθεμία από τις απέναντι εσωτερικές.'},
+ {q:'Πόσες ορθές ή αμβλείες γωνίες μπορεί να έχει ένα τρίγωνο;',o:['Το πολύ μία','Το πολύ δύο','Όσες θέλει'],a:0,h:'Δοκίμασε να φτιάξεις δύο στο σχήμα.',w:'Κάθε τρίγωνο έχει το πολύ μία ορθή ή αμβλεία γωνία. Οι άλλες είναι οξείες.'},
+ {q:'Στο τρίγωνο του Αρίσταρχου η γωνία στη Σελήνη είναι 90°. Μπορεί η γωνία στον Ήλιο να είναι 95°;',o:['Ναι','Όχι, θα είχε δύο μη οξείες γωνίες'],a:1,h:'Πόσες ορθές ή αμβλείες επιτρέπονται;',w:'Όχι: ήδη υπάρχει μία ορθή, οπότε οι άλλες δύο πρέπει να είναι οξείες.'},
+ {q:'Αν Α̂ = 100°, τότε οι Β̂ και Γ̂ είναι:',o:['Οξείες','Αμβλείες','Ορθές'],a:0,h:'Η Α̂ είναι ήδη αμβλεία.',w:'Αφού η Α̂ είναι αμβλεία, οι άλλες δύο είναι υποχρεωτικά οξείες.'},
+ {q:'Η εξωτερική γωνία στο Γ είναι 120°. Ποια τιμή ΔΕΝ μπορεί να έχει η Α̂;',o:['50°','130°','80°'],a:1,h:'Η Α̂ πρέπει να είναι μικρότερη από την εξωτερική.',w:'Πρέπει Α̂ < 120°, άρα 130° δεν γίνεται.'},
+ {q:'Δύο οποιεσδήποτε γωνίες ενός τριγώνου έχουν άθροισμα:',o:['Μικρότερο από 180°','Ίσο με 180°','Μεγαλύτερο από 180°'],a:0,h:'Κοίτα την τελευταία γραμμή κάτω από τις μπάρες.',w:'Πόρισμα: το άθροισμα δύο γωνιών τριγώνου είναι μικρότερο από 180°.'}]},
+{d:'480 π.Χ.',p:'Σαλαμίνα',n:'Οι τριήρεις του Θεμιστοκλή',sim:salamis,sec:'§3.11',
+ f:[['β > γ ⇔ Β̂ > Γ̂','μεγαλύτερη πλευρά απέναντι από μεγαλύτερη γωνία'],['Β̂ = Γ̂ ⇒ β = γ','ίσες γωνίες, ίσες απέναντι πλευρές'],['Ορθή ή αμβλεία','απέναντι από τη μεγαλύτερη πλευρά']],
+ s:'Πριν από τη <em>ναυμαχία της Σαλαμίνας</em>, φαντάσου ότι ο <em>Θεμιστοκλής</em> στήνει τρεις τριήρεις σε τρίγωνο για να φυλάνε το στενό. Από κάθε πλοίο ο κυβερνήτης βλέπει τα άλλα δύο με μια γωνία. Ποιος βλέπει την πιο «ανοιχτή» γωνία; Αυτός που έχει απέναντί του τη μεγαλύτερη απόσταση!',
+ m:'Στο δωμάτιο, εσύ και δύο αντικείμενα σχηματίζετε τρίγωνο. Μέτρησε με βήματα τις τρεις αποστάσεις και μάντεψε σε ποια κορυφή είναι η μεγαλύτερη γωνία. Έλεγξε με μοιρογνωμόνιο από χαρτόνι.',
+ qs:[
+ {q:'Απέναντι από τη μεγαλύτερη πλευρά ενός τριγώνου βρίσκεται:',o:['Η μεγαλύτερη γωνία','Η μικρότερη γωνία','Πάντα ορθή γωνία'],a:0,h:'Κοίτα τις δύο στήλες με τα χρώματα.',w:'Απέναντι από μεγαλύτερη πλευρά βρίσκεται μεγαλύτερη γωνία, και αντίστροφα.'},
+ {q:'Τρίγωνο με ΑΒ = 7, ΒΓ = 5, ΓΑ = 4. Ποια είναι η μεγαλύτερη γωνία;',o:['Α̂','Β̂','Γ̂'],a:2,h:'Η μεγαλύτερη πλευρά είναι η ΑΒ. Ποια κορυφή είναι απέναντί της;',w:'Απέναντι από την ΑΒ είναι η κορυφή Γ, άρα η Γ̂ είναι η μεγαλύτερη.'},
+ {q:'Τρίγωνο με Α̂ = 80°, Β̂ = 60°, Γ̂ = 40°. Ποια είναι η μεγαλύτερη πλευρά;',o:['ΑΒ','ΒΓ','ΑΓ'],a:1,h:'Ποια πλευρά είναι απέναντι από το Α;',w:'Απέναντι από την Α̂ (τη μεγαλύτερη) είναι η ΒΓ.'},
+ {q:'Σε ορθογώνιο τρίγωνο, η μεγαλύτερη πλευρά είναι:',o:['Η υποτείνουσα','Μία κάθετη','Εξαρτάται'],a:0,h:'Η ορθή είναι η μεγαλύτερη γωνία του.',w:'Απέναντι από την ορθή (μεγαλύτερη γωνία) είναι η υποτείνουσα: η μεγαλύτερη πλευρά.'},
+ {q:'Σε τρίγωνο ΑΒΓ ισχύει Β̂ = Γ̂. Τι συμπεραίνουμε;',o:['ΑΒ = ΑΓ (ισοσκελές)','ΒΓ = ΑΒ','Τίποτα'],a:0,h:'Ίσες γωνίες, ίσες απέναντι πλευρές.',w:'Απέναντι από ίσες γωνίες είναι ίσες πλευρές: ΑΓ = ΑΒ, άρα ισοσκελές.'},
+ {q:'Αν ένα τρίγωνο έχει και τις τρεις γωνίες ίσες, είναι:',o:['Ισόπλευρο','Ορθογώνιο','Σκαληνό'],a:0,h:'Εφάρμοσε τον κανόνα δύο φορές.',w:'Τρεις ίσες γωνίες δίνουν τρεις ίσες πλευρές: ισόπλευρο.'},
+ {q:'Σε αμβλυγώνιο τρίγωνο, απέναντι από την αμβλεία γωνία είναι:',o:['Η μεγαλύτερη πλευρά','Η μικρότερη πλευρά','Μια οποιαδήποτε πλευρά'],a:0,h:'Η αμβλεία είναι η μεγαλύτερη γωνία του τριγώνου.',w:'Η αμβλεία είναι η μεγαλύτερη γωνία, άρα απέναντί της είναι η μεγαλύτερη πλευρά.'}]},
+{d:'1ος αι. μ.Χ.',p:'Αλεξάνδρεια',n:'Ο συντομότερος δρόμος του Ήρωνα',sim:heron,sec:'§3.12',
+ f:[['|β − γ| < α < β + γ','τριγωνική ανισότητα'],['Χορδή ≤ 2ρ','καμία χορδή δεν ξεπερνά τη διάμετρο'],['Ευθεία = συντομότερη','ο ευθύς δρόμος νικά κάθε σπασμένο']],
+ s:'Ο <em>Ήρων ο Αλεξανδρεύς</em> ήταν μηχανικός και εφευρέτης: έφτιαξε ακόμα και μια πρώτη ατμομηχανή! Μελετώντας τους καθρέφτες ανακάλυψε ότι το φως ακολουθεί τον <em>συντομότερο δρόμο</em>. Η βάση της ιδέας του είναι η <em>τριγωνική ανισότητα</em>: ο ευθύς δρόμος είναι πάντα πιο κοντός από έναν που κάνει γωνία.',
+ m:'Κόψε μακαρόνια ή καλαμάκια σε μήκη 3, 4, 5, 8 και 10 εκ. Δοκίμασε τριάδες: ποιες κλείνουν τρίγωνο; Για καθεμία γράψε τον έλεγχο |β − γ| < α < β + γ.',
+ qs:[
+ {q:'Η τριγωνική ανισότητα λέει ότι κάθε πλευρά είναι:',o:['Μικρότερη από το άθροισμα και μεγαλύτερη από τη διαφορά των άλλων δύο','Ίση με το άθροισμα των άλλων δύο','Μεγαλύτερη από το άθροισμα των άλλων δύο'],a:0,h:'Κοίτα τον τύπο κάτω από τα ξύλα.',w:'|β − γ| < α < β + γ.'},
+ {q:'Μπορούν τα μήκη 3, 4 και 8 να είναι πλευρές τριγώνου;',o:['Ναι','Όχι'],a:1,h:'Βάλε α = 8, β = 4, γ = 3 στα ρυθμιστικά.',w:'Όχι, γιατί 8 > 3 + 4 = 7. Τα ξύλα δεν συναντιούνται.'},
+ {q:'Μπορούν τα μήκη 5, 6 και 10 να είναι πλευρές τριγώνου;',o:['Ναι','Όχι'],a:0,h:'Έλεγξε τη μεγαλύτερη: 10 < 5 + 6;',w:'Ναι: |6 − 5| = 1 < 10 < 11 = 6 + 5.'},
+ {q:'Και τα 2, 3 και 5;',o:['Ναι','Όχι, ξαπλώνουν πάνω στη βάση'],a:1,h:'Τι γίνεται όταν 5 = 2 + 3;',w:'Όχι: 5 = 2 + 3, δεν ισχύει το «μικρότερο». Τα ξύλα ξαπλώνουν σε ευθεία.'},
+ {q:'Τρίγωνο με β = 5 και γ = 8. Ποια τιμή μπορεί να έχει η α;',o:['2','10','14'],a:1,h:'|5 − 8| < α < 5 + 8.',w:'Πρέπει 3 < α < 13. Μόνο το 10 κάνει.'},
+ {q:'Σε κύκλο με ακτίνα 4 εκ., πόσο μεγάλη μπορεί να είναι μια χορδή το πολύ;',o:['4 εκ.','8 εκ.','16 εκ.'],a:1,h:'Η μεγαλύτερη χορδή περνά από το κέντρο.',w:'Κάθε χορδή είναι μικρότερη ή ίση με τη διάμετρο: 2 · 4 = 8 εκ.'},
+ {q:'Πώς βρήκαμε το καλύτερο σημείο Σ για τον σταθμό;',o:['Πήραμε το συμμετρικό Β′ του Β ως προς τον δρόμο και ενώσαμε το Α με το Β′','Πήραμε το μέσο της ΑΒ','Τυχαία'],a:0,h:'Πάτα «Δείξε το συμμετρικό Β′».',w:'Αφού ΣΒ = ΣΒ′, ο δρόμος ΑΣ + ΣΒ′ είναι ελάχιστος όταν το Σ είναι πάνω στην ευθεία ΑΒ′.'}]},
+{d:'387 π.Χ.',p:'Αθήνα',n:'Η Ακαδημία του Πλάτωνα',sim:academy,sec:'Ασκήσεις',
+ f:[['7 κουτιά','Σχήμα, Δεδομένα, Ζητούμενο, Τρίγωνα, Ίσα στοιχεία, Κριτήριο, Συμπέρασμα'],['Θέλω ίσα τμήματα;','ψάχνω δύο ίσα τρίγωνα που τα περιέχουν']],
+ s:'Λέγεται ότι στην είσοδο της <em>Ακαδημίας του Πλάτωνα</em> έγραφε: «<em>Μηδείς αγεωμέτρητος εισίτω</em>», δηλαδή «να μην μπει κανείς που δεν ξέρει γεωμετρία». Για να μπεις, λύσε δύο ασκήσεις βήμα βήμα με τα <em>7 κουτιά</em>. Κάθε σωστή απάντηση γράφεται μόνη της στο κουτί της.',
+ m:'Πάρε το τετράδιο του σχολείου. Για κάθε άσκηση ισότητας τριγώνων γέμισε τα 7 κουτιά και εξήγησε τη λύση στον δάσκαλό σου σαν να ήσουν εσύ ο δάσκαλος.',
+ qs:[
+ {q:'Άσκηση 1: Ποια τρίγωνα συγκρίνουμε για να δείξουμε ΑΔ = ΑΕ;',o:['ΑΒΔ και ΑΓΕ','ΑΒΓ και ΑΔΕ','ΑΔΕ και ΑΒΔ'],a:0,box:['0.3'],h:'Ψάχνουμε τρίγωνα που έχουν την ΑΔ και την ΑΕ ως πλευρές.',w:'Το ΑΒΔ περιέχει την ΑΔ και το ΑΓΕ περιέχει την ΑΕ.'},
+ {q:'Άσκηση 1: Γιατί Β̂ = Γ̂;',o:['Γιατί είναι γωνίες της βάσης ισοσκελούς τριγώνου','Γιατί είναι ορθές','Γιατί το λέει η εκφώνηση'],a:0,box:['0.4'],h:'ΑΒ = ΑΓ: τι ξέρουμε για τις γωνίες της βάσης;',w:'Στο ισοσκελές οι γωνίες της βάσης είναι ίσες. Τώρα έχουμε τρία ίσα στοιχεία.'},
+ {q:'Άσκηση 1: Ποιο κριτήριο χρησιμοποιούμε;',o:['ΠΓΠ','ΓΠΓ','ΠΠΠ'],a:0,box:['0.5'],h:'ΑΒ = ΑΓ και ΒΔ = ΓΕ είναι πλευρές. Η Β̂ είναι ανάμεσά τους;',w:'Οι πλευρές ΑΒ και ΒΔ περιέχουν τη Β̂: ΠΓΠ.'},
+ {q:'Άσκηση 1: Τι συμπεραίνουμε;',o:['ΑΔ = ΑΕ ως αντίστοιχες πλευρές ίσων τριγώνων','ΒΔ = ΔΕ','Α̂ = 90°'],a:0,box:['0.6'],h:'Τι ζητούσε η άσκηση;',w:'Τα τρίγωνα είναι ίσα, άρα και οι αντίστοιχες πλευρές ΑΔ και ΑΕ.'},
+ {q:'Άσκηση 2: Ποια τρίγωνα συγκρίνουμε;',o:['ΜΚΑ και ΜΚΒ','ΜΑΒ και ΚΑΒ','ΜΑΚ και ΜΑΒ'],a:0,box:['1.3'],h:'Η ΜΚ χωρίζει το ΜΑΒ σε δύο τρίγωνα.',w:'Τα ΜΚΑ και ΜΚΒ περιέχουν τις ΜΑ και ΜΒ.'},
+ {q:'Άσκηση 2: Ποια είναι τα τρία ίσα στοιχεία;',o:['ΚΑ = ΚΒ, ΜΚ κοινή, γωνίες στο Κ ορθές','ΜΑ = ΜΒ, ΚΑ = ΚΒ, ΜΚ κοινή','Μόνο ΚΑ = ΚΒ'],a:0,box:['1.4'],h:'Το ΜΑ = ΜΒ είναι το ζητούμενο. Δεν το ξέρουμε ακόμα!',w:'ΚΑ = ΚΒ (μέσο), ΜΚ κοινή, και οι γωνίες στο Κ ορθές (μεσοκάθετος).'},
+ {q:'Άσκηση 2: Ποιο κριτήριο χρησιμοποιούμε;',o:['ΠΓΠ (ή: δύο κάθετες, για ορθογώνια)','ΓΓΓ','ΠΠΠ'],a:0,box:['1.5','1.6'],h:'Δύο πλευρές και η ορθή ανάμεσά τους.',w:'ΠΓΠ: ΚΑ, ΜΚ και η ορθή γωνία ανάμεσά τους. Άρα ΜΑ = ΜΒ.'},
+ {q:'Θεωρία: Θέλω να δείξω ότι δύο τμήματα είναι ίσα. Τι ψάχνω συνήθως;',o:['Δύο ίσα τρίγωνα που έχουν αυτά τα τμήματα ως αντίστοιχες πλευρές','Ένα μοιρογνωμόνιο','Την περίμετρο'],a:0,h:'Αυτό κάναμε και στις δύο ασκήσεις.',w:'Η πιο συνηθισμένη μέθοδος: δείχνω ότι δύο τρίγωνα είναι ίσα και μετά παίρνω τις αντίστοιχες πλευρές.'},
+ {q:'Θεωρία: Σε ίσα τρίγωνα, απέναντι από ίσες γωνίες βρίσκονται:',o:['Ίσες πλευρές','Άνισες πλευρές','Κάθετες πλευρές'],a:0,h:'Ίσα τρίγωνα ταιριάζουν παντού.',w:'Απέναντι από ίσες γωνίες είναι ίσες πλευρές. Έτσι βρίσκουμε ποιες πλευρές «αντιστοιχούν».'},
+ {q:'Θεωρία: Ποιο από αυτά ΔΕΝ είναι κριτήριο ισότητας τριγώνων;',o:['ΠΓΠ','ΓΓΓ','ΠΠΠ'],a:1,h:'Θυμήσου τον αντιγραφέα του Ευκλείδη.',w:'Το ΓΓΓ δεν είναι κριτήριο: τρίγωνα με ίσες γωνίες μπορεί να έχουν άλλο μέγεθος.'}]}
+];
+
+/* ---------- Μηχανή ---------- */
+const TOT=L.reduce((a,l)=>a+l.qs.length,0);
+const save=()=>{try{localStorage.setItem('geo-state',JSON.stringify(S))}catch(e){}};
+const laurels=()=>Object.keys(S.res).filter(k=>S.res[k]==='ok'&&!(S.tries[k]>0)).length;
+function nav(){$('#tl').innerHTML=L.map((l,i)=>{const n=l.qs.filter((q,j)=>S.res[i+'-'+j]).length;return `<button data-l="${i}" aria-current="${i===S.lvl}"><small>${l.d} · ${l.p}</small><b>${l.n}</b><i>${l.sec} · ${n}/${l.qs.length}</i></button>`}).join('');
+ $('#tl').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.lvl=+b.dataset.l;render();const c=$('#tl [aria-current=true]');if(c)c.scrollIntoView({inline:'center',block:'nearest'})});
+ $('#lc').textContent=laurels()+' / '+TOT}
+function render(){const l=L[S.lvl];nav();
+ $('#lv').innerHTML=`<section><div class="era">Σταθμός ${S.lvl+1} · ${l.d} · ${l.p} · ${l.sec}</div><h2>${l.n}</h2><p class="story">${l.s}</p><div class="fset">${l.f.map(f=>`<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('')}</div><div class="scene" id="sc"></div><div class="mission"><b>Αποστολή έξω από την οθόνη:</b> ${l.m}</div></section><aside class="qp" id="qp"></aside>`;
+ l.sim($('#sc'));quiz();save()}
+function quiz(){const l=L[S.lvl],i=Math.min(S.qi[S.lvl]||0,l.qs.length),qp=$('#qp');
+ const dots=l.qs.map((q,j)=>{const r=S.res[S.lvl+'-'+j];return `<span class="${r==='ok'?(S.tries[S.lvl+'-'+j]?'rt':'ok'):''}"></span>`}).join('');
+ if(i>=l.qs.length){const got=l.qs.filter((q,j)=>S.res[S.lvl+'-'+j]==='ok'&&!S.tries[S.lvl+'-'+j]).length;
+  qp.innerHTML=`<div class="qn"><span>Ο σταθμός ολοκληρώθηκε</span><div class="dots">${dots}</div></div><h3 style="font-size:30px;margin:12px 0">Μάζεψες ${got} από ${l.qs.length} δάφνες</h3><p>Οι χρυσές τελείες είναι σωστές με την πρώτη. Οι πορτοκαλί θέλησαν δεύτερη προσπάθεια, κι αυτό είναι μάθηση.</p><div class="row">${S.lvl<L.length-1?'<button class="b main" id="nx">Επόμενος σταθμός</button>':'<p class="g" style="font-weight:800">Πέρασες την πύλη της Ακαδημίας. Ολοκλήρωσες όλη την ύλη!</p>'}<button class="b" id="rp2">Ξαναπαίξε τον σταθμό</button></div>`;
+  if($('#nx'))$('#nx').onclick=()=>{S.lvl++;render();window.scrollTo({top:0,behavior:'smooth'})};
+  $('#rp2').onclick=()=>{l.qs.forEach((q,j)=>{delete S.res[S.lvl+'-'+j];delete S.tries[S.lvl+'-'+j]});S.qi[S.lvl]=0;render()};return}
+ const q=l.qs[i],id=S.lvl+'-'+i;let sd=(S.lvl*31+i*17+7)%2147483647;const ord=q.o.map((x,k)=>k).map(k=>[k,(sd=sd*16807%2147483647)]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);
+ qp.innerHTML=`<div class="qn"><span>Ερώτηση ${i+1} από ${l.qs.length}</span><div class="dots">${dots}</div></div><div class="qq">${q.q}</div><div class="opts">${ord.map(k=>`<button class="opt" data-o="${k}">${q.o[k]}</button>`).join('')}</div><div id="fb"></div><div class="row"><button class="b ghost" id="hn">Βοήθεια</button></div>`;
+ $('#hn').onclick=()=>{$('#fb').innerHTML=`<div class="fb hint">${q.h}</div>`};
+ qp.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const k=+b.dataset.o;
+  if(k===q.a){b.classList.add('ok');qp.querySelectorAll('.opt').forEach(x=>x.disabled=true);S.res[id]='ok';
+   $('#fb').innerHTML=`<div class="fb ok"><b>${S.tries[id]?'Σωστά!':'Σωστά με την πρώτη! +1 δάφνη.'}</b> ${q.w}</div>`;
+   qp.querySelector('.row').innerHTML='<button class="b main" id="nq">Συνέχεια</button>';
+   $('#nq').onclick=()=>{S.qi[S.lvl]=i+1;quiz();save()};nav();save();if(q.box)L[9].sim($('#sc'))}
+  else{b.classList.add('no');b.disabled=true;S.tries[id]=(S.tries[id]||0)+1;$('#fb').innerHTML=`<div class="fb no">Όχι ακόμα. Δοκίμασε ξανά.</div><div class="fb hint">${q.h}</div>`;nav();save()}})}
+let ex='';
+const keys=['7','8','9','÷','4','5','6','×','1','2','3','−','0',',','C','+','(',')','⌫','='];
+$('#calc').innerHTML=keys.map(k=>`<button class="${'÷×−+()'.includes(k)?'op':k==='='?'eqk':''}" data-c="${k}">${k}</button>`).join('');
+const calc=s=>{const t=s.replace(/,/g,'.').match(/\d+\.?\d*|[+−×÷()]/g)||[];let p=0;
+ const E=()=>{let v=T();while(t[p]==='+'||t[p]==='−'){const o=t[p++],r=T();v=o==='+'?v+r:v-r}return v};
+ const T=()=>{let v=F();while(t[p]==='×'||t[p]==='÷'){const o=t[p++],r=F();v=o==='×'?v*r:v/r}return v};
+ const F=()=>{const x=t[p++];if(x==='('){const v=E();p++;return v}if(x==='−')return -F();return parseFloat(x)};
+ const v=E();return isFinite(v)?v:NaN};
+$('#calc').onclick=e=>{const k=e.target.dataset.c;if(!k)return;
+ if(k==='C')ex='';else if(k==='⌫')ex=ex.slice(0,-1);else if(k==='='){const v=calc(ex);$('#cx').textContent=ex+' =';ex=isNaN(v)?'':String(Math.round(v*1000)/1000).replace('.',',').replace('-','−');$('#cv').textContent=isNaN(v)?'Λάθος':ex;return}else ex+=k;
+ $('#cv').textContent=ex||'0'};
+$('#bt-f').onclick=()=>$('#ov-f').classList.add('on');$('#bt-c').onclick=()=>$('#ov-c').classList.add('on');
+document.querySelectorAll('.ov').forEach(o=>o.onclick=e=>{if(e.target===o||e.target.hasAttribute('data-close'))o.classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')document.querySelectorAll('.ov').forEach(o=>o.classList.remove('on'))});
+const start=d=>{try{const ls=JSON.parse(localStorage.getItem('geo-state')||'null');if(ls)S=Object.assign(S,ls)}catch(e){}if(d&&d.lvl!==undefined)S=Object.assign(S,d);if(!(S.lvl>=0&&S.lvl<L.length))S.lvl=0;render()};
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script></body></html>
