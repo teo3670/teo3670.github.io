@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Dionysos Youth — Theodoros Drachtidis</title>
-<meta name="description" content="Dionysos Youth: the civic-engagement app of the Youth Council of Dionysos Municipality. Join events, earn credits and redeem them at local shops.">
+<meta name="description" content="Dionysos Youth: the civic-engagement app of the Youth Council of Dionysos Municipality. Join events, earn credits and redeem them at local shops. Free on the App Store.">
+<meta name="apple-itunes-app" content="app-id=6837921288">
 <meta name="theme-color" content="#0033FF">
 <link rel="icon" type="image/svg+xml" href="assets/td-favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/td-favicon-32.png">
@@ -14,6 +15,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Geist:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/pages.css">
 <link rel="stylesheet" href="assets/sidebar.css">
+<style>
+  .shots{grid-template-columns:repeat(3, 1fr);}
+  @media (max-width:700px){.shots{grid-template-columns:repeat(2, 1fr);}}
+</style>
 <script src="assets/sidebar.js"></script>
 </head>
 <body>
@@ -31,10 +36,10 @@
 
 <header class="page-head" data-shift>
   <div class="wrap">
-    <img class="page-icon" src="assets/dionysos-youth-council.png" alt="Dionysos Youth Council emblem">
+    <img class="page-icon" src="assets/dionysos-youth-icon.jpg" alt="Dionysos Youth app icon">
     <div>
       <h1>Dionysos Youth</h1>
-      <p class="sub mono">Dionysos Youth Council · Android · In development</p>
+      <p class="sub mono">Dionysos Youth Council · iPhone · On the App Store</p>
     </div>
   </div>
 </header>
@@ -43,28 +48,47 @@
   <div class="wrap">
     <h2>The app</h2>
     <p>A civic-engagement app for the Youth Council of Dionysos Municipality, built for residents aged 17 to 28 across the municipality's seven communities. Members carry a digital Youth Card, get checked in at the Council's events to earn Dionysos Credits, and spend them on discounts at local shops.</p>
-    <div class="shots">
-      <img src="assets/dionysos-youth-shot-1.jpg" alt="Dionysos Youth: sign-in screen with the Council's emblem" loading="lazy">
-      <img src="assets/dionysos-youth-shot-2.jpg" alt="Dionysos Youth: wallet with credit balance and membership tier" loading="lazy">
-      <img src="assets/dionysos-youth-shot-3.jpg" alt="Dionysos Youth: the digital Youth Card with its QR code" loading="lazy">
-      <img src="assets/dionysos-youth-shot-4.jpg" alt="Dionysos Youth: a poll with live results after voting" loading="lazy">
+    <div class="btn-row">
+      <a class="play-btn" href="https://apps.apple.com/gr/app/dionysos-youth/id6837921288" target="_blank" rel="noopener" aria-label="Download Dionysos Youth on the App Store">
+        <img src="assets/dionysos-youth-icon.jpg" alt="">
+        <span class="txt"><span class="small">Download on the</span><span class="big">App Store</span></span>
+      </a>
+      <a class="text-link" href="dionysos-youth-privacy.html">Privacy policy</a>
     </div>
-    <p>Screens shown with sample data.</p>
+    <p>Free, for iPhone with iOS 16.4 or later. The app is in Greek. It is not on Google Play yet.</p>
+    <div class="shots">
+      <img src="assets/dionysos-youth-shot-1.jpg" width="644" height="1400" style="height:auto" alt="Dionysos Youth: the digital Youth Card with its QR code and an Add to Apple Wallet button" loading="lazy">
+      <img src="assets/dionysos-youth-shot-2.jpg" width="644" height="1400" style="height:auto" alt="Dionysos Youth: wallet with credit balance, Bronze tier progress and badges" loading="lazy">
+      <img src="assets/dionysos-youth-shot-3.jpg" width="644" height="1400" style="height:auto" alt="Dionysos Youth: an event page with date, place, calendar button and RSVP" loading="lazy">
+      <img src="assets/dionysos-youth-shot-4.jpg" width="644" height="1400" style="height:auto" alt="Dionysos Youth: Civic Voice, where members post and upvote proposals" loading="lazy">
+      <img src="assets/dionysos-youth-shot-5.jpg" width="644" height="1400" style="height:auto" alt="Dionysos Youth: a poll with its results after voting" loading="lazy">
+      <img src="assets/dionysos-youth-shot-6.jpg" width="644" height="1400" style="height:auto" alt="Dionysos Youth: the leaderboard of the seven communities" loading="lazy">
+    </div>
+
+    <h2>New in version 1.1.1</h2>
+    <p>Released 16 December 2026.</p>
+    <ul>
+      <li><strong>Apple Wallet.</strong> The Youth Card can be added to Apple Wallet and opens at the entrance even without internet.</li>
+      <li><strong>Tier progress.</strong> Bronze, Silver and Gold now show how far along you are, right on the card.</li>
+      <li><strong>Clearer history.</strong> Credit activity is grouped by day and month.</li>
+    </ul>
 
     <h2>How it works</h2>
     <ul>
       <li><strong>Youth Card.</strong> Every member has a personal QR code. An organizer scans it at the entrance of an event and the credits land in the member's wallet.</li>
-      <li><strong>Events.</strong> Upcoming actions of the Council, with a one-tap "I'm coming" so organizers can plan for the turnout.</li>
-      <li><strong>Offers.</strong> Local businesses offer discounts that members unlock with their credits and show at the till.</li>
-      <li><strong>Polls.</strong> Quick questions from the Council, with a small reward for taking part.</li>
-      <li><strong>Civic Voice.</strong> Members post proposals for the municipality and upvote each other's ideas.</li>
-      <li><strong>Community goals.</strong> Members pool credits toward shared projects, and the seven communities compete on a leaderboard.</li>
-      <li><strong>Tiers.</strong> Bronze, Silver and Gold, based on the credits a member has earned by taking part.</li>
+      <li><strong>Events.</strong> Every action of the Council with its date, time and place. Members tap "I'm coming", get a reminder a day and an hour before, add it to their calendar and rate it afterwards.</li>
+      <li><strong>Wallet and credits.</strong> Balance, history, tier and badges in one place. Credits can be sent to friends by scanning their card or typing their code.</li>
+      <li><strong>Offers.</strong> Members swap credits for discounts at local shops and show a code at the till. If the code is not used, the credits come back automatically.</li>
+      <li><strong>Civic Voice and polls.</strong> Members post proposals for the municipality, upvote each other's ideas and answer the Council's polls. Votes are anonymous.</li>
+      <li><strong>Communities.</strong> Members pool credits toward their community's goals, and the seven communities compete on a leaderboard.</li>
+      <li><strong>Opportunities.</strong> Listings for jobs and volunteering.</li>
     </ul>
+
+    <h2>Privacy</h2>
+    <p>The app has no ads and does not sell data. Members can delete their account from inside the app at any time. Details are in the <a href="dionysos-youth-privacy.html">privacy policy</a>.</p>
 
     <div class="btn-row">
       <a class="text-link" href="https://dsn-dionysou.gr" target="_blank" rel="noopener">Youth Council website &gt;</a>
-      <a class="text-link" href="dionysos-youth-privacy.html">Privacy policy</a>
     </div>
 
     <h2>Questions</h2>
