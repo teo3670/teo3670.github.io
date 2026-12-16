@@ -107,6 +107,9 @@ input[type=range]{width:100%;height:40px;accent-color:var(--gold)}
 .disp b{font-size:32px;overflow-wrap:anywhere}
 .foot{color:var(--mute);font-size:13px;padding:0 0 30px}
 .g{color:var(--gold)}.c{color:var(--cy)}.p{color:var(--pk)}.okc{color:var(--ok)}.noc{color:var(--no)}
+.jump{position:fixed;right:16px;bottom:16px;z-index:8;display:none;box-shadow:0 6px 18px #0008}
+@media(max-width:900px){.jump.on{display:inline-flex;align-items:center}}
+.xl{color:var(--gold)}
 </style></head><body>
 <div class="wrap">
 <header class="top">
@@ -116,7 +119,8 @@ input[type=range]{width:100%;height:40px;accent-color:var(--gold)}
 </header>
 <nav class="tl" id="tl" aria-label="Σταθμοί"></nav>
 <main class="lv" id="lv"></main>
-<p class="foot">Ίδιο χρώμα και ίδια σημαδάκια σημαίνουν ίσα στοιχεία. Τα σημεία με κύκλο τα σέρνεις με το δάχτυλο ή το ποντίκι. Ύλη: §3.1 έως 3.7 και §3.10 έως 3.12 (χωρίς τις αποδείξεις που είναι εκτός ύλης).</p>
+<button class="b main jump" id="jump">Ερωτήσεις ↓</button>
+<p class="foot">Ίδιο χρώμα και ίδια σημαδάκια σημαίνουν ίσα στοιχεία. Τα σημεία με κύκλο τα σέρνεις με το δάχτυλο ή το ποντίκι. Ύλη: §3.1 έως 3.7 και §3.10 έως 3.12 (χωρίς τις αποδείξεις που είναι εκτός ύλης). Δες και: <a class="xl" href="https://teo3670.github.io/fysiki-a-lykeiou.html">Το Χρονικό της Κίνησης (Φυσική)</a>.</p>
 </div>
 <div class="ov" id="ov-f"><div class="dlg" role="dialog" aria-label="Κάρτα θεωρημάτων"><h3>Κάρτα θεωρημάτων</h3>
 <div class="scroll"><table class="tb">
@@ -164,7 +168,7 @@ const hdl=(p,i)=>`<g class="hd" data-h="${i}"><circle cx="${p[0]}" cy="${p[1]}" 
 function drag(svg,P,o,cb){let act=-1;
  const at=e=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;const r=p.matrixTransform(svg.getScreenCTM().inverse());return[r.x,r.y]};
  svg.addEventListener('pointerdown',e=>{const h=e.target.closest('[data-h]');if(!h)return;act=+h.dataset.h;try{svg.setPointerCapture(e.pointerId)}catch(x){}e.preventDefault()});
- svg.addEventListener('pointermove',e=>{if(act<0)return;let[x,y]=at(e);const b=o.box;x=Math.max(b[0],Math.min(b[2],x));y=Math.max(b[1],Math.min(b[3],y));if(o.snap){x=Math.round(x/o.snap)*o.snap;y=Math.round(y/o.snap)*o.snap}if(o.ly!==undefined)y=o.ly;P[act]=[x,y];cb()});
+ svg.addEventListener('pointermove',e=>{if(act<0)return;let[x,y]=at(e);const b=o.box;x=Math.max(b[0],Math.min(b[2],x));y=Math.max(b[1],Math.min(b[3],y));if(o.snap){x=Math.round(x/o.snap)*o.snap;y=Math.round(y/o.snap)*o.snap}if(o.ly!==undefined)y=o.ly;const old=P[act];P[act]=[x,y];if(o.ok&&!o.ok(P)){P[act]=old;return}cb()});
  const up=()=>{act=-1};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up)}
 const grid=(w,h)=>{let s='';for(let x=20;x<w;x+=20)for(let y=20;y<h;y+=20)s+=`<circle cx="${x}" cy="${y}" r="1" fill="#2b4058"/>`;return s};
 const cm=px=>fm(px/40)+' εκ.';
@@ -172,6 +176,7 @@ const sides=P=>[D(P[1],P[2]),D(P[0],P[2]),D(P[0],P[1])];
 const angs=P=>[ang(P[1],P[0],P[2]),ang(P[0],P[1],P[2]),ang(P[0],P[2],P[1])];
 const eq=(a,b)=>Math.abs(a-b)<.012*Math.max(a,b);
 
+const okT=P=>Math.abs((P[1][0]-P[0][0])*(P[2][1]-P[0][1])-(P[2][0]-P[0][0])*(P[1][1]-P[0][1]))>1600&&D(P[0],P[1])>30&&D(P[1],P[2])>30&&D(P[0],P[2])>30;
 /* ---------- Σκηνές ---------- */
 function thales(el){
  const P=[[200,50],[80,220],[320,220]];let sh={m:0,d:0,h:0};
@@ -198,7 +203,7 @@ function thales(el){
   $('#thf').innerHTML=`<small>Κύρια στοιχεία</small>α = ΒΓ = ${cm(s[0])} · β = ΑΓ = ${cm(s[1])} · γ = ΑΒ = ${cm(s[2])}<br>Α̂ = ${Math.round(a[0])}° · Β̂ = ${Math.round(a[1])}° · Γ̂ = ${Math.round(a[2])}°<br>Περίμετρος 2τ = ${cm(s[0]+s[1]+s[2])}
   <small style="margin-top:8px">Είδος</small>Κατά πλευρές: <b class="g">${kp}</b> · Κατά γωνίες: <b class="c">${kg}</b>${iso&&(sh.m+sh.d+sh.h)>1?`<small style="margin-top:8px;color:var(--gold)">Αφού ΑΒ = ΑΓ, οι γραμμές από το Α συμπίπτουν: η διάμεσος είναι και διχοτόμος και ύψος!</small>`:''}`;
  };
- drag(svg,P,{box:[20,20,400,240],snap:10},draw);
+ drag(svg,P,{box:[20,20,400,240],snap:10,ok:okT},draw);
  el.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{PR[b.dataset.p].forEach((p,i)=>P[i]=p.slice());draw()});
  el.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const k=b.dataset.s;sh[k]=sh[k]?0:1;b.setAttribute('aria-pressed',!!sh[k]);draw()});
  draw();
@@ -277,7 +282,7 @@ function rope(el){
   ${push?`<path d="M${push>0?40:150} 60h${push>0?60:-60}" stroke="${C1}" stroke-width="4"/><path d="M${push>0?104:96} 60l${push>0?-12:12} -7v14z" fill="${C1}"/><path d="M${push>0?262:380} 60h${push>0?50:-50}" stroke="${C1}" stroke-width="4"/><path d="M${push>0?316:326} 60l${push>0?-12:12} -7v14z" fill="${C1}"/>`:''}
   <text x="100" y="214" font-size="14" text-anchor="middle" style="fill:${C2}">τετράπλευρο</text><text x="320" y="214" font-size="14" text-anchor="middle" style="fill:${C3}">τρίγωνο</text>`;
   $('#rp').innerHTML=s;const g=Math.round(90-(br?0:push));
-  $('#rpf').innerHTML=`<span class="c">Τετράπλευρο:</span> πλευρές πάντα 3,5 · 2,5 · 3,5 · 2,5 εκ., γωνία κάτω αριστερά <b>${g}°</b> ${br?'(δεν αλλάζει: το δοκάρι το χώρισε σε δύο τρίγωνα)':g!==90?'(άλλαξε σχήμα!)':''}<br><span class="p">Τρίγωνο:</span> πλευρές 3,5 · 2,5 · 2,5 εκ., <b>δεν κουνιέται</b>.<small style="margin-top:6px">Τρεις πλευρές ορίζουν ένα μόνο τρίγωνο: αυτό λέει το κριτήριο <b>ΠΠΠ</b>. Γι' αυτό οι στέγες και οι γέφυρες είναι γεμάτες τρίγωνα.</small>`;
+  $('#rpf').innerHTML=`<span class="c">Τετράπλευρο:</span> πλευρές πάντα 3,5 · 2,5 · 3,5 · 2,5 εκ., γωνία κάτω αριστερά <b>${g}°</b> ${br?'(δεν αλλάζει: το δοκάρι το χώρισε σε δύο τρίγωνα)':g!==90?'(άλλαξε σχήμα!)':''}<br><span class="p">Τρίγωνο:</span> πλευρές 3,5 · 3,1 · 3,1 εκ., <b>δεν κουνιέται</b>.<small style="margin-top:6px">Τρεις πλευρές ορίζουν ένα μόνο τρίγωνο: αυτό λέει το κριτήριο <b>ΠΠΠ</b>. Γι' αυτό οι στέγες και οι γέφυρες είναι γεμάτες τρίγωνα.</small>`;
  };
  $('#rpv').oninput=draw;$('#rp-b').onclick=e=>{br=!br;e.target.setAttribute('aria-pressed',br);draw()};
  draw();
@@ -319,16 +324,16 @@ function loci(el){
  const svg=$('#lo');
  const dl=(p,u)=>Math.abs((p[0]-O[0])*u[1]-(p[1]-O[1])*u[0]);
  const draw=()=>{const p=P[0];let s=grid(420,260),txt='',ok=false;
-  if(md==='c'){const d=D(p,K);ok=Math.abs(d-R)<3;
+  if(md==='c'){const d=D(p,K);ok=Math.abs(d-R)<4;
    if(rv.c||tr.c.length>=4)s+=`<circle cx="${K[0]}" cy="${K[1]}" r="${R}" fill="none" stroke="${C1}" stroke-width="3" stroke-dasharray="8 6"/>`;
    s+=`<line x1="${K[0]}" y1="${K[1]}" x2="${p[0]}" y2="${p[1]}" stroke="${C2}" stroke-width="3"/><circle cx="${K[0]}" cy="${K[1]}" r="6" fill="${CH}"/><text x="${K[0]-12}" y="${K[1]+20}" font-size="16" style="font-weight:800">Κ</text>`;
    txt=`Θέλουμε σημεία που απέχουν <b>ρ = 2 εκ.</b> από το Κ.<br>ΡΚ = <b class="c">${cm(d)}</b>`}
-  if(md==='m'){const a=D(p,A),b=D(p,B);ok=Math.abs(a-b)<3;
+  if(md==='m'){const a=D(p,A),b=D(p,B);ok=Math.abs(a-b)<4;
    if(rv.m||tr.m.length>=4){const M=[(A[0]+B[0])/2,(A[1]+B[1])/2],v=[-(B[1]-A[1]),B[0]-A[0]],L=Math.hypot(...v);s+=`<line x1="${M[0]-v[0]/L*300}" y1="${M[1]-v[1]/L*300}" x2="${M[0]+v[0]/L*300}" y2="${M[1]+v[1]/L*300}" stroke="${C1}" stroke-width="3" stroke-dasharray="8 6"/>`}
    s+=`<line x1="${A[0]}" y1="${A[1]}" x2="${B[0]}" y2="${B[1]}" stroke="${MU}" stroke-width="2"/><line x1="${A[0]}" y1="${A[1]}" x2="${p[0]}" y2="${p[1]}" stroke="${C2}" stroke-width="3"/><line x1="${B[0]}" y1="${B[1]}" x2="${p[0]}" y2="${p[1]}" stroke="${C3}" stroke-width="3"/>${ok?tick(A,p,1,C1)+tick(B,p,1,C1):''}
    ${[[A,'Α'],[B,'Β']].map(([q,n])=>`<circle cx="${q[0]}" cy="${q[1]}" r="6" fill="${CH}"/><text x="${q[0]}" y="${q[1]+24}" font-size="16" text-anchor="middle" style="font-weight:800">${n}</text>`).join('')}`;
    txt=`Θέλουμε σημεία με <b>ΡΑ = ΡΒ</b> (π.χ. μια κρήνη στην ίδια απόσταση από δύο σπίτια).<br>ΡΑ = <b class="c">${cm(a)}</b> · ΡΒ = <b class="p">${cm(b)}</b>`}
-  if(md==='d'){const d1=dl(p,u1),d2=dl(p,u2),inside=(p[1]<O[1])&&((p[0]-O[0])*u2[1]-(p[1]-O[1])*u2[0])<0;ok=inside&&Math.abs(d1-d2)<3;
+  if(md==='d'){const d1=dl(p,u1),d2=dl(p,u2),inside=(p[1]<O[1])&&((p[0]-O[0])*u2[1]-(p[1]-O[1])*u2[0])<0;ok=inside&&Math.abs(d1-d2)<4;
    if(rv.d||tr.d.length>=4){const h=[Math.cos(20*Math.PI/180),-Math.sin(20*Math.PI/180)];s+=`<line x1="${O[0]}" y1="${O[1]}" x2="${O[0]+h[0]*420}" y2="${O[1]+h[1]*420}" stroke="${C1}" stroke-width="3" stroke-dasharray="8 6"/>`}
    const f1=[p[0],O[1]],t=(p[0]-O[0])*u2[0]+(p[1]-O[1])*u2[1],f2=[O[0]+u2[0]*t,O[1]+u2[1]*t];
    s+=`<line x1="${O[0]}" y1="${O[1]}" x2="410" y2="${O[1]}" stroke="${CH}" stroke-width="4"/><line x1="${O[0]}" y1="${O[1]}" x2="${O[0]+u2[0]*320}" y2="${O[1]+u2[1]*320}" stroke="${CH}" stroke-width="4"/><text x="${O[0]-8}" y="${O[1]+6}" font-size="16" text-anchor="end" style="font-weight:800">Ο</text>
@@ -357,7 +362,7 @@ function exterior(el){
   const big=a.filter(x=>x>=89.5).length;
   $('#exf').innerHTML=`<b class="g">φ<sub>εξ</sub> = ${Math.round(fe)}°</b> ${fe>a[0]+.4?'&gt;':'≈'} Α̂ = ${Math.round(a[0])}° και ${fe>a[1]+.4?'&gt;':'≈'} Β̂ = ${Math.round(a[1])}°<small style="margin-top:6px">Η εξωτερική γωνία είναι πάντα μεγαλύτερη από καθεμία από τις δύο απέναντι εσωτερικές. Δοκίμασε να το χαλάσεις: δεν γίνεται!</small><small style="margin-top:8px">Ορθές ή αμβλείες γωνίες σε αυτό το τρίγωνο: <b class="g">${big}</b> (το πολύ 1). Άθροισμα Α̂ + Β̂ = ${Math.round(a[0]+a[1])}° &lt; 180°.</small>`;
  };
- drag(svg,P,{box:[20,20,330,235],snap:10},draw);
+ drag(svg,P,{box:[20,20,330,235],snap:10,ok:okT},draw);
  draw();
 }
 function salamis(el){
@@ -374,12 +379,12 @@ function salamis(el){
   const m=os[0],iso=[[0,1],[0,2],[1,2]].find(([i,j])=>eq(s[i],s[j]));
   $('#saf').innerHTML=`Η μεγαλύτερη πλευρά είναι η <b style="color:${COL[m]}">${SN[m]}</b> και απέναντί της είναι η μεγαλύτερη γωνία, η <b style="color:${COL[m]}">${AN[m]}</b>.<small style="margin-top:6px">Κοίτα τα χρώματα: οι δύο στήλες έχουν πάντα την ίδια σειρά!</small>`+(iso?`<small style="margin-top:6px;color:var(--gold)">${SN[iso[0]]} = ${SN[iso[1]]}, άρα και ${AN[iso[0]]} = ${AN[iso[1]]}: ισοσκελές.</small>`:'');
  };
- drag(svg,P,{box:[25,25,395,225],snap:10},draw);
+ drag(svg,P,{box:[25,25,395,225],snap:10,ok:okT},draw);
  draw();
 }
 function heron(el){
  const P=[[170,190]],A=[80,70],B=[340,130],B2=[340,250],Y=190;let im=false;
- el.innerHTML=`<h3 class="mini" style="margin-top:0">Α. Τα τρία ξύλα</h3><div class="sl3">${[['a','α',6],['b','β',5],['c','γ',3]].map(k=>`<div><label class="rl" for="hs-${k[0]}">${k[1]} = <b id="hv-${k[0]}"></b></label><input type="range" id="hs-${k[0]}" min="1" max="10" value="${k[2]}"></div>`).join('')}</div>
+ el.innerHTML=`<h3 class="mini" style="margin-top:0">Α. Τα τρία ξύλα</h3><div class="sl3">${[['a','α',6,'g'],['b','β',5,'c'],['c','γ',3,'p']].map(k=>`<div><label class="rl ${k[3]}" for="hs-${k[0]}">${k[1]} = <b id="hv-${k[0]}"></b></label><input type="range" id="hs-${k[0]}" min="1" max="10" value="${k[2]}"></div>`).join('')}</div>
  <svg viewBox="0 0 420 190" class="sv" id="hs"></svg><div class="fml" id="hsf"></div>
  <h3 class="mini">Β. Ο σταθμός του Ήρωνα</h3><p style="margin:0">Δύο χωριά Α και Β θέλουν έναν σταθμό Σ πάνω στον δρόμο, ώστε ο δρόμος Α → Σ → Β να είναι ο συντομότερος. Σύρε το Σ.</p>
  <svg viewBox="0 0 420 270" class="sv" id="hr"></svg><div class="ctl"><button class="b chip" id="hr-i" aria-pressed="false">Δείξε το συμμετρικό Β′</button></div><div class="fml" id="hrf"></div>`;
@@ -486,7 +491,7 @@ const L=[
  {q:'Σε έναν κύκλο, δύο χορδές είναι ίσες αν και μόνο αν:',o:['Έχουν ίσα αποστήματα','Είναι παράλληλες','Περνούν από το κέντρο'],a:0,h:'Απόστημα είναι η απόσταση της χορδής από το κέντρο.',w:'Ίσες χορδές έχουν ίσα αποστήματα, και αντίστροφα.'}]},
 {d:'5ος αι. π.Χ.',p:'Πειραιάς',n:'Η πόλη του Ιππόδαμου',sim:loci,sec:'§3.7',
  f:[['Κύκλος (Κ, ρ)','τα σημεία που απέχουν ρ από το Κ'],['Μεσοκάθετος','τα σημεία με ΜΑ = ΜΒ'],['Διχοτόμος','τα σημεία που ισαπέχουν από τις πλευρές']],
- s:'Ο <em>Ιππόδαμος ο Μιλήσιος</em> σχεδίασε τον Πειραιά με ίσια οικοδομικά τετράγωνα, τον πρώτο «πολεοδομικό σχεδιασμό». Ένας πολεοδόμος ρωτά συνέχεια: «πού μπορώ να βάλω κάτι ώστε να ισχύει μια συνθήκη;». Όλα τα σημεία που ικανοποιούν μια ιδιότητα λέγονται <em>γεωμετρικός τόπος</em>.',
+ s:'Ο <em>Ιππόδαμος ο Μιλήσιος</em> σχεδίασε τον Πειραιά με ίσια οικοδομικά τετράγωνα και θεωρείται ο «πατέρας» της πολεοδομίας. Ένας πολεοδόμος ρωτά συνέχεια: «πού μπορώ να βάλω κάτι ώστε να ισχύει μια συνθήκη;». Όλα τα σημεία που ικανοποιούν μια ιδιότητα λέγονται <em>γεωμετρικός τόπος</em>.',
  m:'Βάλε δύο αντικείμενα Α και Β στο πάτωμα. Με ένα σχοινί μέτρα και βρες 4 σημεία που απέχουν το ίδιο από τα δύο. Σημάδεψέ τα με αυτοκόλλητα. Τι γραμμή σχηματίζουν;',
  qs:[
  {q:'Τι είναι γεωμετρικός τόπος;',o:['Το σύνολο των σημείων που έχουν μια ιδιότητα (και μόνο αυτά)','Ένα σημείο σε έναν χάρτη','Ένα τρίγωνο'],a:0,h:'Μάζεψε σημεία στο σχήμα: τι σχηματίζουν όλα μαζί;',w:'Γεωμετρικός τόπος είναι το σχήμα που αποτελείται από όλα τα σημεία με μια ιδιότητα.'},
@@ -555,9 +560,10 @@ const laurels=()=>Object.keys(S.res).filter(k=>S.res[k]==='ok'&&!(S.tries[k]>0))
 function nav(){$('#tl').innerHTML=L.map((l,i)=>{const n=l.qs.filter((q,j)=>S.res[i+'-'+j]).length;return `<button data-l="${i}" aria-current="${i===S.lvl}"><small>${l.d} · ${l.p}</small><b>${l.n}</b><i>${l.sec} · ${n}/${l.qs.length}</i></button>`}).join('');
  $('#tl').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.lvl=+b.dataset.l;render();const c=$('#tl [aria-current=true]');if(c)c.scrollIntoView({inline:'center',block:'nearest'})});
  $('#lc').textContent=laurels()+' / '+TOT}
+let jo=null;const jumpObs=()=>{const qp=$('#qp'),jb=$('#jump');if(jo)jo.disconnect();if(!('IntersectionObserver' in window)){jb.classList.add('on');return}jo=new IntersectionObserver(es=>{jb.classList.toggle('on',!es[0].isIntersecting)});jo.observe(qp);jb.onclick=()=>qp.scrollIntoView({behavior:'smooth',block:'start'})};
 function render(){const l=L[S.lvl];nav();
  $('#lv').innerHTML=`<section><div class="era">Σταθμός ${S.lvl+1} · ${l.d} · ${l.p} · ${l.sec}</div><h2>${l.n}</h2><p class="story">${l.s}</p><div class="fset">${l.f.map(f=>`<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('')}</div><div class="scene" id="sc"></div><div class="mission"><b>Αποστολή έξω από την οθόνη:</b> ${l.m}</div></section><aside class="qp" id="qp"></aside>`;
- l.sim($('#sc'));quiz();save()}
+ l.sim($('#sc'));quiz();save();jumpObs()}
 function quiz(){const l=L[S.lvl],i=Math.min(S.qi[S.lvl]||0,l.qs.length),qp=$('#qp');
  const dots=l.qs.map((q,j)=>{const r=S.res[S.lvl+'-'+j];return `<span class="${r==='ok'?(S.tries[S.lvl+'-'+j]?'rt':'ok'):''}"></span>`}).join('');
  if(i>=l.qs.length){const got=l.qs.filter((q,j)=>S.res[S.lvl+'-'+j]==='ok'&&!S.tries[S.lvl+'-'+j]).length;

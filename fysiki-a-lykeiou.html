@@ -111,6 +111,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--time)}
 .foot{color:var(--mute);font-size:13px;padding:0 0 30px}
 .pos{color:var(--pos)}.neg{color:var(--neg)}.tim{color:var(--time)}.gld{color:var(--gold)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.jump{position:fixed;right:16px;bottom:16px;z-index:8;display:none;box-shadow:0 6px 18px #0008}
+@media(max-width:900px){.jump.on{display:inline-flex;align-items:center}}
+.xl{color:var(--gold)}
 </style></head><body>
 <div class="wrap">
 <header class="top">
@@ -120,7 +123,8 @@ input[type=range]{width:100%;height:44px;accent-color:var(--time)}
 </header>
 <nav class="tl" id="tl" aria-label="Σταθμοί"></nav>
 <main class="lv" id="lv"></main>
-<p class="foot">Χρώματα που δεν αλλάζουν ποτέ: <span class="pos">πράσινο = θετική φορά</span>, <span class="neg">κόκκινο = αρνητική φορά</span>, <span class="tim">μπλε = χρόνος</span>, <span class="gld">χρυσό = μετατόπιση</span>. Η αριθμομηχανή επιτρέπεται πάντα.</p>
+<button class="b main jump" id="jump">Ερωτήσεις ↓</button>
+<p class="foot">Χρώματα που δεν αλλάζουν ποτέ: <span class="pos">πράσινο = θετική φορά</span>, <span class="neg">κόκκινο = αρνητική φορά</span>, <span class="tim">μπλε = χρόνος</span>, <span class="gld">χρυσό = μετατόπιση</span>. Η αριθμομηχανή επιτρέπεται πάντα. Δες και: <a class="xl" href="https://teo3670.github.io/geometria-a-lykeiou.html">Το Χρονικό των Τριγώνων (Γεωμετρία)</a>.</p>
 </div>
 <div class="ov" id="ov-f"><div class="dlg" role="dialog" aria-label="Κάρτα τύπων"><h3>Κάρτα τύπων</h3>
 <div class="scroll"><table class="tb fx"><tr><th>Τύπος</th><th>Με λόγια</th><th>Πότε</th></tr>
@@ -424,21 +428,22 @@ const laurels=()=>Object.keys(S.res).filter(k=>S.res[k]==='ok'&&!(S.tries[k]>0))
 function nav(){$('#tl').innerHTML=L.map((l,i)=>{const n=l.qs.filter((q,j)=>S.res[i+'-'+j]).length;return `<button data-l="${i}" aria-current="${i===S.lvl}"><small>${l.d} · ${l.p}</small><b>${l.n}</b><i>${n}/${l.qs.length} ερωτήσεις</i></button>`}).join('');
  $('#tl').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.lvl=+b.dataset.l;render();const c=$('#tl [aria-current=true]');if(c)c.scrollIntoView({inline:'center',block:'nearest'})});
  $('#lc').textContent=laurels()+' / '+TOT;}
+let jo=null;const jumpObs=()=>{const qp=$('#qp'),jb=$('#jump');if(jo)jo.disconnect();if(!('IntersectionObserver' in window)){jb.classList.add('on');return}jo=new IntersectionObserver(es=>{jb.classList.toggle('on',!es[0].isIntersecting)});jo.observe(qp);jb.onclick=()=>qp.scrollIntoView({behavior:'smooth',block:'start'})};
 function render(){
  if(timer){clearInterval(timer);timer=null}
  const l=L[S.lvl];nav();
  $('#lv').innerHTML=`<section><div class="era">Σταθμός ${S.lvl+1} · ${l.d} · ${l.p}</div><h2>${l.n}</h2><p class="story">${l.s}</p><div class="fset">${l.f.map(f=>`<div><b>${f[0]}</b><span>${f[1]}</span></div>`).join('')}</div><div class="scene" id="sc"></div><div class="mission"><b>Αποστολή έξω από την οθόνη:</b> ${l.m}</div></section><aside class="qp" id="qp"></aside>`;
- l.sim($('#sc'));quiz();save();
+ l.sim($('#sc'));quiz();save();jumpObs();
 }
 function quiz(){
- const l=L[S.lvl],i=S.qi[S.lvl]||0,qp=$('#qp');
+ const l=L[S.lvl],i=Math.min(S.qi[S.lvl]||0,l.qs.length),qp=$('#qp');
  const dots=l.qs.map((q,j)=>{const r=S.res[S.lvl+'-'+j];return `<span class="${r==='ok'?(S.tries[S.lvl+'-'+j]?'rt':'ok'):''}"></span>`}).join('');
  if(i>=l.qs.length){const got=l.qs.filter((q,j)=>S.res[S.lvl+'-'+j]==='ok'&&!S.tries[S.lvl+'-'+j]).length;
   qp.innerHTML=`<div class="qn"><span>Ο σταθμός ολοκληρώθηκε</span><div class="dots">${dots}</div></div><h3 style="font-size:30px;margin:12px 0">Μάζεψες ${got} από ${l.qs.length} δάφνες</h3><p>Οι χρυσές τελείες είναι σωστές με την πρώτη. Οι πορτοκαλί θέλησαν δεύτερη προσπάθεια, κι αυτό είναι μάθηση.</p><div class="row">${S.lvl<L.length-1?'<button class="b main" id="nx">Επόμενος σταθμός</button>':'<p class="gld" style="font-weight:800">Ολοκλήρωσες όλη την ύλη. Το μαντείο σε στεφανώνει!</p>'}<button class="b" id="rp">Ξαναπαίξε τον σταθμό</button></div>`;
   if($('#nx'))$('#nx').onclick=()=>{S.lvl++;render();window.scrollTo({top:0,behavior:'smooth'})};
   $('#rp').onclick=()=>{l.qs.forEach((q,j)=>{delete S.res[S.lvl+'-'+j];delete S.tries[S.lvl+'-'+j]});S.qi[S.lvl]=0;render()};return}
- const q=l.qs[i],id=S.lvl+'-'+i;
- qp.innerHTML=`<div class="qn"><span>Ερώτηση ${i+1} από ${l.qs.length}</span><div class="dots">${dots}</div></div>${q.g?mg(q.g.map(Number)):''}<div class="qq">${q.q}</div><div class="opts">${q.o.map((o,k)=>`<button class="opt" data-o="${k}">${o}</button>`).join('')}</div><div id="fb"></div><div class="row"><button class="b ghost" id="hn">Βοήθεια</button></div>`;
+ const q=l.qs[i],id=S.lvl+'-'+i;let sd=(S.lvl*31+i*17+7)%2147483647;const ord=q.o.map((x,k)=>k).map(k=>[k,(sd=sd*16807%2147483647)]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);
+ qp.innerHTML=`<div class="qn"><span>Ερώτηση ${i+1} από ${l.qs.length}</span><div class="dots">${dots}</div></div>${q.g?mg(q.g.map(Number)):''}<div class="qq">${q.q}</div><div class="opts">${ord.map(k=>`<button class="opt" data-o="${k}">${q.o[k]}</button>`).join('')}</div><div id="fb"></div><div class="row"><button class="b ghost" id="hn">Βοήθεια</button></div>`;
  $('#hn').onclick=()=>{$('#fb').innerHTML=`<div class="fb hint">${q.h}</div>`};
  qp.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{
   const k=+b.dataset.o;
