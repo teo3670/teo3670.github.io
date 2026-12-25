@@ -66,7 +66,8 @@ a{color:#9b0053}
       <ul>
         <li><b>Από χάρτη:</b> θέσεις δρόμων, περιγράμματα κτιρίων, όρια πάρκινγκ.</li>
         <li><b>Μετρημένα σε εικόνες:</b> ύψη στη Σπάρτης, πυλώνας, κλίση των δρόμων. Απόκλιση περίπου μισό μέτρο.</li>
-        <li><b>Εκτίμηση:</b> όψεις προς την αυλή, στάθμες μέσα στο οικόπεδο, γειτονικά σπίτια, είδη δέντρων, η νέα πινακίδα.</li>
+        <li><b>Από φωτογραφίες:</b> όψεις προς την αυλή και την πύλη, στάθμες, παρτέρια, τοτέμ, εξοπλισμός στα δώματα. Οι εναέριες είναι πριν από τη μετονομασία. Απόκλιση ως μισό μέτρο στα ύψη, ένα με δύο στη θέση.</li>
+        <li><b>Εκτίμηση:</b> όψεις προς Ρέας και Εγνατίας, διαστάσεις στην πύλη και στο φυλάκιο, έπιπλα αυλής, αυτοκίνητα, είδη δέντρων, γειτονικά σπίτια, η νέα πινακίδα.</li>
       </ul>
       <p class="mut">Περιγράμματα: © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, άδεια ODbL. Ανεξάρτητο μοντέλο, όχι επίσημο υλικό της Telekom.</p>
     </details>
@@ -104,12 +105,12 @@ const SETTINGS = {
   hour: 10.5,                   // ώρα εκκίνησης
   date: 'mar',                  // jun | mar | dec
   colors: {
-    slate: '#8995a3',           // γκριζογάλανες ζώνες και γείσα
-    slateDark: '#5f6c7e',       // τοίχος της πινακίδας
-    cream: '#d3c1ab',           // μπεζ τοίχοι στη Σπάρτης
-    pale: '#dcddd9',            // ανοιχτοί τοίχοι στη Ρέας και στην Εγνατίας
+    slate: '#8599a4',           // γκριζογάλανες ζώνες και γείσα
+    slateDark: '#566a77',       // τοίχος της πινακίδας
+    cream: '#d9cabd',           // ροδομπέζ τοίχοι στο ανατολικό και στη βόρεια
+    pale: '#dde3db',            // ανοιχτοί τοίχοι δυτικά, προς Ρέας και Εγνατίας
     fence: '#28674a',           // πράσινα κάγκελα
-    plaster: '#8a98a8',         // τοιχίο περίφραξης
+    plaster: '#8797a1',         // τοιχίο περίφραξης
     pole: '#2b66b1',            // μπλε ιστοί
   },
   carsInYard: 0.72,             // πληρότητα πάρκινγκ, 0 έως 1
@@ -193,6 +194,34 @@ class Kit {
   prism(mat, poly, y0, y1, top = mat) { this.sides(mat, poly, y0, y1); this.cap(top, poly, y1); const d = [0, -1, 0], c = ccw(poly); for (const [i, j, k] of THREE.ShapeUtils.triangulateShape(c.map(p => new THREE.Vector2(...p)), [])) this.tri(mat, [c[i][0], y0, -c[i][1]], [c[k][0], y0, -c[k][1]], [c[j][0], y0, -c[j][1]], d, d, d, c[i], c[k], c[j]); }
   /** Δώμα: πρίσμα με στηθαίο ύψους lip και εσωτερική επιφάνεια floor. */
   roof(mat, poly, y0, y1, floor, lip = .45, t = .35) { const inn = offset(poly, -t); this.prism(mat, poly, y0, y1 - lip, floor); this.sides(mat, poly, y1 - lip, y1); this.sides(mat, inn, y1 - lip, y1, true); this.cap(mat, poly, y1, [inn]); }
+  /** Κύλινδρος (ή κώνος, αν r2 ≠ r) από το p στο q, με ομαλή σκίαση. caps = κλειστά άκρα. */
+  tube(mat, p, q, r, r2 = r, seg = 10, caps = true) {
+    const d = q.map((v, i) => v - p[i]), l = Math.hypot(...d), k = d.map(v => v / l), up = Math.abs(k[1]) > .9 ? [1, 0, 0] : [0, 1, 0];
+    let a = [k[1] * up[2] - k[2] * up[1], k[2] * up[0] - k[0] * up[2], k[0] * up[1] - k[1] * up[0]]; const m = Math.hypot(...a); a = a.map(v => v / m);
+    const b = [k[1] * a[2] - k[2] * a[1], k[2] * a[0] - k[0] * a[2], k[0] * a[1] - k[1] * a[0]], n = i => { const t = i / seg * 2 * Math.PI; return a.map((v, j) => v * Math.cos(t) + b[j] * Math.sin(t)); }, at = (c, N, R) => c.map((v, j) => v + N[j] * R);
+    for (let i = 0; i < seg; i++) {
+      const n0 = n(i), n1 = n(i + 1), A = at(p, n0, r), B = at(p, n1, r), C = at(q, n1, r2), D = at(q, n0, r2), u = i / seg, v = (i + 1) / seg, w = 6.28 * r;
+      this.tri(mat, A, B, C, n0, n1, n1, [u * w, 0], [v * w, 0], [v * w, l]); this.tri(mat, A, C, D, n0, n1, n0, [u * w, 0], [v * w, l], [u * w, l]);
+      if (caps) { const z = k.map(v => -v); if (r2 > .01) this.tri(mat, q, D, C, k, k, k, [0, 0], [r2, 0], [0, r2]); if (r > .01) this.tri(mat, p, B, A, z, z, z, [0, 0], [r, 0], [0, r]); }
+    }
+  }
+  /** Στενή λωρίδα (διαγράμμιση) που ακολουθεί το έδαφος h(x,n). */
+  stripe(mat, a, b, w, h, lift = .03, step = 1.2) {
+    const l = dist(a, b), k = Math.max(1, Math.ceil(l / step)), q = [(b[1] - a[1]) / l * w / 2, -(b[0] - a[0]) / l * w / 2], v = (p, s) => { const x = p[0] + q[0] * s, m = p[1] + q[1] * s; return [x, h(x, m) + lift, -m]; };
+    for (let i = 0; i < k; i++) { const c = lerp2(a, b, i / k), d = lerp2(a, b, (i + 1) / k); this.quad(mat, v(c, 1), v(d, 1), v(d, -1), v(c, -1), [0, 1, 0], l / k, w); }
+  }
+  /** Αρμός: λεπτή σκούρα γραμμή γύρω από ένα πολύγωνο, στο ύψος y. */
+  groove(poly, y, t = .05, o = .012) { this.sides(M.joint, offset(poly, o), y - t / 2, y + t / 2); }
+  /** Μεταλλική ακμή πάνω στο στηθαίο ενός δώματος. */
+  coping(poly, y, inn = .42, mat = M.coping) { const a = offset(poly, .05), b = offset(poly, -inn); this.sides(mat, a, y - .05, y + .05); this.sides(mat, b, y - .02, y + .05, true); this.cap(mat, a, y + .05, [b]); }
+  /** Χαμηλό κάγκελο πάνω σε πολυγραμμή L=[[x,n],…]: μία κουπαστή και ορθοστάτες. */
+  railing(L, y, h = .34, step = 1.9, mat = M.rail, bars = 1) {
+    for (let i = 0; i < L.length - 1; i++) {
+      const a = L[i], b = L[i + 1], l = dist(a, b), k = Math.max(1, Math.round(l / step)), Y = typeof y === 'function' ? y : () => y, v = (p, e) => [p[0], Y(...p) + e, -p[1]];
+      for (let r = 0; r < bars; r++) this.bar(mat, v(a, h * (r + 1) / bars), v(b, h * (r + 1) / bars), .045);
+      for (let j = 0; j <= k; j++) { const p = lerp2(a, b, j / k); this.bar(mat, v(p, 0), v(p, h), .032); }
+    }
+  }
   build(shadow = true) {
     const g = new THREE.Group(); g.name = this.name;
     for (const [mat, s] of this.sets) {
@@ -208,27 +237,47 @@ class Facade {
   constructor(kit, a, b) { this.k = kit; this.a = a; this.L = dist(a, b); this.d = [(b[0] - a[0]) / this.L, (b[1] - a[1]) / this.L]; this.n = [this.d[1], -this.d[0]]; }
   at(s, o = 0) { return [this.a[0] + this.d[0] * s + this.n[0] * o, this.a[1] + this.d[1] * s + this.n[1] * o]; }
   box(mat, s0, s1, o0, o1, y0, y1) { this.k.block(mat, this.at((s0 + s1) / 2, (o0 + o1) / 2), this.d, s1 - s0, o1 - o0, y0, y1); }
-  /** Τζάμι ανά φάτνωμα, με μικρή τυχαία κλίση ώστε να διαφέρουν οι αντανακλάσεις. */
-  pane(s0, s1, y0, y1, o) {
-    const A = this.at(s0, o), B = this.at(s1, o), j = () => (rnd() - .5) * .03, n = [this.n[0] + j(), j(), -this.n[1] + j()], l = Math.hypot(...n);
-    this.k.quad((j.r = rnd()) < .3 ? M.glassLit : j.r < .4 ? M.blind : M.glass, [A[0], y0, -A[1]], [B[0], y0, -B[1]], [B[0], y1, -B[1]], [A[0], y1, -A[1]], n.map(v => v / l), s1 - s0, y1 - y0);
+  /** Ένα φύλλο τζαμιού. drop = πόσο κατεβαίνει το λευκό στόρι πίσω του (0 έως 1). Μικρή τυχαία κλίση ώστε να διαφέρουν οι αντανακλάσεις. */
+  pane(s0, s1, y0, y1, o, drop = rnd() < .14 ? .25 + rnd() * .75 : 0) {
+    const A = this.at(s0, o), B = this.at(s1, o), j = () => (rnd() - .5) * .022, n = [this.n[0] + j(), j() + .004, -this.n[1] + j()], l = Math.hypot(...n), N = n.map(v => v / l), lit = rnd() < .3, m = mix(y1, y0, drop);
+    const q = (mat, a, b) => this.k.quad(mat, [A[0], a, -A[1]], [B[0], a, -B[1]], [B[0], b, -B[1]], [A[0], b, -A[1]], N, s1 - s0, b - a);
+    if (m - y0 > .02) q(lit ? M.glassLit : M.glass, y0, m); if (y1 - m > .02) q(lit ? M.blindLit : M.blind, m, y1);
   }
-  /** Υαλοπέτασμα: rows = ύψη σειρών από κάτω προς τα πάνω (αναλογίες). */
-  curtain(s0, s1, y0, y1, { o = .06, col = 1.05, rows = [2, .9, 2, .9] } = {}) {
-    const n = Math.max(1, Math.round((s1 - s0) / col)), w = (s1 - s0) / n, sum = rows.reduce((a, b) => a + b, 0); let y = y0;
-    rows.forEach((r, i) => { const h = (y1 - y0) * r / sum; for (let c = 0; c < n; c++) this.pane(s0 + c * w, s0 + (c + 1) * w, y, y + h, o); this.box(M.frame, s0, s1, o - .05, o + .07, y - .04, y + .04); y += h; });
-    this.box(M.frame, s0, s1, o - .05, o + .07, y1 - .06, y1 + .02);
-    for (let c = 0; c <= n; c++) this.box(M.frame, s0 + c * w - .035, s0 + c * w + .035, o - .05, o + .09, y0, y1);
+  /** Ανοιγόμενο φύλλο: πιο παχύ πλαίσιο που εξέχει. open>0 = προβαλλόμενο, η κάτω ακμή έξω κατά open μέτρα. */
+  sash(s0, s1, y0, y1, o, open = 0) {
+    const f = .085; if (!open) { this.box(M.frame, s0, s0 + f, o - .02, o + .13, y0, y1); this.box(M.frame, s1 - f, s1, o - .02, o + .13, y0, y1); this.box(M.frame, s0, s1, o - .02, o + .13, y0, y0 + f); this.box(M.frame, s0, s1, o - .02, o + .13, y1 - f, y1); return; }
+    this.box(M.dark, s0, s1, o - .04, o - .02, y0, y1); const h = Math.sqrt((y1 - y0) ** 2 - open ** 2), P = (s, t) => { const p = this.at(s, o + .1 + open * t); return [p[0], y1 - h * t, -p[1]]; }, n = [this.n[0] * h, open, -this.n[1] * h], l = Math.hypot(...n);
+    this.k.quad(M.glass, P(s0, 1), P(s1, 1), P(s1, 0), P(s0, 0), n.map(v => v / l), s1 - s0, y1 - y0); this.k.quad(M.frame, P(s0, 1), P(s1, 1), P(s1, 0), P(s0, 0), n.map(v => -v / l), 1, 1);
+    for (const [a, b] of [[P(s0, 0), P(s0, 1)], [P(s1, 0), P(s1, 1)], [P(s0, 1), P(s1, 1)], [P(s0, 0), P(s1, 0)]]) this.k.bar(M.frame, a, b, .08); for (const s of [s0 + .06, s1 - .06]) { const p = this.at(s, o), q = P(s, .78); this.k.bar(M.steel, [p[0], y0 + .1, -p[1]], q, .025); }
   }
-  /** Σειρά παραθύρων πλάτους w με ενδιάμεσο τοίχο gap. */
-  windows(s0, s1, y0, y1, { w = 2.5, gap = .55, o = .04 } = {}) {
+  /** Υαλοπέτασμα: rows = ύψη σειρών από κάτω προς τα πάνω (αναλογίες), n ή col = στήλες, sash = σειρές με ανοιγόμενα
+      κάθε τρεις στήλες, slab = πάνω από ποια σειρά περνά η πλάκα (διπλή τραβέρσα), open = [[στήλη, σειρά], …]. */
+  curtain(s0, s1, y0, y1, { o = .04, col = 1.05, n = Math.max(1, Math.round((s1 - s0) / col)), rows = [2, .9, 2, .9], sash = [], every = 3, first = 1, slab = -1, open = [], blinds } = {}) {
+    const w = (s1 - s0) / n, sum = rows.reduce((a, b) => a + b, 0), F = M.frame; let y = y0;
+    rows.forEach((r, i) => {
+      const h = (y1 - y0) * r / sum;
+      for (let c = 0; c < n; c++) { const a = s0 + c * w, b = a + w, op = open.some(q => q[0] === c && q[1] === i), sa = sash.includes(i) && c % every === first; if (!op) this.pane(a, b, y, y + h, o, blinds); if (sa || op) this.sash(a + .03, b - .03, y + .03, y + h - .03, o, op ? .5 : 0); }
+      const t = i - 1 === slab ? .13 : .035; this.box(F, s0, s1, o - .05, o + (i ? .09 : .13), y - t, y + (i ? t * .5 : .06)); y += h;
+    });
+    this.box(F, s0, s1, o - .05, o + .11, y1 - .08, y1);
+    for (let c = 0; c <= n; c++) { const e = c === 0 || c === n ? .055 : .032; this.box(F, s0 + c * w - e, s0 + c * w + e, o - .05, o + .15, y0, y1); }
+  }
+  /** Σειρά παραθύρων πλάτους w με ενδιάμεσο τοίχο gap: τζάμι σε εσοχή, πλαίσιο, ποδιά. */
+  windows(s0, s1, y0, y1, { w = 2.5, gap = .55, o = .015, parts = 2, sill = M.coping } = {}) {
     const n = Math.max(1, Math.floor((s1 - s0 + gap) / (w + gap))), W = (s1 - s0 - gap * (n - 1)) / n;
     for (let i = 0; i < n; i++) {
-      const a = s0 + i * (W + gap), b = a + W, m = (a + b) / 2;
-      this.pane(a, m, y0, y1, o); this.pane(m, b, y0, y1, o);
-      for (const s of [a, m, b]) this.box(M.frame, s - .04, s + .04, o - .04, o + .06, y0, y1);
-      this.box(M.frame, a, b, o - .04, o + .06, y0 - .05, y0 + .05); this.box(M.frame, a, b, o - .04, o + .06, y1 - .05, y1 + .05);
+      const a = s0 + i * (W + gap), b = a + W;
+      for (let k = 0; k < parts; k++) this.pane(a + k * W / parts, a + (k + 1) * W / parts, y0, y1, o);
+      for (let k = 0; k <= parts; k++) { const s = a + k * W / parts, e = k % parts ? .03 : .045; this.box(M.frame, s - e, s + e, o - .04, o + (k % parts ? .05 : .09), y0, y1); }
+      this.box(M.frame, a, b, o - .04, o + .08, y0 - .03, y0 + .05); this.box(M.frame, a, b, o - .04, o + .09, y1 - .06, y1 + .03); if (sill) this.box(sill, a - .08, b + .08, -.02, .16, y0 - .1, y0 - .03);
     }
+  }
+  /** Παράθυρο με οριζόντιες περσίδες. */
+  louvre(s0, s1, y0, y1, o = .02, mat = M.steel) { this.box(M.dark, s0, s1, o - .03, o, y0, y1); for (let y = y0 + .07; y < y1 - .04; y += .12) this.box(mat, s0, s1, o, o + .05, y, y + .035); for (const s of [s0, (s0 + s1) / 2, s1]) this.box(mat, s - .03, s + .03, o, o + .08, y0, y1); for (const y of [y0, y1]) this.box(mat, s0 - .03, s1 + .03, o, o + .08, y - .03, y + .03); }
+  /** Μεταλλική πόρτα με κάσα. leaves = φύλλα, glass = τζαμωτή. */
+  door(s0, s1, y0, y1, { leaves = 2, mat = M.slateDoor, o = .02, glass = false } = {}) {
+    this.box(M.frame, s0 - .07, s1 + .07, o - .03, o, y0, y1 + .07); const w = (s1 - s0) / leaves; for (let i = 0; i < leaves; i++) { const a = s0 + i * w + .02, b = a + w - .04; if (glass) { this.pane(a, b, y0 + .05, y1, o + .03, 0); this.sash(a, b, y0 + .03, y1, o - .02); this.box(M.frame, a, b, o + .02, o + .1, y0 + .95, y0 + 1.03); } else this.box(mat, a, b, o, o + .05, y0 + .03, y1); const h = i % 2 ? a + .1 : b - .1; this.box(M.steel, h - .02, h + .02, o + .05, o + .14, y0 + .95, y0 + 1.2); }
+    for (const s of [s0, s1]) this.box(M.frame, s - .07, s, o - .03, o + .1, y0, y1 + .07); this.box(M.frame, s0 - .07, s1, o - .03, o + .1, y1, y1 + .07);
   }
   rail(s0, s1, o, y, h = .45) { for (const k of [.5, 1]) this.box(M.rail, s0, s1, o - .025, o + .025, y + h * k - .025, y + h * k + .025); for (let s = s0; s <= s1 + .01; s += 1.6) this.box(M.rail, s - .02, s + .02, o - .02, o + .02, y, y + h); }
 }
@@ -256,6 +305,16 @@ function skirt(kit, mat, poly, top, bottom, inward = false) {
     for (let q = 0; q < k; q++) { const c = lerp2(a, b, q / k), d = lerp2(a, b, (q + 1) / k); kit.quad(mat, [c[0], bottom(...c), -c[1]], [d[0], bottom(...d), -d[1]], [d[0], top(...d), -d[1]], [c[0], top(...c), -c[1]], n, L / k, 1); }
   });
 }
+/** Μαλακή σκιά επαφής: διαφανείς λωρίδες που σβήνουν, στη βάση των τοίχων και κάτω από τα γείσα. Όλες σε ένα mesh. */
+const soft = {
+  p: [], c: [],
+  quad(a, b, c, d, k0, k1) { for (const [v, k] of [[a, k0], [b, k0], [c, k1], [a, k0], [c, k1], [d, k1]]) { this.p.push(...v); this.c.push(0.03, .04, .06, k); } },
+  /** Στο έδαφος γύρω από πολύγωνο (outward) ή κατά μήκος μιας ακμής. */
+  ring(poly, w, h, k = .34, lift = .035) { const P = ccw(poly), Q = offset(P, w); P.forEach((a, i) => { const j = (i + 1) % P.length, L = dist(a, P[j]), m = Math.ceil(L / 3); for (let q = 0; q < m; q++) { const v = (p, f) => { const c = lerp2(p[i], p[j], f); return [c[0], h(...c) + lift, -c[1]]; }; this.quad(v(P, q / m), v(P, (q + 1) / m), v(Q, (q + 1) / m), v(Q, q / m), k, 0); } }); },
+  /** Στον τοίχο μιας όψης: σκούρο στο y0, σβήνει στο y1. */
+  wall(f, s0, s1, y0, y1, k = .3, o = .02) { const A = f.at(s0, o), B = f.at(s1, o); this.quad([A[0], y0, -A[1]], [B[0], y0, -B[1]], [B[0], y1, -B[1]], [A[0], y1, -A[1]], k, 0); },
+  build() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 4)); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, side: THREE.DoubleSide, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })); m.name = 'Σκιά επαφής'; m.renderOrder = 1; return m; },
+};
 /** Περίμετρος με παράμετρο μήκους, για περιφράξεις. */
 class Path {
   constructor(poly) { this.p = ccw(poly); this.c = [0]; this.p.forEach((a, i) => this.c.push(this.c[i] + dist(a, this.p[(i + 1) % this.p.length]))); this.L = this.c.at(-1); }
@@ -278,23 +337,28 @@ const stones = (tones, joint, k, gap) => (g, s) => {
   for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) { let a = 1e9, b = 1e9, q = 0; for (let i = 0; i < P.length; i++) { let dx = Math.abs(x - P[i][0]), dy = Math.abs(y - P[i][1]); dx = Math.min(dx, s - dx); dy = Math.min(dy, s - dy); const d = Math.hypot(dx, dy * 1.25); if (d < a) { b = a; a = d; q = i; } else if (d < b) b = d; } const c = b - a < gap ? J : C[q], n = 1 + (rnd() - .5) * .08, o = (y * s + x) * 4; im.data[o] = c.r * 255 * n; im.data[o + 1] = c.g * 255 * n; im.data[o + 2] = c.b * 255 * n; im.data[o + 3] = 255; }
   g.putImageData(im, 0, 0);
 };
+/** Λεπτός σοβάς: σχεδόν λευκή υφή που πολλαπλασιάζει το χρώμα, με αχνά νερά και μπαλώματα. */
+const stucco = paint(512, 5, (g, s) => { speck('#f1f1f0', .09, 5200, 1.6)(g, s); for (let i = 0; i < 26; i++) { const x = rnd() * s, w = 6 + rnd() * 26, l = g.createLinearGradient(0, 0, 0, s); const k = (.01 + rnd() * .026).toFixed(3); l.addColorStop(0, `rgba(40,45,50,${k})`); l.addColorStop(.35 + rnd() * .5, 'rgba(40,45,50,0)'); l.addColorStop(1, `rgba(40,45,50,${k})`); g.fillStyle = l; g.fillRect(x, 0, w, s); } });
+/** Άσφαλτος: κόκκος, μεγάλες κηλίδες, μπαλώματα και ρωγμές. */
+const tarmac = (base, k = 1) => (g, s) => { speck(base, .1, 9000, 1.3)(g, s); for (let i = 0; i < 26; i++) { const x = rnd() * s, y = rnd() * s, r = s * (.05 + rnd() * .16), a = (rnd() - .5) * .16 * k; for (const dx of [0, -s, s]) for (const dy of [0, -s, s]) { const l = g.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, r), c = a > 0 ? '255,250,240' : '10,12,16'; l.addColorStop(0, `rgba(${c},${Math.abs(a)})`); l.addColorStop(1, `rgba(${c},0)`); g.fillStyle = l; g.fillRect(x + dx - r, y + dy - r, 2 * r, 2 * r); } } g.strokeStyle = 'rgba(25,27,30,.12)'; g.lineWidth = s / 420; for (let i = 0; i < 1.5 * k; i++) { let x = s * (.15 + rnd() * .5), y = s * (.15 + rnd() * .5), a = rnd() * 6.3; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 9; j++) { a += (rnd() - .5) * 1.1; x += Math.cos(a) * s * .035; y += Math.sin(a) * s * .035; g.lineTo(x, y); } g.stroke(); } };
 const std = (color, rough = .9, extra = {}) => new THREE.MeshStandardMaterial({ color, roughness: rough, metalness: 0, ...extra });
 const tex = (map, rough = .95, extra = {}) => new THREE.MeshStandardMaterial({ map, roughness: rough, metalness: 0, ...extra });
 const C = SETTINGS.colors;
 const M = {
-  asphalt: tex(paint(512, 6, speck('#7f8387', .22, 5200, 2))), yard: tex(paint(512, 6, speck('#5b6066', .2, 5200, 2))), lot: tex(paint(512, 7, speck('#a7a8a4', .2, 5200, 2.4))),
-  walk: tex(paint(512, 2, slabs('#aeaca4', 'rgba(60,60,52,.45)', 4))), kerb: std('#bdbbb3'), earth: tex(paint(512, 9, speck('#a39a7c', .2, 1500, 13))), grass: tex(paint(512, 8, speck('#7c8b57', .24, 2600, 9))),
-  paving: tex(paint(384, 3.4, stones(['#a9aba6', '#9a9e9c', '#b6b3a8', '#8f9596'], '#6d6e69', 7, 3))), stone: tex(paint(384, 2.6, stones(['#ddd6c6', '#cfc6b3', '#e6e0d3', '#c2b8a4', '#d8cdb8'], '#8f8a7e', 8, 4))),
-  slate: std(C.slate, .7), slateDark: std(C.slateDark, .7), slateLight: std('#aab4bf', .7), cream: std(C.cream), pale: std(C.pale), sub: std('#e2ddc6'), white: std('#eceeee', .75), dark: std('#2a2f34', .8), concrete: std('#b3b1a9'),
-  roofLight: tex(paint(512, 9, speck('#cfccc3', .12, 1400, 12))), roofGrey: tex(paint(512, 9, speck('#8f9698', .1, 1200, 12)), .8), unit: std('#c6cbcd', .6), skylight: std('#39434b', .35, { metalness: .3 }),
-  glass: std('#7a92a1', .05, { metalness: .92 }), blind: std('#c3c9cb', .3, { metalness: .15 }), glassLit: std('#7a92a1', .05, { metalness: .92, emissive: '#ffcf8a', emissiveIntensity: 0 }), frame: std('#20262b', .55, { metalness: .2 }),
-  rail: std('#2f7a56', .6), fence: std(C.fence, .6), plaster: std(C.plaster), pole: std(C.pole, .5), grey: std('#7a838b', .5), wood: std('#8a7a68'), mark: std('#e9e7df', .8), yellow: std('#d9a62c', .85), green: std('#35b58b', .85),
-  red: std('#c5412b', .6), mastWhite: std('#eceae4', .6), orange: std('#e8562a', .6), louvre: std('#8f98a0', .6), lamp: std('#f4f1e6', .5, { emissive: '#ffd9a0', emissiveIntensity: 0 }), purple: std('#6b2f8f', .7), plinth: std('#e9ebec', .9), magenta: std(SETTINGS.signColor, .6), umbrella: std('#f1efe8', .9, { side: THREE.DoubleSide }), hedge: tex(paint(512, 3, speck('#4c6638', .5, 5200, 5))),
+  asphalt: tex(paint(1024, 14, tarmac('#828384'))), yard: tex(paint(1024, 15, tarmac('#68696b', 1.3))), lot: tex(paint(512, 7, speck('#a3a4a0', .11, 9000, 1.6))),
+  walk: tex(paint(512, 2, slabs('#aeaca4', 'rgba(60,60,52,.45)', 4))), kerb: std('#bdbbb3'), earth: tex(paint(512, 9, speck('#a39a7c', .16, 6000, 4))), grass: tex(paint(512, 8, speck('#7b8957', .17, 9000, 3.4))),
+  paving: tex(paint(384, 3.4, stones(['#cfc8ba', '#bfb9ac', '#d8d2c5', '#b3aea4', '#c6bfb4'], '#8d887d', 7, 2.4))), stone: tex(paint(512, 3.1, stones(['#ddd6c6', '#cfc6b3', '#e6e0d3', '#b9ae99', '#d8cdb8', '#c9bba0', '#a99f8c', '#ebe6dc'], '#7f7a6e', 9, 4))),
+  slate: std(C.slate, .78, { map: stucco }), slateDark: std(C.slateDark, .78, { map: stucco }), slateLight: std('#b3c0c7', .78, { map: stucco }), cream: std(C.cream, .92, { map: stucco }), pale: std(C.pale, .92, { map: stucco }), sub: std('#e6e1cd', .92, { map: stucco }), white: std('#eceeee', .75), dark: std('#2a2f34', .8), concrete: std('#b3b1a9'),
+  roofLight: tex(paint(512, 9, tarmac('#d2c9bb', .3))), roofGrey: tex(paint(512, 9, tarmac('#969c9d', .35)), .8), unit: std('#c6cbcd', .6), skylight: std('#39434b', .35, { metalness: .3 }),
+  joint: std('#434f58', .9), coping: std('#bcc7cc', .55, { metalness: .15 }), slateDoor: std('#57707f', .55), steel: std('#a3abb0', .45, { metalness: .4 }), deck: tex(paint(256, 1.2, (g, s) => { for (let i = 0; i < 8; i++) { const v = 150 + rnd() * 34 | 0; g.fillStyle = `rgb(${v},${v * .8 | 0},${v * .58 | 0})`; g.fillRect(0, i * s / 8, s, s / 8); g.fillStyle = 'rgba(40,28,18,.75)'; g.fillRect(0, i * s / 8, s, s / 70); } for (let i = 0; i < 240; i++) { g.fillStyle = `rgba(60,40,22,${rnd() * .14})`; g.fillRect(rnd() * s, rnd() * s, 20 + rnd() * 60, 1); } })), yellowSign: std('#eebc2a', .55), blue: std('#2459a8', .5), trellis: std('#a9bd9a', .6), mast: std('#5b3b33', .7), canopy: std('#d5dbd6', .5, { transparent: true, opacity: .82, side: THREE.DoubleSide }), grate: std('#33383c', .6, { metalness: .4 }), screen: std('#c9cdcc', .6, { side: THREE.DoubleSide }), burg: std('#6d3a35', .95),
+  glass: std('#6f8795', .06, { metalness: .9 }), blind: std('#c9cfd0', .32, { metalness: .1 }), blindLit: std('#c9cfd0', .4, { emissive: '#ffcf8a', emissiveIntensity: 0 }), glassLit: std('#6f8795', .06, { metalness: .9, emissive: '#ffcf8a', emissiveIntensity: 0 }), frame: std('#20262b', .55, { metalness: .2 }),
+  rail: std('#2f7a56', .6), fence: std(C.fence, .6), plaster: std(C.plaster), pole: std(C.pole, .5), grey: std('#7a838b', .5), wood: std('#8a7a68'), bark: tex(paint(256, .9, (g, s) => { g.fillStyle = '#7d6f60'; g.fillRect(0, 0, s, s); for (let i = 0; i < 420; i++) { g.fillStyle = `rgba(${rnd() < .5 ? '35,28,22' : '190,175,155'},${.05 + rnd() * .2})`; g.fillRect(rnd() * s, rnd() * s, 2 + rnd() * 5, 12 + rnd() * 50); } })), plane: tex(paint(256, 1.1, stones(['#a79f8d', '#bdb6a3', '#8f8876', '#cbc6b6', '#9b9a82'], '#968e7c', 6, 1))), twig: std('#8d8374'), mark: std('#e9e7df', .8), yellow: std('#d8a952', .85), ochre: tex(paint(512, 4, speck('#d9b169', .16, 2600, 5))), green: std('#35b58b', .85),
+  red: std('#c5412b', .6), mastWhite: std('#eceae4', .6), orange: std('#e8562a', .6), louvre: std('#8f98a0', .6), lamp: std('#f4f1e6', .5, { emissive: '#ffd9a0', emissiveIntensity: 0 }), purple: std('#6b2f8f', .7), plinth: std('#e9ebec', .9), magenta: std(SETTINGS.signColor, .6), umbrella: std('#dddad2', .9, { side: THREE.DoubleSide }), hedge: tex(paint(512, 3, speck('#5c7038', .3, 7000, 3))),
   homeLit: std('#5b6468', .5, { emissive: '#ffc983', emissiveIntensity: 0 }), palm: std('#6f8a4a', .7, { side: THREE.DoubleSide }),
   mesh: tex(paint(128, .32, (g, s) => { g.clearRect(0, 0, s, s); g.strokeStyle = C.fence; g.lineWidth = s / 9; g.strokeRect(0, 0, s, s); g.beginPath(); g.moveTo(s / 2, 0); g.lineTo(s / 2, s); g.stroke(); }), .7, { transparent: true, side: THREE.DoubleSide, depthWrite: false }),
 };
-M.mesh.userData.noCast = true;
-M.lot.polygonOffset = M.yard.polygonOffset = M.mark.polygonOffset = M.yellow.polygonOffset = true; M.mark.polygonOffsetFactor = M.yellow.polygonOffsetFactor = -2; M.lot.polygonOffsetFactor = M.yard.polygonOffsetFactor = -1;
+M.mesh.userData.noCast = M.canopy.userData.noCast = M.mark.userData.noCast = M.yellow.userData.noCast = M.joint.userData.noCast = true;
+M.lot.polygonOffset = M.yard.polygonOffset = M.mark.polygonOffset = M.yellow.polygonOffset = M.ochre.polygonOffset = true; M.mark.polygonOffsetFactor = M.yellow.polygonOffsetFactor = -2; M.ochre.polygonOffsetFactor = -1.5; M.lot.polygonOffsetFactor = M.yard.polygonOffsetFactor = -1;
 
 /** Πινακίδα: σήμα και κείμενο σε διαφανή υφή. */
 function signTexture(ink, w = 1024, h = 170) {
@@ -307,11 +371,30 @@ function signTexture(ink, w = 1024, h = 170) {
 /* ── 3. ΕΔΑΦΟΣ & ΔΡΟΜΟΙ ───────────────────────────────────────────────────── */
 /** Ανάγλυφο: ομαλή επιφάνεια από 16 υψόμετρα του Street View (απόκλιση έως 0,5 μ.). */
 const T = (x, n) => alt(199.537 + .02445 * x + .05701 * n + 1.4226e-4 * x * x - 3.3864e-4 * x * n + .4595e-4 * n * n);
-/** Στάθμη του εσωτερικού πάρκινγκ, με ράμπες προς την αυλή και προς τη Ρέας. (εκτίμηση) */
-const yardLevel = (x, n) => mix(T(x, n), alt(201) + (x < 45 ? -clamp((-n - 5) * .045) : 0) + smooth(38, 62, n) * 1.6, smooth(-26, -13, x));
-const GARDEN = alt(202.6);                                   // στάθμη αυλής (εκτίμηση)
+/* Οι στάθμες μέσα στο οικόπεδο, η αυλή και οι όψεις προς αυτήν βγήκαν με φωτογραμμετρία από τρεις δημόσιες
+   εναέριες λήψεις (πριν τη μετονομασία). Απόκλιση περίπου μισό μέτρο στα ύψη, ένα με δύο στην κάτοψη. */
+/** Πλέγμα αυλής: s = κατά μήκος της δυτικής πτέρυγας από τη νότια γωνία της, o = έξω από την όψη της. */
+const W = (s, o) => [-12.9 + .552 * s + .834 * o, 25.5 + .834 * s - .552 * o];
+const toW = (x, n) => [(x + 12.9) * .552 + (n - 25.5) * .834, (x + 12.9) * .834 - (n - 25.5) * .552];
+const wbox = (s0, s1, o0, o1) => [W(s0, o0), W(s0, o1), W(s1, o1), W(s1, o0)];
+/** Στάθμη πάρκινγκ: ανεβαίνει από την πύλη (201,1) ως το τοτέμ (202,3), ράμπα δίπλα στη δυτική πτέρυγα, πλάτωμα στο ανατολικό (203,5). */
+const yardLevel = (x, n) => {
+  const p = (60.8 - x) * .845 + (n + 8.7) * .534, u = (x - 49.2) * .915 - (n - 22.8) * .403, v = (x - 49.2) * .403 + (n - 22.8) * .915, [s, o] = toW(x, n);
+  let h = 201.15 + 1.15 * smooth(0, 30, p) - .65 * smooth(40, 75, p) - (x < 45 ? clamp((-n - 5) * .04, 0, 1.4) : 0);
+  h += (203.55 - h) * smooth(-14, -2.5, v) * smooth(-8, .5, u) * (1 - .85 * smooth(17, 22, u)); h += (204 - h) * smooth(15.5, 30, s) * (1 - smooth(6.7, 7.8, o));
+  return mix(T(x, n), alt(h), smooth(-26, -13, x));
+};
+const GARDEN = alt(203.9), UPPER = GARDEN + .39;             // στάθμη κάτω και πάνω αυλής
 const CAMPUS = pts(PLAN.campus), LOT = pts(PLAN.parking), RECT = PLAN.rect;
 
+/** Παρτέρια της αυλής στο πλέγμα της: [s0, s1, o0, o1, στέψη τοιχίου]. */
+const BEDS = [
+  [19.45, 24.7, 7.4, 17.7, GARDEN + .3], [16.8, 19.6, 6.8, 9.3, alt(203.5)],        // κήπος με τις δύο κύκες, γλάστρα στη ράμπα
+  [20.94, 25.66, 20.65, 24.06, GARDEN + .55],                                               // μεγάλο έλατο
+  [31.6, 45.3, 19.8, 23.4, UPPER + .42], [45.1, 48.5, 14.9, 43, UPPER + .42],        // πλατάνι, κυπαρίσσια, φωτιστικό
+  [30.7, 45, 6.6, 8.7, UPPER + .16],                                                // δυτικό πλατάνι
+  [33.2, 40.4, 25.6, 48.6, GARDEN + .28], [43.2, 47, 43.4, 49.6, GARDEN + .4],       // ανατολικό πλατάνι και ελιές
+];
 const world = new THREE.Group(); const layers = { trees: new THREE.Group(), cars: new THREE.Group() }; world.add(layers.trees, layers.cars);
 {
   const base = [[RECT[0], RECT[1]], [RECT[2], RECT[1]], [RECT[2], RECT[3]], [RECT[0], RECT[3]]];
@@ -331,20 +414,24 @@ const world = new THREE.Group(); const layers = { trees: new THREE.Group(), cars
   PLAN.lots.forEach(f => { const l = pts(f); world.add(drape(PLAN.houses.some(h => inside(h, l)) ? M.grass : M.earth, l, [], T, K + .02, 7)); });
   // Οικόπεδο Ακαδημίας: φυτεμένη περίμετρος, πάρκινγκ, αυλή
   world.add(drape(M.grass, CAMPUS, [sunk], T, K));
-  world.add(drape(M.yard, sunk, [], yardLevel, 0, 4)); skirt(kit, M.plaster, sunk, yardLevel, () => -6);
+  world.add(drape(M.yard, sunk, [], yardLevel, 0, 2)); skirt(kit, M.plaster, sunk, yardLevel, () => -6);
   skirt(kit, M.plaster, sunk, (x, n) => T(x, n) + K, () => -6, true);
   world.add(drape(M.yard, [[30.8, 90.6], [36.5, 94], [67.5, 75], [64.5, 67.5]], [], T, K + .05, 4));     // βόρειο πάρκινγκ προς την Αμοργού
   world.add(drape(M.yard, [[50, -22], [55.8, -15.2], [58.6, -15.6], [52.5, -32.5], [48.2, -44.5], [43, -45], [43, -35], [46, -28]], [], T, K + .05, 4));   // αυλή προς τη Σπάρτης
 
-  // Αυλή με πλακόστρωτο, 1,6 μ. πάνω από το πάρκινγκ
-  const court = [[3.5, 38.5], [13.3, 31.5], [17.5, 29.5], [22.5, 37], [25, 39.5], [48.3, 24.6], [56, 24], [64, 50], [52, 56], [19, 78], [16.5, 62], [21, 57.5], [12.5, 50], [6, 43]];
-  kit.prism(M.plaster, court, -3, GARDEN, M.paving);
-  for (const b of [[[4.6, 38.9], [13.4, 32.7], [16, 35.6], [7, 41.6]], [[26, 40.6], [47.6, 26], [51, 31], [31, 45]], [[30, 58.4], [47, 47.4], [49, 50.3], [32, 61]]]) kit.prism(M.kerb, b, GARDEN, GARDEN + .28, M.grass);
-  for (let i = 0; i < 10; i++) kit.block(M.concrete, [21.6 + i * .27, 31.9 - i * .18], [.55, .83], 4.4, .36, -3, GARDEN - .16 * (i + 1));   // σκαλιά
-
-  // Λωρίδα μπροστά στο ανατολικό κτίριο
-  const front = [[48.4, 15.5], [67.3, 4.4], [71.2, 12.8], [66, 22], [49.2, 24]]; const fl = x => alt(201 + 1.4 * smooth(46, 55, x));
-  world.add(drape(M.yard, front, [], x => fl(x), .03, 3)); skirt(kit, M.plaster, front, x => fl(x) + .03, () => 0);
+  // Αυλή: πλακόστρωτο πλάτωμα πάνω από το πάρκινγκ, τρία πλατιά σκαλιά προς την πάνω αυλή (από φωτογραφίες)
+  const court = [W(19.5, 6.6), W(19.5, 17.9), W(23.8, 17.9), W(23.8, 20.6), W(21, 20.6), W(21, 24), W(25.6, 24), W(25.6, 23.1), W(33, 23.1), W(33.2, 49), W(34.2, 49), W(34.2, 55.4), W(53.6, 52), W(53.6, 6.6)];
+  kit.prism(M.plaster, court, alt(198), GARDEN, M.paving);
+  for (let i = 0; i < 3; i++) kit.prism(M.kerb, wbox(31.1 + .38 * i, i < 2 ? 31.48 + .38 * i : 45.1, 8.7, 19.8), GARDEN - .2, GARDEN + .13 * (i + 1), M.paving);
+  kit.prism(M.kerb, wbox(45.1, 53.6, 6.4, 14.9), GARDEN - .5, UPPER, M.yard);                                               // άσφαλτος μπροστά στην είσοδο της βόρειας πτέρυγας
+  // Παρτέρια με τοιχίο: [s0, s1, o0, o1, στέψη]
+  for (const [a, b, c, d, y] of BEDS) kit.roof(M.plaster, wbox(a, b, c, d), alt(199), y, M.grass, .12, .2);
+  // Σκάλες: δύο από το πάρκινγκ στην αυλή, δύο ρίχτια προς το πλάτωμα του ανατολικού κτιρίου
+  for (let i = 0; i < 12; i++) kit.prism(M.plaster, wbox(20.2 + i * .3, i < 11 ? 20.5 + i * .3 : 23.8, 17.9, 20.6), alt(199), GARDEN - .165 * (11 - i), M.concrete);
+  for (let i = 0; i < 11; i++) kit.prism(M.plaster, wbox(25.6, 31.5, i < 10 ? 26.1 - i * .3 : 23.1, 26.4 - i * .3), alt(199), GARDEN - .165 * (10 - i), M.concrete);
+  kit.prism(M.concrete, wbox(33.7, 34.2, 49, 55), alt(202), GARDEN - .16);
+  // Πεζόδρομος κατά μήκος της δυτικής πτέρυγας, με τρεις ομάδες σκαλιών, και κράσπεδο στη ράμπα
+  { let y = alt(201.78); const run = (a, b) => kit.prism(M.kerb, wbox(a, b, -.1, 2.4), alt(198), y, M.walk); run(6, 16.6); for (const [a, k, e] of [[16.6, 5, 19.3], [20, 2, 21], [21, 7, 52.4]]) { for (let i = 1; i < k; i++) { y += .17; run(a + (i - 1) * .32, a + i * .32); } y += .17; run(a + (k - 1) * .32, a === 16.6 ? 20 : e); } }
   // Υπερυψωμένος κήπος δίπλα στο φυλάκιο
   const mound = [[36.4, -3.4], [49.2, -10.9], [54.8, -15.4], [50.5, -24.5], [44.5, -26.5], [38, -25], [28.5, -18]]; kit.prism(M.plaster, mound, -5, alt(202.3), M.grass);
 
@@ -361,176 +448,331 @@ const world = new THREE.Group(); const layers = { trees: new THREE.Group(), cars
   const F = (a, b) => new Facade(kit, a, b);
   const units = (list) => { for (const [x, n, l, d, h, y] of list) { kit.block(M.unit, [x, n], [.845, -.535], l, d, y + .25, y + .25 + h); kit.block(M.dark, [x, n], [.845, -.535], l * .7, d * .7, y + .25 + h, y + .32 + h); } };
 
-  /* 4.1 Ανατολικό κτίριο, στη Σπάρτης. Μετρημένα ύψη: ζώνη 206,6 έως 207,9, στέψη 216,2. */
+  // Εξοπλισμός δωμάτων
+  const vents = (list, y) => { for (const [x, n] of list) { kit.block(M.grey, [x, n], [.83, -.55], .42, .42, y, y + .62); kit.block(M.dark, [x, n], [.83, -.55], .52, .52, y + .62, y + .68); } };
+  const chiller = (x, n, y, d = [.915, -.403], h = 1.75) => { kit.block(M.steel, [x, n], d, 1.3, .9, y, y + .15); kit.block(M.unit, [x, n], d, 1.25, .85, y + .15, y + h); const f = new Facade(kit, [x - d[0] * .6 + d[1] * .43, n - d[1] * .6 - d[0] * .43], [x + d[0] * .6 + d[1] * .43, n + d[1] * .6 - d[0] * .43]); f.box(M.dark, .08, f.L - .08, 0, .015, y + .3, y + h - .25); for (let z = y + .4; z < y + h - .3; z += .16) f.box(M.unit, .08, f.L - .08, .01, .03, z, z + .05); kit.tube(M.dark, [x, y + h, -n], [x, y + h + .08, -n], .36, .36, 12); };
+  const solar = (x, n, y, d) => { const f = new Facade(kit, [x - d[0] * 1.1, n - d[1] * 1.1], [x + d[0] * 1.1, n + d[1] * 1.1]), v = (s, o, h) => { const p = f.at(s, o); return [p[0], y + h, -p[1]]; }; for (const a of [0, 1.13]) { kit.quad(M.skylight, v(a, 1.5, .25), v(a + 1.05, 1.5, .25), v(a + 1.05, .1, 1.15), v(a, .1, 1.15), [f.n[0] * .54, .84, -f.n[1] * .54], 1, 1.7); kit.bar(M.steel, v(a, 1.5, .25), v(a, .1, 1.15), .05); kit.bar(M.steel, v(a + 1.05, 1.5, .25), v(a + 1.05, .1, 1.15), .05); } kit.bar(M.steel, v(0, 0, 0), v(0, 0, 1.2), .05); kit.bar(M.steel, v(2.2, 0, 0), v(2.2, 0, 1.2), .05); kit.tube(M.white, v(.2, -.1, 1.42), v(2, -.1, 1.42), .27, .27, 12); };
+  const elbow = (mat, x, n, y, d, r = .42, h = .75) => { let p = [x, y, -n]; for (const [a, u, l] of [[0, 1, h], [.5, .87, .35], [.87, .5, .35], [1, 0, .75]]) { const q = [p[0] + d[0] * a * l, p[1] + u * l, p[2] - d[1] * a * l]; kit.tube(mat, p, q, r, r, 12); p = q; } };
+  /** Γράμματα πάνω σε όψη, ζωγραφισμένα σε διαφανή υφή. */
+  const letters = (text, color, w, h, f, at, o, y) => { const c = document.createElement('canvas'); c.width = 512; c.height = Math.round(512 * h / w); const g = c.getContext('2d'); g.fillStyle = color; g.textBaseline = 'alphabetic'; const H = c.height; g.font = `800 ${H * 1.15}px Arial,sans-serif`; const a = g.measureText(text[0]).width; g.font = `800 ${H * .78}px Arial,sans-serif`; const b = g.measureText(text.slice(1)).width, z = Math.min(1, 500 / (a + b)); g.scale(z, 1); g.font = `800 ${H * 1.15}px Arial,sans-serif`; g.fillText(text[0], 4, H * .94); g.font = `800 ${H * .78}px Arial,sans-serif`; g.fillText(text.slice(1), a + 6, H * .94); const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshStandardMaterial({ map: t, transparent: true, roughness: .6 })), q = f.at(at, o); m.position.set(q[0], y, -q[1]); m.rotation.y = Math.atan2(f.n[0], -f.n[1]); world.add(m); };
+  const ROWS = [1.85, .9, .72, 2.05, .6];                     // σειρές του υαλοπετάσματος όπως μετρήθηκαν στη φωτογραφία της πρόσοψης
+
+  /* 4.1 Ανατολικό κτίριο, στη Σπάρτης. Μετρημένα ύψη: ζώνη 206,6 έως 207,9, στέψη 216,2.
+     Διάταξη νότιας και δυτικής όψης από φωτογραφίες: 17 στήλες, ανοιγόμενο κάθε τρίτη, αρμοί, πόρτες ισογείου. */
   {
     const O = [49.2, 22.8], E = (u, v) => [O[0] + .915 * u + .403 * v, O[1] - .403 * u + .915 * v], P = (...q) => q.map(p => E(...p));
-    const y = { g: alt(201), b0: alt(206.6), b1: alt(207.9), r0: alt(214.3), r1: alt(216.2) };
+    const y = { g: alt(201), f: alt(203.58), b0: alt(206.6), b1: alt(207.9), c0: alt(208.65), r0: alt(214.7), r1: alt(216.2) };
     kit.prism(M.cream, P([2.3, 1.3], [16, 1.3], [16, 26], [21.6, 26], [21.6, 47], [5, 47], [5, 40], [1.6, 40], [1.6, 12], [2.3, 12]), y.g, y.r0);
     kit.roof(M.cream, P([16, 1.9], [22.5, 1.9], [22.5, 26], [16, 26]), y.g, alt(216), M.roofLight);
-    kit.prism(M.slate, P([0, 0], [16.4, 0], [16.4, 26], [16, 40], [0, 41.3]), y.b0, y.b1);                                    // ζώνη πρώτου ορόφου
-    kit.roof(M.slate, P([0, 0], [16.4, 0], [16.4, 26], [23.4, 26], [23.4, 48.5], [3.7, 48.5], [3.7, 41.3], [0, 41.3]), y.r0, y.r1, M.roofLight);
-    kit.prism(M.slateLight, P([15.5, .02], [16.38, .02], [16.38, 1.6], [15.5, 1.6]), y.b1, y.r0);                              // πλαϊνό πτερύγιο
-    const south = F(E(2.3, 1.3), E(15.5, 1.3)); south.curtain(0, south.L, alt(208.4), y.r0, { rows: [2, .85, 2, 1.05] });
-    south.box(M.slateDark, 0, south.L, -.2, .05, y.g, y.b0); south.windows(6, 12.5, alt(202.5), alt(205.2), { w: 2, o: .1 });
-    for (const [a, b] of [[E(1.6, 12), E(2.3, 1.3)], [E(1.6, 40), E(1.6, 12)]]) { const w = F(a, b); w.curtain(w.L > 15 ? 14 : .1, w.L - .1, alt(208.4), y.r0, { rows: [2, .85, 2, 1.05] }); if (w.L > 15) { w.windows(.6, 13, alt(208.9), alt(210.8)); w.windows(.6, 13, alt(212.4), alt(214)); w.windows(1, w.L - 1, alt(203.4), alt(205.6)); } }
+    const band = P([0, 0], [16.4, 0], [16.4, 26], [16, 40], [0, 41.3]), crown = P([0, 0], [16.4, 0], [16.4, 26], [23.4, 26], [23.4, 48.5], [3.7, 48.5], [3.7, 41.3], [0, 41.3]);
+    kit.prism(M.slate, band, y.b0, y.b1); kit.groove(band, y.b0 + .46);                                                        // ζώνη πρώτου ορόφου με αρμό
+    kit.roof(M.slate, crown, y.r0, y.r1, M.roofLight); kit.groove(crown, y.r0 + .52); kit.coping(crown, y.r1);
+    kit.prism(M.slate, P([16.16, .02], [16.38, .02], [16.38, 1.6], [16.16, 1.6]), y.b1, y.r0);                                  // λεπτό πτερύγιο που κλείνει το πλαίσιο
+    kit.railing(P([.1, 26], [.1, .1], [16.3, .1]), y.r1 + .05, .3, 1.9, M.rail); kit.railing(P([.1, 25.4], [.1, .1], [16.1, .1]), y.b1, .3, 1.9, M.rail);
 
-    // Τοίχος της πινακίδας: 7,4 μ. πλάτος, έως υψόμετρο 216,3
+    // Νότια όψη
+    const south = F(E(2.3, 1.3), E(16.16, 1.3)), L = south.L;
+    south.curtain(0, L, y.c0, y.r0, { n: 17, rows: ROWS, sash: [0, 3], slab: 1, open: [[7, 0]] }); south.box(M.coping, 0, L, 0, .16, y.c0 - .06, y.c0);
+    soft.wall(south, 0, L, y.r0, y.r0 - 1.5, .42, .2); soft.wall(south, 0, L, y.b1, y.b1 + .5, .28); soft.wall(south, 0, L, y.b0, y.b0 - 1.6, .5, .16); soft.wall(south, 0, L, y.f, y.f + .6, .3, .16);
+    for (const [a, b] of [[.12, 4.6], [6.6, 9.95], [11.85, L]]) south.box(M.slateDark, a, b, -.1, .13, y.g, y.b0);                 // σκούροι πίνακες στο ισόγειο
+    for (const [a, b, h] of [[.3, 2.05, 2.75], [2.45, 4.25, 2.75]]) { south.door(a, b, y.f + .12, y.f + h, { o: .13 }); south.box(M.concrete, a - .1, b + .1, .1, 1, y.f - .3, y.f + .12); south.box(M.yellow, b - .75, b - .45, .19, .2, y.f + 2.2, y.f + 2.3); }
+    south.box(M.joint, 5.58, 5.61, 0, .012, y.f, y.b0); south.box(M.joint, 8.3, 8.33, .12, .142, y.f, y.b0); south.box(M.slateDark, 11.95, 12.25, 0, .4, y.f, y.b0);
+    { const a = 10.02, b = 11.78, t = y.f + 2.35; south.box(M.frame, a, b, -.02, .02, y.f, y.b0); for (const [p, q] of [[a, (a + b) / 2], [(a + b) / 2, b]]) { south.pane(p + .04, q - .04, t + .08, y.b0 - .05, .04, .7); } south.box(M.steel, a, b, 0, .12, t, t + .07); south.box(M.steel, (a + b) / 2 - .03, (a + b) / 2 + .03, 0, .1, t, y.b0);
+      for (const [h, sg] of [[a, -1], [b, 1]]) { const p = south.at(h, .13), q = south.at(h + sg * .3, .13 + .84); kit.block(M.slateDoor, lerp2(p, q, .5), [q[0] - p[0], q[1] - p[1]], .88, .05, y.f + .04, t); } }                                // η πόρτα τροφοδοσίας, με τα φύλλα ανοιχτά
+    for (const s of [9.4, 13.2]) { const p = south.at(s, .3); kit.block(M.white, p, south.d, .16, .3, y.b0 - .22, y.b0 - .1); kit.tube(M.dark, [p[0], y.b0 - .3, -p[1]], [p[0], y.b0 - .2, -p[1]], .06, .09, 8); }   // κάμερες κάτω από τη ζώνη
+
+    // Δυτική όψη προς την αυλή: γωνιακό υαλοπέτασμα, τυφλός τοίχος, στέγαστρο και πόρτα
+    const w1 = F(E(1.6, 12), E(2.3, 1.3)), w2 = F(E(1.6, 40), E(1.6, 12)), V = v => 40 - v;
+    w1.curtain(.1, w1.L, y.c0, y.r0, { n: 14, rows: ROWS, sash: [0, 3], slab: 1 }); w1.box(M.coping, 0, w1.L, 0, .16, y.c0 - .06, y.c0); { const p = E(2.3, 1.3); kit.block(M.slate, p, [.915, -.403], .3, .3, y.b1, y.r0); }
+    soft.wall(w1, 0, w1.L, y.r0, y.r0 - 1.5, .42, .2); soft.wall(w2, 0, w2.L, y.r0, y.r0 - 1.3, .3); soft.wall(w2, 0, w2.L, y.b1, y.b1 + .6, .25); for (const w of [w1, w2]) soft.wall(w, 0, w.L, y.b0, y.b0 - 1.5, .42);
+    const shelf = P([.1, 6.8], [1.75, 6.8], [1.75, 21.4], [.1, 21.4]); kit.prism(M.slate, shelf, alt(211), alt(211.72)); kit.groove(shelf, alt(211.28));
+    w2.door(V(15.6), V(14.2), y.b1 + .02, alt(210.05)); w2.box(M.yellow, V(15.1), V(14.7), .02, .05, alt(210.2), alt(210.32)); for (const v of [16.4, 21.6]) w2.box(M.joint, V(v) - .015, V(v) + .015, 0, .012, y.b1, y.r0);
+    for (const [w, a, b] of [[w1, .4, w1.L - .3], [w2, V(25), V(12.3)]]) for (let s = a; s < b - 1; s += 2.6) w.louvre(s, Math.min(b, s + 2.4), alt(205.85), alt(206.45), .015, M.slateDark);
+    for (const v of [6.9, 9.5, 14, 18.5, 23]) { const p = E(.35, v); kit.block(M.slateDark, p, [.403, .915], .34, .34, alt(202), y.b0); }
+
+    // Τοίχος της πινακίδας: 7,4 μ. πλάτος, έως υψόμετρο 216,3. Αρμοί, στηρίγματα και σωλήνες από τη φωτογραφία
     kit.prism(M.slateDark, P([16.4, 1.5], [21.9, 1.5], [21.9, 2], [16.4, 2]), alt(200.6), alt(207.5)); kit.prism(M.slateDark, P([16.4, 1.5], [24, 1.5], [24, 4.2], [23.6, 4.2], [23.6, 2], [16.4, 2]), alt(207.5), alt(216.3));
     kit.prism(M.cream, P([21.9, 1.9], [22.6, 1.9], [22.6, 26], [21.9, 26]), alt(200.6), alt(207.5));
-    const wall = F(E(16.4, 1.5), E(24, 1.5));
-    for (let r = 0; r < 4; r++) for (let c = 0; c < (r < 3 ? 4 : 1); c++) { const s = 1.05 + c * 1.62, h = alt(212.05 - r * 1.62); wall.box(M.white, s - .57, s + .57, 0, .1, h, h + 1.12); }   // πλακέτες συνεργατών, κενές
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.06), new THREE.MeshStandardMaterial({ map: signTexture('#ffffff'), transparent: true, roughness: .6, emissive: '#ffffff', emissiveMap: signTexture('#ffffff'), emissiveIntensity: 0 })); const q = wall.at(3.75, .12); m.position.set(q[0], alt(214.45), -q[1]); m.rotation.y = Math.atan2(wall.n[0], -wall.n[1]); world.add(m); M.signFace = m.material;
+    const wall = F(E(16.4, 1.5), E(24, 1.5)), top = alt(216.3); kit.coping(P([16.4, 1.5], [24, 1.5], [24, 4.2], [23.6, 4.2], [23.6, 2], [16.4, 2]), top, .12); wall.box(M.coping, wall.L - .02, wall.L + .05, -.4, .02, alt(207.5), top);
+    wall.box(M.joint, 0, wall.L, 0, .014, top - .98, top - .93); for (const h of [207.86, 208.5]) wall.box(M.joint, 5.5, wall.L, 0, .014, alt(h), alt(h) + .035); for (const s of [2.6, 5.4]) wall.box(M.joint, s, s + .012, 0, .012, alt(207.5), alt(213.4));
+    for (const s of [1.1, 3.25, 6.2]) { wall.box(M.steel, s - .035, s + .035, .02, .06, alt(214.9), top + .06); wall.box(M.steel, s - .035, s + .035, -.3, .06, top + .04, top + .08); }
+    for (let r = 0; r < 4; r++) for (let c = 0; c < (r < 3 ? 4 : 1); c++) { const s = 1.05 + c * 1.62, h = alt(212.05 - r * 1.62); wall.box(M.coping, s - .57, s + .57, .03, .15, h, h + 1.12); wall.box(M.white, s - .55, s + .55, .14, .165, h + .02, h + 1.1); }   // πλακέτες συνεργατών, κενές
+    for (let r = 0; r < 3; r++) wall.box(M.slateDark, 1, 6, 0, .035, alt(212.95 - r * 1.62), alt(212.99 - r * 1.62)); wall.box(M.slateDark, .98, 1.02, 0, .035, alt(207.6), alt(212.99));
+    soft.wall(wall, 0, wall.L - 2.2, alt(203.6), alt(204.4), .3);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 1.06), new THREE.MeshStandardMaterial({ map: signTexture('#ffffff'), transparent: true, alphaTest: .35, roughness: .6, emissive: '#ffffff', emissiveMap: signTexture('#ffffff'), emissiveIntensity: 0 })); const q = wall.at(3.75, .17); m.position.set(q[0], alt(214.45), -q[1]); m.rotation.y = Math.atan2(wall.n[0], -wall.n[1]); m.castShadow = true; world.add(m); M.signFace = m.material;
 
     // Πλευρά Σπάρτης, από νότο προς βορρά
-    const side = F(E(22.5, 1.9), E(22.5, 26));
-    side.box(M.slate, 2.4, 10.6, 0, 1.5, alt(207.2), alt(208.7)); side.rail(2.4, 10.6, 1.4, alt(208.7), .35); side.box(M.grey, 9.6, 9.95, .9, 1.25, alt(201.5), alt(207.2));
-    side.curtain(2.7, 9.1, alt(208.7), alt(214.3), { o: .5, rows: [1, 2, .9, 2] }); side.box(M.slate, 2.4, 9.2, 0, .62, alt(214.3), alt(214.6)); side.windows(1, 9, alt(204.6), alt(205.4), { w: 1.5 });
-    for (const [s, r] of [[13.3, .5], [13.95, .34], [14.45, .24]]) side.box(M.rail, s - r / 2, s + r / 2, .1, .1 + r, alt(202), alt(217));      // πράσινοι σωλήνες
-    side.box(M.slate, 15.3, 22.9, 0, .7, alt(207.7), alt(210.35)); side.box(M.slate, 15.3, 22.9, 0, .7, alt(210.55), alt(213.8));                 // δύο κλειστά πλαίσια
+    const side = F(E(22.5, 1.9), E(22.5, 26)), low = F(E(22.6, 1.9), E(22.6, 26));
+    side.box(M.slate, 2.4, 10.6, 0, 1.5, alt(207.2), alt(208.7)); side.box(M.joint, 2.39, 10.61, 1.5, 1.512, alt(207.68), alt(207.72)); side.rail(2.4, 10.6, 1.4, alt(208.7), .35); side.box(M.grey, 9.6, 9.95, .9, 1.25, alt(201.5), alt(207.2));
+    side.box(M.frame, 2.7, 9.1, 0, .48, alt(208.7), alt(214.3)); side.curtain(2.7, 9.1, alt(208.7), alt(214.3), { o: .5, col: .82, rows: [1.85, .9, .72, 2.05, .6], sash: [0, 3], slab: 1 }); side.box(M.slate, 2.4, 9.2, 0, .72, alt(214.3), alt(214.75)); side.box(M.coping, 2.38, 9.22, 0, .76, alt(214.75), alt(214.8));
+    for (const s of [.7, 3.3, 5.9, 8.5, 12]) low.louvre(s, s + 1.9, alt(205), alt(205.95)); for (const s of [2.95, 8.15, 11.5]) kit.tube(M.cream, [low.at(s, .08)[0], alt(202), -low.at(s, .08)[1]], [low.at(s, .08)[0], alt(207.2), -low.at(s, .08)[1]], .06);
+    soft.wall(low, 0, low.L, alt(207.2), alt(205.9), .35); soft.wall(side, 2.4, 10.6, alt(208.7), alt(209.4), .25);
+    for (const [s, r] of [[13.3, .27], [13.95, .19], [14.45, .13]]) { const p = side.at(s, .12 + r), v = h => [p[0], alt(h), -p[1]]; kit.tube(M.rail, v(202), v(217), r, r, 14); kit.tube(M.rail, v(217), v(217.25), r * 1.35, r * .5, 14); for (const h of [204.5, 208.2, 211.8, 215.2]) kit.tube(M.steel, v(h), v(h + .09), r + .025, r + .025, 14); }      // πράσινοι σωλήνες
+    for (const [a, b] of [[207.7, 210.35], [210.55, 213.8]]) { side.box(M.slate, 15.3, 22.9, 0, .7, alt(a), alt(b)); side.box(M.coping, 15.27, 22.93, 0, .73, alt(b), alt(b) + .05); for (const s of [17.2, 19.1, 21]) side.box(M.joint, s - .012, s + .012, .69, .712, alt(a), alt(b)); side.box(M.joint, 15.3, 22.9, .69, .712, alt(a) + .45, alt(a) + .485); soft.wall(side, 15.3, 22.9, alt(a), alt(a) - .8, .3); }   // δύο κλειστά πλαίσια
     // Βόρειο τμήμα με τα μπαλκόνια
-    const ring = P([16, 25.4], [23.4, 25.4], [23.4, 48.5], [3.7, 48.5], [3.7, 41.5], [16, 41.5]); kit.prism(M.slate, ring, alt(207.7), alt(208.85)); kit.prism(M.slate, ring, alt(211.4), alt(212.6));
-    for (const w of [F(E(21.6, 26), E(21.6, 47)), F(E(21.6, 47), E(5, 47))]) { for (const [a, b] of [[204.9, 206.9], [209.1, 210.9], [212.8, 214.2]]) w.windows(.7, w.L - .7, alt(a), alt(b)); w.rail(0, w.L, 1.7, alt(208.85), .3); w.rail(0, w.L, 1.7, alt(212.6), .3); }
-    units([[70, 40, 3.2, 1.6, 1.1, alt(215.7)], [74, 30.5, 3.4, 1.4, .9, alt(215.7)], [67, 47, 1.4, 1.4, .8, alt(215.7)], [62, 20.5, 1.2, 1.2, .7, alt(215.7)]]);
+    const ring = P([16, 25.4], [23.4, 25.4], [23.4, 48.5], [3.7, 48.5], [3.7, 41.5], [16, 41.5]); for (const [a, b] of [[207.7, 208.85], [211.4, 212.6]]) { kit.prism(M.slate, ring, alt(a), alt(b)); kit.groove(ring, alt(a) + .42); }
+    for (const w of [F(E(21.6, 26), E(21.6, 47)), F(E(21.6, 47), E(5, 47))]) { for (const [a, b] of [[204.9, 206.9], [209.1, 210.9], [212.8, 214.2]]) w.windows(.7, w.L - .7, alt(a), alt(b)); for (const [a, k] of [[207.7, .34], [211.4, .4], [214.7, .3]]) soft.wall(w, 0, w.L, alt(a), alt(a) - 1, k, .1); w.rail(0, w.L, 1.7, alt(208.85), .3); w.rail(0, w.L, 1.7, alt(212.6), .3); }
+    // Δώμα: δύο καμπύλοι αεραγωγοί, τσιμεντένιος όγκος, κλιματιστικές μονάδες, ηλιακοί
+    const R = y.r1 - .45; elbow(M.unit, 55, 26.6, R, [-.8, .6]); elbow(M.unit, 58.6, 25.3, R, [-.95, .3], .42, .5); kit.block(M.concrete, [72, 36.8], [.915, -.403], 3.6, 2.4, R, R + 1.75); kit.block(M.coping, [72, 36.8], [.915, -.403], 3.8, 2.6, R + 1.75, R + 1.85);
+    for (const [x, n] of [[62.5, 21], [66.2, 30], [74.2, 40.2], [83, 52.5]]) chiller(x, n, R); solar(74.5, 52.2, R, [.915, -.403]); solar(77.4, 50.9, R, [.915, -.403]); kit.block(M.steel, [69.3, 42], [.915, -.403], 2.6, .9, R + .5, R + 1.3); vents([[56.2, 34], [61.4, 44.5], [66, 55], [60.5, 31]], R);
+    for (const [a, b] of [[[72.6, 38], [74.2, 41]], [[74.2, 41], [80, 47.4]]]) kit.tube(M.unit, [a[0], R + .35, -a[1]], [b[0], R + .35, -b[1]], .13);
+    soft.ring(P([1.6, 1.3], [21.9, 1.3], [22.6, 26], [21.6, 47], [5, 47], [1.6, 40]), 2.2, (x, n) => { const [s, o] = toW(x, n); return s > 34.2 && o < 56 && inside([x, n], P([-6, 3], [2, 3], [2, 40], [-6, 40])) ? GARDEN : Math.max(yardLevel(x, n), -99); }, .4);
   }
-
-  /* 4.2 Βόρεια πτέρυγα, προς την Αμοργού. Μετρημένα: ζώνη 209,1 έως 210,1, γυάλινη όψη έως 215,4. */
+  /* 4.2 Βόρεια πτέρυγα, προς την Αμοργού. Μετρημένα: ζώνη 209,1 έως 210,1. Όψη προς την αυλή από φωτογραφίες. */
   {
-    const a = [16.3, 69.6], b = [51.3, 47.2], c = [65.8, 60.6], d = [25.9, 86.9];
-    kit.prism(M.cream, [a, b, [60.5, 61], c, d], alt(200), alt(209.1)); kit.prism(M.slate, offset([a, b, [60.5, 61], c, d], 1.1), alt(209.1), alt(210.1), M.roofGrey); kit.prism(M.slate, offset([a, b, [60.5, 61], c, d], .8), alt(205.5), alt(206.4));
-    const s = F(a, b), n = F(c, d), up = [s.at(0, -1.4), s.at(s.L - 1, -1.4), [59, 62.5], n.at(1, -.3), n.at(n.L, -.3)];
-    kit.prism(M.dark, up, alt(210), alt(215.4)); kit.roof(M.slate, offset(up, .35), alt(215.4), alt(216), M.roofGrey, .3, .25);
-    F(up[0], up[1]).curtain(0, dist(up[0], up[1]), alt(210.1), alt(215.4), { rows: [1.7, .8, 1.7, 1.1] }); F(up[3], up[4]).curtain(0, dist(up[3], up[4]), alt(210.1), alt(215.4), { rows: [1.1, 1.2, .9, 1.2, .9] }); F(up[1], up[2]).curtain(0, dist(up[1], up[2]), alt(210.1), alt(215.4));
-    s.windows(1, s.L - 1, alt(206.8), alt(208.7)); n.windows(1, n.L - 1, alt(206.8), alt(208.7)); s.windows(2, s.L - 3, alt(204.2), alt(204.8), { w: 2.8, gap: 1.2 });
-    kit.roof(M.pale, [[51, 47.5], [58.8, 45.8], [64, 54], [55.6, 60]], alt(200), alt(212.4), M.roofLight);                        // χαμηλός σύνδεσμος με το ανατολικό κτίριο
+    const a = [16.3, 69.6], b = [51.3, 47.2], c = [65.8, 60.6], d = [25.9, 86.9], N = [a, b, [60.5, 61], c, d], B1 = offset(N, 1.1), B2 = offset(N, .8);
+    kit.prism(M.cream, N, alt(200), alt(209.1)); kit.prism(M.slate, B1, alt(209.1), alt(210.1), M.roofGrey); kit.groove(B1, alt(209.45)); kit.prism(M.slate, B2, alt(206.1), alt(207.1)); kit.groove(B2, alt(206.45));
+    const s = F(a, b), n = F(c, d), up = [s.at(0, -1.4), s.at(s.L - 1, -1.4), [59, 62.5], n.at(1, -.3), n.at(n.L, -.3)], t = alt(215.85), g = alt(210.1), G = [1.1, .55, .6, 1.15, 1.15];
+    kit.prism(M.dark, up, alt(210), t); const hat = offset(up, .16); kit.roof(M.slateLight, hat, t, alt(216.15), M.roofGrey, .22, .2); kit.coping(hat, alt(216.15), .22);
+    const f0 = F(up[0], up[1]), f1 = F(up[1], up[2]), f2 = F(up[3], up[4]); f0.curtain(0, f0.L, g, t, { col: .84, rows: G, sash: [0, 3], slab: 1, open: [[31, 3]] }); f2.curtain(0, f2.L, g, t, { col: .95, rows: [1.1, 1.2, .9, 1.2, .9], sash: [0, 3] }); f1.curtain(0, f1.L, g, t, { rows: G });
+    s.windows(.5, s.L - 1, alt(207.45), alt(208.85), { w: 2.3, gap: .36, parts: 2 }); n.windows(1, n.L - 1, alt(207.45), alt(208.85)); for (let q = 10; q < s.L - 4; q += 2.75) s.louvre(q, q + 2.3, alt(205.15), alt(205.7), .015, M.frame);
+    soft.wall(s, 0, s.L, alt(206.1), alt(204.9), .45); soft.wall(s, 0, s.L, alt(209.1), alt(208.2), .4, .1); soft.wall(n, 0, n.L, alt(206.1), alt(204.9), .4); soft.wall(n, 0, n.L, alt(209.1), alt(208.2), .4, .1); soft.wall(s, 9, s.L, GARDEN, GARDEN + .7, .3);
+    s.box(M.dark, 5.4, 8.9, -.05, .03, UPPER, alt(206.1)); s.door(6.3, 8.4, UPPER, alt(206), { glass: true, o: .04 }); s.box(M.kerb, 9.1, 13.5, .05, 1.9, UPPER - .3, UPPER + .14); s.box(M.concrete, 10.6, 12, .5, .95, UPPER + .14, UPPER + .55);   // είσοδος από την αυλή
+    { const v = (q, o, h) => { const p = s.at(q, o); return [p[0], alt(h), -p[1]]; }; for (const h of [212.95, 215.1]) for (const o of [-.6, 0]) kit.bar(M.trellis, v(8.6, o, h), v(16.6, o, h), .09); for (let q = 0; q < 10; q++) { const x = 8.6 + q * .8; for (const h of [212.95, 215.1]) kit.bar(M.trellis, v(x, -.6, h), v(x + .8, 0, h), .04); } for (const q of [8.6, 11.27, 13.93, 16.6]) for (const o of [-.6, 0]) kit.bar(M.trellis, v(q, o, 212.95), v(q, o, 215.1), .06); for (const q of [8.6, 11.27, 13.93]) { kit.bar(M.trellis, v(q, 0, 212.95), v(q + 2.67, 0, 215.1), .04); kit.bar(M.trellis, v(q, 0, 215.1), v(q + 2.67, 0, 212.95), .04); } for (const q of [8.6, 16.6]) kit.bar(M.trellis, v(q, -1.4, 214), v(q, 0, 214), .06); }   // μεταλλικό δικτύωμα πάνω στη γυάλινη όψη
+    // Σύνδεσμος με το ανατολικό κτίριο: λευκός όγκος με υαλοπέτασμα και πύργος από πάνω
+    const K = [[51.2, 51.5], [58.9, 46.6], [64, 54], [55.6, 60]], l = F(K[0], K[1]); kit.prism(M.pale, K, alt(200), t); kit.roof(M.white, [l.at(-3.6, -1), l.at(l.L, .06), [64, 54], [54, 61]], t - .02, alt(219.1), M.roofLight, .25, .25);
+    l.box(M.dark, 1.7, l.L - .3, 0, .06, alt(209.9), t); l.curtain(1.8, l.L - .4, alt(210), t, { o: .1, n: 7, rows: G, slab: 1 }); l.box(M.coping, 1.4, l.L, 0, .9, alt(209.4), alt(209.85)); l.box(M.pale, 1.8, l.L - .3, 0, .03, GARDEN, alt(206.5)); l.curtain(5.2, l.L - .5, GARDEN + .1, alt(206.4), { o: .06, n: 3, rows: [2.1, .5], blinds: 0 }); l.box(M.cream, 1.8, l.L - .3, 0, .04, alt(206.5), alt(209.2)); l.windows(2.2, l.L - .8, alt(207.3), alt(208.6), { w: 2, o: .05 }); l.door(3, 4.9, GARDEN, GARDEN + 2.2, { glass: true, o: .04 }); for (const q of [1.6, l.L - .3]) l.box(M.pale, q - .15, q + .15, 0, .8, GARDEN, alt(209.4));
     kit.roof(M.pale, [[22, 82], [29, 77.6], [32, 82.3], [25, 86.8]], alt(215.4), alt(217.4), M.roofLight);
-    units([[40, 68, 5, 1.4, .9, alt(215.7)], [38.6, 64.8, 2.6, 1.6, .9, alt(215.7)], [27, 75, 3.6, 2, 1.1, alt(215.7)], [57, 56, 2.4, 1.2, .8, alt(215.7)]]);
+    // Πράσινοι κατακόρυφοι σωλήνες στη συμβολή με τη δυτική πτέρυγα
+    for (const [q, o, r, h] of [[52, 1.5, .3, 218.2], [51.2, 1.3, .2, 217], [50.7, 1.7, .16, 216.6], [52.6, 2.4, .26, 218.4]]) { const p = W(q, o), v = z => [p[0], z, -p[1]]; kit.tube(M.rail, v(UPPER), v(alt(h)), r, r, 12); kit.tube(M.dark, v(alt(h)), v(alt(h + .3)), r * .7, r * .7, 12); kit.tube(M.dark, v(alt(h + .3)), v(alt(h + .38)), r * 1.5, r * 1.5, 12); }
+    solar(39.6, 63.5, alt(216), [.842, -.539]); solar(42.6, 61.6, alt(216), [.842, -.539]); for (const q of [[33, 71], [36.6, 68.7], [47, 62], [50.6, 59.7]]) kit.block(M.skylight, q, [.842, -.539], 2.4, .8, alt(215.95), alt(216.3)); units([[27, 75, 3.6, 2, 1.1, alt(215.7)], [57, 56, 1.4, 1.2, .8, alt(218.7)]]); chiller(52, 57.6, alt(215.95), [.842, -.539], 1.5);
+    kit.prism(M.white, [[17.6, 72.4], [24.4, 68.1], [24.9, 68.9], [18.1, 73.2]], alt(215.9), alt(216.9));
+    soft.ring([s.at(0, 0), s.at(s.L, 0), s.at(s.L, -4), s.at(0, -4)], 1.6, () => GARDEN, .35);
   }
 
-  /* 4.3 Δυτική πτέρυγα, κατά μήκος της Ρέας. */
+  /* 4.3 Δυτική πτέρυγα, κατά μήκος της Ρέας. Νότιο τμήμα «Σχολές» με υαλοπέτασμα, βόρειο με ζώνες και εξώστες.
+     Ύψη και όψη προς την αυλή από φωτογραφίες. Η πλευρά της Ρέας είναι εκτίμηση. */
   {
-    const P = [[-32.5, 38.4], [-12.9, 25.5], [16.3, 69.6], [25.9, 86.9], [30.7, 94.2], [14.6, 104.4]], out = offset(P, 1.25);
-    kit.prism(M.pale, P, alt(196), alt(213.1));
-    kit.prism(M.slate, out, alt(205.3), alt(206.5)); kit.prism(M.slate, out, alt(209.2), alt(210.4)); kit.roof(M.slate, out, alt(213.1), alt(214.5), M.roofLight);
-    P.forEach((p, i) => { if (i === 2 || i === 3) return; const w = F(p, P[(i + 1) % P.length]), e = i === 1 ? w.L - 2 : w.L - .8; w.windows(.8, e, alt(206.9), alt(208.6)); w.windows(.8, e, alt(210.8), alt(212.5)); if (i !== 4) w.windows(.8, Math.min(e, 44), alt(203), alt(204.6)); w.rail(0, w.L, 1.15, alt(206.5), .35); w.rail(0, w.L, 1.15, alt(210.4), .35); });
-    const w = F(P[5], P[0]); kit.bar(M.slate, [...(q => [q[0], alt(209.7), -q[1]])(w.at(35, 1.7))], [...(q => [q[0], alt(205.9), -q[1]])(w.at(43, 1.7))], .8);   // εξωτερική σκάλα προς τη Ρέας
-    kit.roof(M.slate, [[-6.9, 73.6], [9.3, 61.2], [17, 71.6], [26.4, 86], [31.4, 94.4], [14.5, 105.2]], alt(214.3), alt(215.3), M.roofGrey);                         // ψηλότερο μεταλλικό δώμα
-    kit.roof(M.pale, [[-9.2, 47.8], [-2.7, 43], [2.8, 49.8], [-3.8, 54.8]], alt(214), alt(217), M.roofLight);                                                      // απόληξη κλιμακοστασίου
-    for (let r = 0; r < 4; r++) for (const k of [-3.7, 3.7]) kit.block(M.skylight, [20 - r * 1.35 + k * .89, 97 - r * 2.05 - k * .46], [.89, -.46], 6.9, 1.15, alt(214.8), alt(215.75));
-    units([[8.5, 73.5, 4.5, 3.4, 1.7, alt(214.9)], [14, 76.5, 2.6, 2, 1.2, alt(214.9)], [5.5, 69, 2, 1.4, 1, alt(214.9)]]);
+    const old = [[-32.5, 38.4], [-12.9, 25.5], [16.3, 69.6], [25.9, 86.9], [30.7, 94.2], [14.6, 104.4]], ox = offset(old, 1.25);
+    // α. «Σχολές»: s 0 έως 21,5
+    const A = [old[0], old[1], W(21.5, 0), W(21.5, -22.7)], a1 = [W(-1.25, -24.75), W(-1.25, 1.25), W(21.7, 1.25), W(21.7, -23.95)], c0 = alt(211.5), c1 = alt(212.7), b0 = alt(205.2), b1 = alt(206.1);
+    kit.prism(M.pale, A, alt(196), c0); kit.prism(M.slate, a1, b0, b1); kit.groove(a1, b0 + .34); kit.roof(M.slate, a1, c0, c1, M.roofLight); kit.groove(a1, c0 + .42); kit.coping(a1, c1); kit.prism(M.slate, wbox(21.48, 21.7, 0, 1.24), b1, c0);
+    const e = F(A[1], A[2]); e.curtain(11.9, 21.3, b1 + .22, c0, { n: 12, rows: [1.55, 1.6, 1.5, .55], sash: [0, 2], open: [[1, 0]] }); e.box(M.coping, 11.9, 21.3, 0, .16, b1 + .16, b1 + .22); e.box(M.wood, 17, 19.4, .75, 1.05, b1 + .4, b1 + .46); for (const q of [17.2, 19.2]) e.box(M.wood, q - .04, q + .04, .75, 1.05, b1, b1 + .4);
+    kit.railing([W(-1.2, 1.2), W(21.6, 1.2)], b1, .3); kit.railing([W(-1.2, -20), W(-1.2, 1.2), W(21.6, 1.2)], c1 + .05, .28);
+    soft.wall(e, 0, e.L, c0, c0 - 1.3, .4, .2); soft.wall(e, 0, e.L, b1, b1 + .5, .22); soft.wall(e, 0, e.L, b0, b0 - 1.4, .4);
+    e.box(M.dark, 14.6, 16.4, -.05, .03, alt(201.78), alt(204.5)); e.door(14.75, 16.25, alt(201.8), alt(204.3), { glass: true, o: .04 }); for (const q of [14.4, 16.6]) { const p = e.at(q, .95); kit.tube(M.rail, [p[0], alt(201.6), -p[1]], [p[0], b0, -p[1]], .09); kit.railing([e.at(q, 1), e.at(q, 2.4)], alt(201.78), .95, 1.4); }          // είσοδος Κτιρίου Σ
+    e.windows(12.9, 13.95, alt(203.35), alt(204.35), { w: 1.05, parts: 1 }); e.box(M.coping, 8.5, 12.6, 0, .05, alt(202.2), alt(204.2)); e.box(M.purple, 8.6, 12.5, .04, .065, alt(202.3), alt(204.1)); e.box(M.white, 13.3, 13.7, 0, .04, alt(202.7), alt(203)); e.windows(1, 7.6, alt(202.9), alt(204.2), { w: 1.9 });
+    letters('ΣΧΟΛΕΣ', '#e8663c', 2.7, .62, e, 19.6, 1.275, alt(205.72));
+    for (const w of [F(A[3], A[0]), F(A[0], A[1])]) { const q = w.L - .8; w.box(M.slateLight, 0, w.L, 0, .55, alt(208.7), alt(209.35)); for (const [a, b] of [[202.3, 204], [206.85, 208.35], [209.75, 211.2]]) w.windows(.8, q, alt(a), alt(b)); w.rail(0, w.L, 1.15, b1, .3); soft.wall(w, 0, w.L, c0, c0 - .9, .35, .1); soft.wall(w, 0, w.L, b0, b0 - 1, .35, .1); }
+    // β. Βόρειο τμήμα: s 28 έως τη βόρεια πτέρυγα, με εσοχή ανάμεσα
+    const B = [W(21.5, -22.7), W(21.5, -1.6), W(28.2, -1.6), W(28.2, 0), old[2], old[3], old[4], old[5]], b2 = [W(21.71, -23.95), W(21.71, -.35), W(26.95, -.35), W(26.95, 1.25), ox[2], ox[3], ox[4], ox[5]];
+    kit.prism(M.pale, B, alt(196), alt(211.9)); for (const [p, q] of [[205.6, 206.45], [208.5, 209.6]]) { kit.prism(M.slate, b2, alt(p), alt(q)); kit.groove(b2, alt(p) + .36); } kit.roof(M.slate, b2, alt(211.9), alt(212.95), M.roofLight); kit.groove(b2, alt(212.25)); kit.coping(b2, alt(212.95));
+    B.forEach((p, i) => { if (i < 3 || i === 4) return; const w = F(p, B[(i + 1) % B.length]), yard = i === 3, q = yard ? w.L - 1.5 : w.L - .8; w.windows(.7, q, alt(206.9), alt(208.35), yard ? { w: 2.3, gap: .4 } : {}); w.windows(.7, q, alt(210.05), alt(211.7), yard ? { w: 2.3, gap: .4 } : {});
+      if (yard) for (let s = 1; s < w.L - 3; s += 2.7) w.louvre(s, s + 2.3, alt(204.75), alt(205.3), .015, M.frame); else w.windows(.8, q, alt(203), alt(204.6)); for (const k of [206.45, 209.6]) w.rail(0, w.L, 1.15, alt(k), .32); for (const [k, z] of [[211.9, 1], [208.5, .9], [205.6, .8]]) soft.wall(w, 0, w.L, alt(k), alt(k) - z, .38, .1); });
+    { const w = F(W(21.7, -1.6), W(28.2, -1.6)); w.curtain(.15, 5.1, alt(206.6), alt(211.9), { n: 6, rows: [1, 1, 1, 1], blinds: 0 }); w.box(M.dark, .3, 5, -.05, .03, alt(204.1), alt(206.6)); w.door(1.4, 3.3, alt(204.16), alt(206.4), { glass: true, o: .04 });
+      const v = (s, o, h) => { const p = W(s, o); return [p[0], alt(h), -p[1]]; }; for (const [p, q, h0, h1] of [[-1.5, .6, 207.35, 207.2], [.6, 2.2, 207.2, 206.95], [2.2, 2.45, 206.95, 206.5]]) kit.quad(M.canopy, v(22.3, p, h0), v(27.2, p, h0), v(27.2, q, h1), v(22.3, q, h1), [.2, .97, .1], 5, 1); for (const s of [22.35, 27.15]) { kit.bar(M.rail, v(s, 2.2, 204.1), v(s, 2.2, 206.95), .07); kit.bar(M.rail, v(s, -1.5, 207.3), v(s, 2.2, 206.93), .06); } kit.bar(M.rail, v(22.35, 2.2, 206.93), v(27.15, 2.2, 206.93), .06); }   // στέγαστρο κύριας εισόδου δυτικής πτέρυγας
+    // γ. Τελευταίος όροφος, σε εσοχή
+    const C3 = [[-6.9, 73.6], [9.3, 61.2], [17, 71.6], [26.4, 86], [31.4, 94.4], [14.5, 105.2]], in3 = offset(C3, -1.5), r3 = alt(215.9); kit.prism(M.pale, in3, alt(212.4), alt(215)); kit.roof(M.slate, C3, alt(215), r3, M.roofGrey); kit.groove(C3, alt(215.3)); kit.coping(C3, r3);
+    { const p = F(in3[0], in3[1]), q = F(in3[1], in3[2]), z = F(in3[5], in3[0]); p.windows(p.L - 8, p.L - .8, alt(213.2), alt(214.7), { w: 2.2, gap: .6 }); q.curtain(.2, q.L - .4, alt(213), alt(215), { col: 1.1, rows: [1.6, .5] }); z.windows(1, z.L - 1, alt(213.2), alt(214.6)); for (const w of [p, q, z]) soft.wall(w, 0, w.L, alt(215), alt(214), .4, .1); for (const s of [2, 5.4]) { const m = p.at(s, .3); kit.block(M.unit, m, p.d, .85, .35, alt(212.6), alt(213.25)); } }
+    kit.roof(M.white, [[-9.2, 47.8], [-2.7, 43], [2.8, 49.8], [-3.8, 54.8]], alt(212), alt(215), M.roofLight, .2, .25);                                               // λευκός όγκος στο δώμα
+    { const w = F(ox[5], ox[0]); kit.bar(M.slate, [...(q => [q[0], alt(209.2), -q[1]])(w.at(35, .5))], [...(q => [q[0], alt(205.9), -q[1]])(w.at(43, .5))], .8); }               // εξωτερική σκάλα προς τη Ρέας
+    for (let r = 0; r < 4; r++) for (const k of [-3.7, 3.7]) kit.block(M.skylight, [20 - r * 1.35 + k * .89, 97 - r * 2.05 - k * .46], [.89, -.46], 6.9, 1.15, alt(215.4), alt(216.3));
+    // Εξοπλισμός δωμάτων: πετάσματα από λαμαρίνα, κλιματιστικά, κεραίες, εξαερισμοί
+    { const Y = alt(215.5), wall = (p, q, h) => { const f = F(p, q); f.box(M.screen, 0, f.L, 0, .05, Y + .1, Y + h); for (let s = 0; s <= f.L + .1; s += f.L / 3) { f.box(M.steel, s - .03, s + .03, -.06, 0, Y, Y + h + .05); const a = f.at(s, 0), b = f.at(s, -1.4); kit.bar(M.steel, [a[0], Y + h * .9, -a[1]], [b[0], Y, -b[1]], .045); } }; wall([-.5, 70.4], [5.6, 66.3], 2.4); wall([12.6, 68.8], [15.6, 73.4], 2.2); units([[8.5, 73.5, 4.5, 3.4, 1.7, Y - .2], [14, 79.5, 2.6, 2, 1.2, Y - .2], [4.5, 76, 2, 1.4, 1, Y - .2]]); for (const q of [[11.5, 71.6], [18.2, 82.4]]) chiller(...q, Y, [.83, -.55]); for (const k of [0, .35, .7]) kit.tube(M.unit, [6 + k, Y + .5, -(70 + k)], [15.6 + k * .5, Y + .5, -(72.2 + k)], .1); }
+    for (const [x, n] of [[-19, 36.4], [-17.3, 39], [-15.6, 41.6]]) { const Y = alt(212.25); kit.bar(M.mast, [x, Y, -n], [x, Y + 2.2, -n], .08); for (let i = 0; i < 3; i++) kit.bar(M.steel, [x, Y + .9, -n], [x + Math.cos(i * 2.1) * .8, Y, -n + Math.sin(i * 2.1) * .8], .04); }
+    vents([W(4, -1.5), W(9.5, -1.6), W(14.5, -1.4), W(18, -3)], alt(212.25)); vents([W(29.5, -2), W(32, -2), W(34.5, -2)], alt(212.5));
+    for (const [q, r] of [[W(37, -4), .8], [W(17, -9), .55]]) { const Y = alt(212.4); kit.bar(M.steel, [q[0], Y, -q[1]], [q[0], Y + .9, -q[1]], .07); kit.tube(M.white, [q[0], Y + .95, -q[1]], [q[0] + .22, Y + 1.08, -q[1] + .24], .12, r, 16, false); }
+    soft.ring([W(0, 0), W(16.5, 0), W(16.5, -3), W(0, -3)], 1.4, (x, n) => Math.max(yardLevel(x, n), toW(x, n)[1] < 2.4 && toW(x, n)[0] > 6 ? alt(201.8) : -99), .3);
   }
 
   /* 4.4 Νοτιοδυτικό συγκρότημα: τρεις όγκοι γύρω από χαμηλό σύνδεσμο. Στέψη περίπου στα 212. */
   {
-    const W = [[-61.5, -.9], [-41.6, -14.3], [-17.4, 22], [-37, 35.2]];                       // όγκος προς Ρέας και Εγνατίας
-    kit.prism(M.pale, W, alt(196), alt(210.3)); kit.roof(M.slateLight, offset(W, .5), alt(210.3), alt(212), M.roofGrey);
-    const reas = F(W[3], W[0]); reas.box(M.slate, 16.5, reas.L, 0, 1.5, alt(202.4), alt(203.6)); reas.rail(16.5, reas.L, 1.4, alt(203.6), .3); reas.box(M.pale, 18, 23, 0, .7, alt(203.6), alt(210.5)); reas.box(M.pale, 32, reas.L, 0, .7, alt(203.6), alt(210.5)); reas.curtain(23, 32, alt(203.7), alt(210.4), { o: .35, rows: [1.6, .9, 2, .9, 1.2] });
+    const Q = [[-61.5, -.9], [-41.6, -14.3], [-17.4, 22], [-37, 35.2]];                       // όγκος προς Ρέας και Εγνατίας
+    kit.prism(M.pale, Q, alt(196), alt(210.3)); kit.roof(M.slate, offset(Q, .5), alt(210.3), alt(212), M.roofGrey); kit.groove(offset(Q, .5), alt(210.85)); kit.coping(offset(Q, .5), alt(212));
+    const reas = F(Q[3], Q[0]); reas.box(M.slate, 16.5, reas.L, 0, 1.5, alt(202.4), alt(203.6)); reas.rail(16.5, reas.L, 1.4, alt(203.6), .3); reas.box(M.pale, 18, 23, 0, .7, alt(203.6), alt(210.5)); reas.box(M.pale, 32, reas.L, 0, .7, alt(203.6), alt(210.5)); reas.curtain(23, 32, alt(203.7), alt(210.4), { o: .35, rows: [1.6, .9, 2, .9, 1.2] });
     reas.windows(1, 16, alt(203.4), alt(205.2)); reas.windows(1, 16, alt(207.2), alt(208.9)); reas.windows(19, 43, alt(200.6), alt(201.8), { w: 2.8, gap: 1 });
-    const eg = F(W[0], W[1]); for (const [a, b] of [[202.6, 204.1], [206.4, 207.7]]) eg.box(M.slateLight, 0, eg.L, 0, 1.2, alt(a), alt(b)); for (const [a, b] of [[199.9, 201.8], [204.6, 206.1], [208.1, 209.7]]) eg.windows(.8, eg.L - .8, alt(a), alt(b));
+    const eg = F(Q[0], Q[1]); for (const [a, b] of [[202.6, 204.1], [206.4, 207.7]]) eg.box(M.slateLight, 0, eg.L, 0, 1.2, alt(a), alt(b)); for (const [a, b] of [[199.9, 201.8], [204.6, 206.1], [208.1, 209.7]]) eg.windows(.8, eg.L - .8, alt(a), alt(b));
 
     const S = [[-34.6, -19], [-13.3, -33.4], [-2, -17], [-23.5, -2.5]];                       // όγκος με τους φεγγίτες, στην Εγνατίας
-    kit.prism(M.pale, S, alt(195), alt(210)); kit.roof(M.slateLight, offset(S, 1), alt(210), alt(212.1), M.roofLight);
+    kit.prism(M.pale, S, alt(195), alt(210)); kit.roof(M.slate, offset(S, 1), alt(210), alt(212.1), M.roofLight); kit.groove(offset(S, 1), alt(210.7)); kit.coping(offset(S, 1), alt(212.1));
     for (const i of [0, 1, 3]) { const w = F(S[i], S[(i + 1) % 4]); for (const [a, b] of [[202.7, 204.3], [206.5, 207.8]]) { w.box(M.slateLight, -1, w.L + 1, 0, 1, alt(a), alt(b)); w.rail(-1, w.L + 1, .9, alt(b), .3); } for (const [a, b] of [[200, 201.9], [204.7, 206.2], [208.2, 209.7]]) w.windows(.8, w.L - .8, alt(a), alt(b)); }
     for (let r = 0; r < 5; r++) for (const k of [-5, 5]) kit.block(M.skylight, [-21.4 + r * 1.32 + k * .83, -21.6 + r * 1.97 - k * .56], [.83, -.56], 8.6, .85, alt(211.7), alt(212.35));
 
     const N = [[-21.7, 2.5], [2.1, -13.6], [12.8, 2.1], [-11, 18.2]];                           // όγκος προς το εσωτερικό πάρκινγκ
-    kit.prism(M.pale, N, alt(198), alt(210.4)); kit.prism(M.slate, offset(N, 1), alt(204.2), alt(205.3)); kit.roof(M.slateLight, offset(N, 1), alt(210.4), alt(212.1), M.roofLight);
-    const p = F(N[2], N[3]), e = F(N[1], N[2]); p.curtain(.1, p.L - 3, alt(205.4), alt(210.4), { rows: [1.7, .7, 1.7] }); e.curtain(e.L - 7, e.L - .1, alt(205.4), alt(210.4), { rows: [1.7, .7, 1.7] }); e.windows(1, e.L - 8, alt(206.6), alt(208.6));
-    p.windows(2, p.L - 12, alt(201.9), alt(203.6)); for (let i = 0; i < 3; i++) p.box(i === 1 ? M.magenta : M.purple, p.L - 9 + i * 2.5, p.L - 7 + i * 2.5, 0, .08, alt(201.4), alt(203.9));
+    kit.prism(M.pale, N, alt(198), alt(210.4)); kit.prism(M.slate, offset(N, 1), alt(204.2), alt(205.3)); kit.roof(M.slate, offset(N, 1), alt(210.4), alt(212.1), M.roofLight); kit.groove(offset(N, 1), alt(210.95)); kit.groove(offset(N, 1), alt(204.6)); kit.coping(offset(N, 1), alt(212.1)); { const r = offset(N, .92); kit.railing([r[1], r[2], r[3]], alt(212.15), .26); kit.railing([r[1], r[2], r[3]], alt(205.3), .3); }
+    const p = F(N[2], N[3]), e = F(N[1], N[2]); p.curtain(.1, p.L - 3, alt(205.4), alt(210.4), { col: .85, rows: [1.55, 1.6, 1.5, .5], sash: [0, 2] }); e.curtain(e.L - 7, e.L - .1, alt(205.4), alt(210.4), { col: .85, rows: [1.55, 1.6, 1.5, .5], sash: [0, 2] }); e.windows(1, e.L - 8, alt(206.6), alt(208.6));
+    p.windows(2, p.L - 12, alt(201.9), alt(203.6)); p.door(p.L - 8.6, p.L - 6.8, alt(201.75), alt(204)); p.louvre(3, 5.4, alt(200.9), alt(201.5)); for (const w of [p, e]) { soft.wall(w, 0, w.L, alt(210.4), alt(209.2), .4, .15); soft.wall(w, 0, w.L, alt(204.2), alt(203), .4, .1); }
     kit.roof(M.pale, [[-35, -4.5], [-22, -13], [-12, 3], [-24.5, 11.5]], alt(196), alt(209.6), M.roofLight);
+    vents(Array.from({ length: 8 }, (_, i) => lerp2([9.2, 3], [-8.6, 15.1], i / 7)), alt(211.65)); kit.bar(M.dark, [9.6, alt(211.75), -.6], [-9.6, alt(211.75), -13.6], .1); chiller(-46, 6, alt(211.55), [.83, -.55]); chiller(-43.6, 9.6, alt(211.55), [.83, -.55]); vents([[-52, 2], [-34, 27], [-28, 16], [-10, -25], [-24, -8.5]], alt(211.6));
+    for (const w of [reas, eg]) { soft.wall(w, 0, w.L, alt(210.3), alt(209.4), .35, .1); }
     units([[-25.5, 2.5, 3.4, 2, 1.4, alt(209.2)], [-22, 6, 2.6, 2.6, 1.2, alt(209.2)], [-27, -2.4, 2, 1.2, 1, alt(209.2)], [-19.5, -.5, 3, 1.4, 1.5, alt(209.2)], [-7, 11, 2.2, 1.2, .8, alt(211.6)], [-3, 1, 1.4, 1.4, .8, alt(211.6)]]);
   }
 
   /* 4.5 Ισόγειο βοηθητικό κτίριο στη γωνία Πέλικα: εμφανείς κολόνες και περσίδες. */
   {
     const P = [[9.9, -38.6], [23.7, -47.5], [29.5, -38.7], [37, -43.6], [41.4, -36.9], [27.3, -27.8], [21.8, -36.3], [14.5, -31.5]], t = alt(205.2);
-    kit.roof(M.sub, P, alt(196), t, M.roofLight, .3);
+    kit.roof(M.sub, P, alt(196), t, M.roofLight, .3); kit.coping(P, t, .3); vents([[18, -39.5], [25, -34], [34.5, -36.4]], t - .3); chiller(29, -33, t - .3, [.83, -.55], 1.3); soft.ring(P, 1.4, (x, n) => T(x, n) + .16, .3);
     P.forEach((p, i) => { const w = F(p, P[(i + 1) % P.length]), n = Math.max(1, Math.round(w.L / 4.4)), g = w.L / n; for (let k = 0; k <= n; k++) w.box(M.sub, k * g - .28, k * g + .28, 0, .38, alt(196), t + .15); for (let k = 0; k < n; k++) if (g > 2.6) { w.box(M.dark, k * g + .5, (k + 1) * g - .5, 0, .03, t - 3.6, t - 1.1); for (let s = k * g + .6; s < (k + 1) * g - .5; s += .26) w.box(M.louvre, s, s + .15, .03, .12, t - 3.6, t - 1.1); } });
   }
   world.add(kit.build());
 }
 
 /* ── 5. PARKING ───────────────────────────────────────────────────────────── */
-const parked = [];                                            // [x, n, κατεύθυνση dx, dn, ύψος]
-/** Σειρά θέσεων από το a στο b. axis = άξονας του αυτοκινήτου (αν λείπει, κάθετος στη σειρά). */
-function bays(kit, a, b, count, height, fill, axis, len = 4.8) {
-  const l = dist(a, b), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], x = axis || [-d[1], d[0]], w = l / count;
-  for (let i = 0; i <= count; i++) { const c = lerp2(a, b, i / count), y = height(...c) + .035; kit.block(M.mark, c, x, len, .1, y - .02, y); if (i < count && rnd() < fill) { const q = lerp2(a, b, (i + .5) / count), f = rnd() < .5 ? 1 : -1; parked.push([q[0], q[1], x[0] * f, x[1] * f, height(...q)]); } }
-  return w;
+const parked = [];                                            // [x, n, κατεύθυνση dx, dn, συνάρτηση ύψους]
+/** Σειρά θέσεων από το a στο b. axis = άξονας του αυτοκινήτου (αν λείπει, κάθετος στη σειρά), edge = ±1 για συνεχή γραμμή στη μία άκρη. */
+function bays(kit, a, b, count, height, fill, { axis, len = 4.8, mat = M.yellow, edge = 0, cars = true } = {}) {
+  const l = dist(a, b), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], x = axis || [-d[1], d[0]], at = (c, k) => [c[0] + x[0] * len / 2 * k, c[1] + x[1] * len / 2 * k];
+  for (let i = 0; i <= count; i++) { const c = lerp2(a, b, i / count); kit.stripe(mat, at(c, -1), at(c, 1), .11, height); if (cars && i < count && rnd() < fill) { const q = lerp2(a, b, (i + .5) / count), f = rnd() < .5 ? 1 : -1, j = (rnd() - .5) * .35; parked.push([q[0] + x[0] * j, q[1] + x[1] * j, x[0] * f, x[1] * f, height]); } }
+  if (edge) kit.stripe(mat, at(a, edge), at(b, edge), .13, height);
 }
 {
-  const kit = new Kit('Parking'), Y = SETTINGS.carsInYard;
-  // 5.1 Εσωτερικό πάρκινγκ (θέσεις από τη δορυφορική κάτοψη)
-  bays(kit, [26, 36], [45.4, 23.6], 9, yardLevel, Y + .15); bays(kit, [21.6, 28], [40, 16.3], 9, yardLevel, Y + .1); bays(kit, [17, 23.8], [35.9, 11.7], 9, yardLevel, Y + .1);
-  bays(kit, [-.2, 25.2], [31.5, 5], 14, yardLevel, Y - .15); bays(kit, [-2, 19.6], [25, 2], 12, yardLevel, Y - .1); bays(kit, [4.6, 33], [11.8, 28.3], 3, yardLevel, .7);
-  bays(kit, [44.4, 6.8], [54, .7], 4, yardLevel, .8); bays(kit, [38.4, .8], [48.6, -5.6], 4, yardLevel, .5);
-  bays(kit, [14, -1.2], [7, -11.8], 5, yardLevel, .7); bays(kit, [21, -3.6], [11.8, -17.4], 7, yardLevel, .7); bays(kit, [30, -7.8], [19.2, -23.6], 7, yardLevel, .8); bays(kit, [4.6, -20], [17.6, -28.4], 6, yardLevel, .9);
-  kit.block(M.green, [41, -1.8], [.845, -.535], 2.4, 4.6, yardLevel(41, -1.8), yardLevel(41, -1.8) + .02);     // θέση φόρτισης
-  for (const [a, b] of [[[48.8, 14.2], [64.8, 5]], [[47.6, 7.8], [58.8, .8]]]) { const d = [b[0] - a[0], b[1] - a[1]], c = lerp2(a, b, .5); kit.block(M.yellow, c, d, dist(a, b), 1.9, 0, alt(201.35)); }    // κίτρινα κράσπεδα
-  for (const [a, b, w] of [[[18.6, 26.4], [38.6, 13.8], 1.6], [[-.6, 22.4], [28, 3.6], 1.7], [[46, 9], [57.6, 1.8], 2.2]]) { const c = lerp2(a, b, .5), y = yardLevel(...c); kit.block(M.kerb, c, [b[0] - a[0], b[1] - a[1]], dist(a, b), w, y - .3, y + .14); }           // νησίδες με δέντρα
+  const kit = new Kit('Parking'), Y = SETTINGS.carsInYard, H = yardLevel;
+  // 5.1 Εσωτερικό πάρκινγκ (θέσεις από τη δορυφορική κάτοψη, κίτρινες γραμμές από φωτογραφία)
+  bays(kit, [26, 36], [45.4, 23.6], 9, H, Y + .15, { edge: -1 }); bays(kit, [21.6, 28], [37.96, 17.6], 8, H, Y + .1, { edge: 1 }); bays(kit, [17, 23.8], [33.8, 13.05], 8, H, Y + .1, { edge: -1 });
+  bays(kit, [-.2, 25.2], [31.5, 5], 14, H, Y - .15, { edge: 1 }); bays(kit, [-2, 19.6], [25, 2], 12, H, Y - .1, { edge: -1 }); bays(kit, [4.6, 33], [11.2, 28.7], 3, H, .4);
+  bays(kit, [44.4, 6.8], [54, .7], 4, H, .8, { edge: -1 }); bays(kit, [38.4, .8], [48.6, -5.6], 4, H, .5, { edge: 1 });
+  bays(kit, [14, -1.2], [7, -11.8], 5, H, .7); bays(kit, [21, -3.6], [11.8, -17.4], 7, H, .7); bays(kit, [30, -7.8], [19.2, -23.6], 7, H, .8); bays(kit, [4.6, -20], [17.6, -28.4], 6, H, .9);
+  world.add(drape(M.green, [[39.4, -4], [41.4, -5.3], [44, -1.2], [42, .1]].map(p => [p[0] - 1, p[1] + 1.6]), [], H, .03, 1.5));                                    // θέση φόρτισης
+  kit.stripe(M.yellow, [57.6, -7.6], [38.4, 5], .14, H); kit.stripe(M.yellow, [34.5, 7.6], [2, 28.2], .14, H);                                               // άξονας του κεντρικού διαδρόμου
+  // Διάδρομοι πεζών και μηχανών με ώχρα επίστρωση, παρτέρι με δέντρα ανάμεσα
+  for (const p of [[[48.2, 13.1], [64.2, 3.9], [65.2, 5.9], [49.2, 15.1]], [[46.2, 9.5], [56.4, 3], [57.8, 5.2], [47.6, 11.7]], [[57.4, 2.3], [60, .5], [63.4, -1.4], [65.4, 3.4], [62.8, 4.8], [58.8, 4.6]]]) { world.add(drape(M.ochre, p, [], H, .03, 1.2)); }
+  const curb = (a, b, w, up = .2, mat = M.plaster) => { const l = dist(a, b), k = Math.max(1, Math.round(l / 2)); for (let i = 0; i < k; i++) { const p = lerp2(a, b, i / k), q = lerp2(a, b, (i + 1) / k), c = lerp2(p, q, .5), y = H(...c); kit.block(mat, c, [b[0] - a[0], b[1] - a[1]], l / k + .01, w, y - .5, y + up); } };
+  const island = (a, b, w) => { const l = dist(a, b), n = [(b[1] - a[1]) / l * w / 2, -(b[0] - a[0]) / l * w / 2], P = [[a[0] + n[0], a[1] + n[1]], [b[0] + n[0], b[1] + n[1]], [b[0] - n[0], b[1] - n[1]], [a[0] - n[0], a[1] - n[1]]]; world.add(drape(M.earth, P, [], H, .1, 1.5)); P.forEach((p, i) => curb(p, P[(i + 1) % 4], .16)); };
+  island([18.6, 26.4], [36.3, 14.6], 1.7); island([36, 11.2], [41, 18.9], 2.6); island([-.6, 22.4], [28, 3.6], 1.7); island([48.4, 12.5], [62.4, 4], 1.1);
+  // Μπάρα της πύλης (θέση από χάρτη και φωτογραφία)
+  { const a = [55.3, -2.5], b = [52.2, -6.4], y = H(...a); kit.block(M.rail, a, [.6, .8], .34, .3, y - .1, y + 1.05); kit.bar(M.white, [a[0], y + .95, -a[1]], [b[0], y + .98, -b[1]], .09); for (const t of [.2, .45, .7, .92]) { const p = lerp2(a, b, t), q = lerp2(a, b, t + .07); kit.bar(M.red, [p[0], y + .955, -p[1]], [q[0], y + .965, -q[1]], .1); } kit.bar(M.steel, [b[0], H(...b), -b[1]], [b[0], y + .95, -b[1]], .07); }
+  // Σχάρες υδροσυλλογής
+  for (const [a, b] of [[[58.9, -9.9], [62.9, -3.4]], [[19.4, 30.6], [24, 27.6]]]) { kit.stripe(M.grate, a, b, .32, H, .025); for (let t = .02; t < 1; t += .055) { const p = lerp2(a, b, t); kit.block(M.steel, p, [b[0] - a[0], b[1] - a[1]], .05, .3, H(...p) + .02, H(...p) + .032); } }
+}
+{
+  const kit = new Kit('Parking Σπάρτης');
   // 5.2 Parking Telekom Academy, απέναντι στη Σπάρτης
   const lot = [[72.4, -13.4], [76.5, -22], [84, -29.6], [99.4, -18.6], [110.6, 3.6], [119.5, 23], [122.4, 38.6], [111.5, 49.6], [101.6, 50.6], [99.4, 46], [73.2, -11.4]]; const H = (x, n) => T(x, n) + .2;
   layers.lot = drape(M.lot, lot, [], T, .2, 4); world.add(drape(M.grass, LOT, [], T, .15)); world.add(layers.lot); skirt(kit, M.kerb, lot, (x, n) => T(x, n) + .27, T);
   const slant = [.98, .2];
-  bays(kit, [77.4, -9], [98.4, 38], 18, H, SETTINGS.carsInLot, slant); bays(kit, [84, -12.5], [103.6, 31], 16, H, SETTINGS.carsInLot, slant); bays(kit, [89.3, -14.8], [108.6, 27.6], 16, H, SETTINGS.carsInLot, slant); bays(kit, [95.6, -15.5], [116.6, 30.5], 17, H, SETTINGS.carsInLot, slant);
+  const L = { axis: slant, mat: M.mark }, H2 = H; bays(kit, [77.4, -9], [98.4, 38], 18, H2, SETTINGS.carsInLot, L); bays(kit, [84, -12.5], [103.6, 31], 16, H2, SETTINGS.carsInLot, L); bays(kit, [89.3, -14.8], [108.6, 27.6], 16, H2, SETTINGS.carsInLot, L); bays(kit, [95.6, -15.5], [116.6, 30.5], 17, H2, SETTINGS.carsInLot, L);
   const c = [109, 40]; for (let i = 0; i < 28; i++) { const a = i / 28 * Math.PI * 2; kit.block(M.kerb, [c[0] + 4.3 * Math.cos(a), c[1] + 4.3 * Math.sin(a)], [-Math.sin(a), Math.cos(a)], 1, .22, T(...c) - .3, T(...c) + .38); }
   world.add(kit.build());
 
   // 5.3 Αυτοκίνητα (τυχαία χρώματα)
-  for (const [x, n, dx, dn] of [[40, 82, .87, -.49], [57, 72.5, .87, -.49], [44.8, 87.6, .87, -.5], [66, 77.8, .87, -.5], [73, 73.8, .87, -.5], [61, -34, .33, .94], [64.2, -24.5, .33, .94], [73.3, -3, .42, .91], [80.1, 12, .42, .91], [86.8, 26.6, .42, .91], [45.6, -37.6, .95, -.3], [46.6, -34.8, .95, -.3], [47.6, -32, .95, -.3], [-28, -29.6, .82, -.57], [-40, -21.4, .82, -.57], [-14, -39.2, .82, -.57], [-48, 34, .58, .81], [-33, 55, .58, .81], [-6, 92, .6, .8], [131, 18, .3, .95], [104, -44.2, .97, -.2]]) parked.push([x, n, dx, dn, T(x, n)]);
-  const body = new THREE.Shape([[-2.15, .3], [-2.2, .62], [-2.05, .88], [-1.55, .95], [-1.05, 1.4], [.55, 1.42], [1.15, .98], [1.95, .84], [2.18, .6], [2.15, .3]].map(p => new THREE.Vector2(...p))), glass = new THREE.Shape([[-1.42, .95], [-1, 1.33], [.5, 1.35], [1, .97]].map(p => new THREE.Vector2(...p)));
-  const ext = (s, w, b) => { const g = new THREE.ExtrudeGeometry(s, { depth: w - 2 * b, bevelSize: b, bevelThickness: b, bevelSegments: 1, steps: 1 }); g.translate(0, 0, -w / 2 + b); return g; };
-  const parts = [[ext(body, 1.76, .07), new THREE.MeshStandardMaterial({ roughness: .32, metalness: .35 })], [ext(glass, 1.82, .01), std('#1b2126', .12, { metalness: .5 })]];
-  const wheels = new Kit('w'); for (const x of [-1.32, 1.36]) for (const z of [-.8, .8]) for (let i = 0; i < 4; i++) { const a = i * Math.PI / 4; wheels.obox(M.dark, [x, .31, z], [Math.cos(a) * .31, Math.sin(a) * .31, 0], [-Math.sin(a) * .128, Math.cos(a) * .128, 0], [0, 0, .11]); } parts.push([wheels.build().children[0].geometry, M.dark]);
-  const tones = ['#eceff0', '#eceff0', '#dfe2e4', '#a9afb4', '#8a9096', '#4c5257', '#23272b', '#23272b', '#8f1f24', '#27466e', '#3a6ea5', '#6e5a48'];
-  const col = parked.map(() => new THREE.Color(tones[Math.floor(rnd() * tones.length)]));
-  for (const [g, m] of parts) { const im = new THREE.InstancedMesh(g, m, parked.length), o = new THREE.Object3D(); im.castShadow = im.receiveShadow = true; parked.forEach(([x, n, dx, dn, y], i) => { o.position.set(x, y + .02, -n); o.rotation.y = Math.atan2(dn, dx); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (m === parts[0][1]) im.setColorAt(i, col[i]); }); layers.cars.add(im); }
+  for (const [x, n, dx, dn] of [[40, 82, .87, -.49], [57, 72.5, .87, -.49], [44.8, 87.6, .87, -.5], [66, 77.8, .87, -.5], [73, 73.8, .87, -.5], [61, -34, .33, .94], [64.2, -24.5, .33, .94], [73.3, -3, .42, .91], [80.1, 12, .42, .91], [86.8, 26.6, .42, .91], [45.6, -37.6, .95, -.3], [46.6, -34.8, .95, -.3], [47.6, -32, .95, -.3], [-28, -29.6, .82, -.57], [-40, -21.4, .82, -.57], [-14, -39.2, .82, -.57], [-48, 34, .58, .81], [-33, 55, .58, .81], [-6, 92, .6, .8], [131, 18, .3, .95], [104, -44.2, .97, -.2]]) parked.push([x, n, dx, dn, T]);
+  parked.push([55.7, 17, .915, -.403, yardLevel, 2, 0]);                                                                 // το βαν μπροστά στην πόρτα τροφοδοσίας
+  /* Κάθε τύπος: μήκος, πλάτος και καμπύλες κατά μήκος [x, ύψος]. roof = πάνω περίγραμμα, belt = γραμμή παραθύρων,
+     side = πλαϊνά τζάμια [από, έως] ανά πόρτα, front/rear = βάση και κορυφή παρμπρίζ και πίσω τζαμιού. Η μούρη κοιτά στο +x. */
+  const TYPES = [
+    { L: 4.1, W: 1.76, wb: 1.27, roof: [[-2.05, .82], [-1.98, 1.02], [-1.72, 1.3], [-1.3, 1.46], [-.5, 1.52], [.25, 1.47], [.62, 1.33], [1.18, 1.0], [1.7, .88], [1.98, .74], [2.05, .6]], belt: [[-2.05, .84], [-1.2, .97], [1.1, .9], [2.05, .62]], side: [[-1.5, -1.18], [-1.12, -.2], [-.12, .92]], front: [1.14, .42], rear: [-2, -1.52] },          // χάτσμπακ
+    { L: 4.5, W: 1.86, wb: 1.34, roof: [[-2.25, .95], [-2.18, 1.2], [-2, 1.5], [-1.6, 1.64], [-.5, 1.69], [.3, 1.64], [.7, 1.5], [1.24, 1.13], [1.85, 1.03], [2.17, .88], [2.25, .7]], belt: [[-2.25, .96], [-1.3, 1.08], [1.2, 1.03], [2.25, .74]], side: [[-1.86, -1.3], [-1.22, -.24], [-.16, .96]], front: [1.2, .5], rear: [-2.2, -1.86], up: .1 },   // SUV
+    { L: 5.3, W: 2.02, wb: 1.72, roof: [[-2.65, 1.2], [-2.62, 2.1], [-2.5, 2.3], [-1.4, 2.36], [.6, 2.36], [1.05, 2.24], [1.62, 1.6], [2.02, 1.2], [2.5, 1.02], [2.65, .8]], belt: [[-2.65, 1.2], [1, 1.2], [2.1, 1.08], [2.65, .8]], side: [[.72, 1.62]], front: [2.02, 1.12], rear: null, up: .08 },                                                   // βαν
+  ];
+  const curve = (P, x) => { if (x <= P[0][0]) return P[0][1]; for (let i = 1; i < P.length; i++) if (x <= P[i][0]) { const t = (x - P[i - 1][0]) / (P[i][0] - P[i - 1][0]); return mix(P[i - 1][1], P[i][1], t * t * (3 - 2 * t) * .35 + t * .65); } return P.at(-1)[1]; };
+  const carParts = c => {
+    const up = c.up || 0, hx = c.L / 2, X = []; for (let i = 0; i <= 19; i++) { const t = i / 19 * 2 - 1; X.push(hx * Math.sin(t * Math.PI / 2 * .92) / Math.sin(Math.PI / 2 * .92)); }
+    // μισή διατομή στη θέση x: από το μαρσπιέ ως την κορυφή
+    const nose = x => 1 - .17 * Math.pow(Math.abs(x) / hx, 7) - .035 * Math.pow(Math.abs(x) / hx, 2), ring = x => { const w = c.W / 2 * nose(x), r = Math.max(curve(c.roof, x), .5), b = Math.min(curve(c.belt, x), r - .015), k = clamp((r - b) / .5), wr = w * (1 - .2 * k), lo = .2 + up + .14 * smooth(.86, 1, Math.abs(x) / hx); return [[w * .9, lo], [w * .985, lo + .1], [w, mix(lo, b, .5)], [w * .985, b - .04], [w * .955, b], [mix(w * .955, wr, .5), mix(b, r, .52)], [wr, mix(b, r, .88)], [wr * .86, r - .012 * k], [wr * .45, r], [0, r + .008]]; };
+    const p = [], id = [], M0 = 10, full = X.map(x => { const r = ring(x); return [...r.map(q => [x, q[1], q[0]]), ...r.slice(0, -1).reverse().map(q => [x, q[1], -q[0]])]; }), n = full[0].length;
+    full.forEach(r => r.forEach(v => p.push(...v))); for (let i = 0; i < X.length - 1; i++) for (let j = 0; j < n - 1; j++) { const a = i * n + j, b = a + n; id.push(a, b, a + 1, b, b + 1, a + 1); }
+    for (const [i, s] of [[0, 1], [X.length - 1, -1]]) { const m = p.length / 3, r = full[i]; p.push(r[0][0] - .04 * s, .6 + up * .5, 0); for (let j = 0; j < n - 1; j++) s > 0 ? id.push(m, i * n + j, i * n + j + 1) : id.push(m, i * n + j + 1, i * n + j); }
+    const body = new THREE.BufferGeometry(); body.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); body.setIndex(id); body.computeVertexNormals();
+    // λεπτομέρειες: τζάμια, ρόδες, φώτα, προφυλακτήρες, καθρέφτες, σε ένα mesh με χρώμα ανά κορυφή
+    const P = [], N = [], Cc = [], col = new THREE.Color(), tri = (a, b, d, h, nn) => { const u = V3(...b).sub(V3(...a)), v = V3(...d).sub(V3(...a)), m = nn ? V3(...nn) : u.cross(v).normalize(); col.set(h); for (const q of [a, b, d]) { P.push(...q); N.push(m.x, m.y, m.z); Cc.push(col.r, col.g, col.b); } }, quad = (a, b, d, e, h) => { tri(a, b, d, h); tri(a, d, e, h); };
+    const box = (x, y, z, a, b, d, h) => { const v = (i, j, k) => [x + a * i / 2, y + b * j / 2, z + d * k / 2]; quad(v(-1, -1, 1), v(1, -1, 1), v(1, 1, 1), v(-1, 1, 1), h); quad(v(1, -1, -1), v(-1, -1, -1), v(-1, 1, -1), v(1, 1, -1), h); quad(v(1, -1, 1), v(1, -1, -1), v(1, 1, -1), v(1, 1, 1), h); quad(v(-1, -1, -1), v(-1, -1, 1), v(-1, 1, 1), v(-1, 1, -1), h); quad(v(-1, 1, 1), v(1, 1, 1), v(1, 1, -1), v(-1, 1, -1), h); quad(v(-1, -1, -1), v(1, -1, -1), v(1, -1, 1), v(-1, -1, 1), h); };
+    const G = '#151b20', skin = (x, t) => { const r = ring(x), a = r[4], b = r[5], d = r[6], q = t < .5 ? [mix(a[0], b[0], t * 2), mix(a[1], b[1], t * 2)] : [mix(b[0], d[0], t * 2 - 1), mix(b[1], d[1], t * 2 - 1)]; return [x, q[1], q[0] + .012]; };
+    for (const [a, b] of c.side) for (let i = 0; i < 3; i++) for (const [t0, t1] of [[.12, .5], [.5, .92]]) { const x0 = mix(a, b, i / 3), x1 = mix(a, b, (i + 1) / 3), v = [skin(x0, t0), skin(x1, t0), skin(x1, t1), skin(x0, t1)]; quad(...v, G); quad(...[v[1], v[0], v[3], v[2]].map(q => [q[0], q[1], -q[2]]), G); }
+    for (const g of [c.front, c.rear]) { if (!g) continue; const s = g[0] > g[1] ? 1 : -1, row = x => { const r = ring(x), e = r[7]; return [[x, r[8][1] + .014, 0], [x, e[1] + .012, e[0] * .98]]; }; for (let i = 0; i < 4; i++) { const a = row(mix(g[0], g[1], i / 4)), b = row(mix(g[0], g[1], (i + 1) / 4)); for (const z of [1, -1]) { const f = v => [v[0] + .012 * s, v[1], v[2] * z]; s * z > 0 ? quad(f(a[1]), f(a[0]), f(b[0]), f(b[1]), G) : quad(f(a[0]), f(a[1]), f(b[1]), f(b[0]), G); } } }
+    const R = c.W > 2 ? .34 : .315 + up * .4; for (const x of [-c.wb, c.wb + .04]) for (const z of [-1, 1]) { const e = c.W / 2 * nose(x), m = 12; for (let i = 0; i < m; i++) { const a = i / m * 6.2832, b = (i + 1) / m * 6.2832, q = (t, r, o) => [x + Math.cos(t) * r, R + Math.sin(t) * r, z * o], f = (u, v, w, h) => z > 0 ? tri(u, v, w, h) : tri(u, w, v, h);
+      f([x, R + .03, z * (e + .004)], [x + Math.cos(a) * (R + .065), R + .03 + Math.sin(a) * (R + .065), z * (e + .004)], [x + Math.cos(b) * (R + .065), R + .03 + Math.sin(b) * (R + .065), z * (e + .004)], '#0c0e10'); f(q(a, R * .62, e + .02), q(a, R, e + .012), q(b, R, e + .012), '#1b1d1f'); f(q(a, R * .62, e + .02), q(b, R, e + .012), q(b, R * .62, e + .02), '#1b1d1f'); f([x, R, z * (e + .012)], q(a, R * .62, e + .022), q(b, R * .62, e + .022), i % 3 ? '#a9afb3' : '#3b4145'); const t0 = q(a, R, e + .012), t1 = q(b, R, e + .012); f(t0, [t0[0], t0[1], z * (e - .2)], [t1[0], t1[1], z * (e - .2)], '#1b1d1f'); f(t0, [t1[0], t1[1], z * (e - .2)], t1, '#1b1d1f'); } }
+    const fy = curve(c.belt, hx) - .02, ry = Math.min(1.05, curve(c.belt, -hx) - .02), wN = c.W / 2 * nose(hx); for (const z of [-1, 1]) { box(hx - .13, fy, z * (wN - .16), .3, .13, .34, '#e9eef0'); box(-hx + .1, ry, z * (wN - .1), .24, c.W > 2 ? .4 : .17, .24, '#a3161a'); box(c.front[0] - .18, curve(c.belt, .8) + .1, z * (c.W / 2 + .07), .12, .13, .19, '#22272b'); }
+    box(hx - .02, .42 + up, 0, .1, .16, c.W * .62, '#23282c'); box(-hx + .02, .4 + up, 0, .1, .15, c.W * .66, '#23282c'); box(hx + .03, .5 + up, 0, .02, .1, .48, '#f1f1ec'); box(-hx - .035, .62 + up, 0, .02, .1, .48, '#f1f1ec'); box(0, .24 + up, 0, c.L * .82, .16, c.W * .8, '#121416');
+    const trim = new THREE.BufferGeometry(); trim.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); trim.setAttribute('normal', new THREE.Float32BufferAttribute(N, 3)); trim.setAttribute('color', new THREE.Float32BufferAttribute(Cc, 3)); return [body, trim];
+  };
+  const paintM = new THREE.MeshStandardMaterial({ roughness: .3, metalness: .3 }), trimM = new THREE.MeshStandardMaterial({ roughness: .22, metalness: .25, vertexColors: true });
+  const tones = ['#eceff0', '#eceff0', '#eceff0', '#dfe2e4', '#a9afb4', '#8a9096', '#4c5257', '#23272b', '#23272b', '#8f1f24', '#27466e', '#2f6f96', '#6e5a48'], fleet = [[], [], []];
+  for (const v of [[71, -9], [104, 65]]) for (let i = parked.length; i--;) if (dist(parked[i], v) < 8) parked.splice(i, 1);      // όχι αυτοκίνητο πάνω στην κάμερα των έτοιμων όψεων
+  parked.forEach((q, i) => { const r = rnd(), t = q[5] ?? (r < .62 ? 0 : r < .97 ? 1 : 2), c = q[6] ?? Math.floor(rnd() * tones.length); fleet[t].push([...q.slice(0, 5), t === 2 && rnd() < .8 ? '#eceff0' : tones[c]]); });
+  // Το αυτοκίνητο ακολουθεί την κλίση: βάση από την εφαπτομένη του εδάφους
+  const place = ([x, n, dx, dn, H], lift = .02) => { const l = Math.hypot(dx, dn), a = dx / l, b = dn / l, f = V3(2.6 * a, H(x + 1.3 * a, n + 1.3 * b) - H(x - 1.3 * a, n - 1.3 * b), -2.6 * b).normalize(), r = V3(1.6 * b, H(x + .8 * b, n - .8 * a) - H(x - .8 * b, n + .8 * a), 1.6 * a).normalize(), u = r.clone().cross(f).normalize(); r.crossVectors(f, u); return new THREE.Matrix4().makeBasis(f, u, r).setPosition(x, H(x, n) + lift, -n); };
+  fleet.forEach((F, t) => { if (!F.length) return; carParts(TYPES[t]).forEach((g, k) => { const im = new THREE.InstancedMesh(g, k ? trimM : paintM, F.length); im.castShadow = !k; im.receiveShadow = true; F.forEach((q, i) => { im.setMatrixAt(i, place(q)); if (!k) im.setColorAt(i, new THREE.Color(q[5])); }); layers.cars.add(im); }); });
+  { const g = new THREE.PlaneGeometry(5.4, 2.7); g.rotateX(-Math.PI / 2); const m = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, map: paint(128, 1, (c, s) => { c.clearRect(0, 0, s, s); for (let i = 0; i < 14; i++) { c.fillStyle = 'rgba(6,8,12,.075)'; c.beginPath(); c.roundRect(i * 2.4, i * 3.4, s - i * 4.8, s - i * 6.8, 20); c.fill(); } }) }); const im = new THREE.InstancedMesh(g, m, parked.length); parked.forEach((q, i) => im.setMatrixAt(i, place(q, .045))); im.renderOrder = 1; layers.cars.add(im); }   // σκιά κάτω από κάθε αυτοκίνητο
 }
 
 /* ── 6. ΦΥΤΕΥΣΗ ───────────────────────────────────────────────────────────── */
+/* Τα πλατάνια και οι μουριές ρίχνουν φύλλα: ανάλογα με την εποχή, μένουν φορτωμένα μόνο μερικά (βλ. on στα KINDS). */
+const SEASONAL = [];
+function season(date) { for (const [im, on, m, base] of SEASONAL) { im.count = Math.round(im.instanceMatrix.count * on[date]); m.color.copy(base); if (date === 'dec') m.color.set('#e0a45c'); if (date === 'mar') m.color.set('#f6ffdc'); } }
 /** Πού υπάρχει πυκνός φράχτης φυτών: βόρειο μισό της Σπάρτης και αρχή της Αμοργού. */
 const hasHedge = ([x, n]) => (x > 70 && n > 17 && n < 62) || (x > 60 && n > 62);
 {
-  const leaf = (tone, n, r) => { const t = paint(512, 1, (g, s) => { g.clearRect(0, 0, s, s); for (let i = 0; i < n; i++) { const a = rnd() * 7, d = Math.sqrt(rnd()) * s * .42, c = new THREE.Color(tone).convertLinearToSRGB().multiplyScalar(.72 + rnd() * .55); g.fillStyle = `rgb(${c.r * 255 | 0},${c.g * 255 | 0},${c.b * 255 | 0})`; g.save(); g.translate(s / 2 + Math.cos(a) * d, s / 2 + Math.sin(a) * d); g.rotate(rnd() * 7); g.beginPath(); g.ellipse(0, 0, r, r * .5, 0, 0, 7); g.fill(); g.restore(); } }); t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return new THREE.MeshStandardMaterial({ map: t, alphaTest: .4, side: THREE.DoubleSide, roughness: .95 }); };
+  /** Υφή φυλλώματος: κλαδάκια με φύλλα, και προαιρετικά καρποί (berry). */
+  const leaf = (tone, n, r, { berry, long = .5, spread = .1 } = {}) => {
+    const t = paint(512, 1, (g, s) => { g.clearRect(0, 0, s, s); const base = new THREE.Color(tone).convertLinearToSRGB(), hsl = {}; for (let i = 0; i < n; i++) { const b = i % 11, a0 = b / 11 * 6.283, l = Math.sqrt(rnd()) * s * .43, a = a0 + (rnd() - .5) * .75, x = s / 2 + Math.cos(a) * l, y = s / 2 + Math.sin(a) * l, c = base.clone(); c.getHSL(hsl); c.setHSL(hsl.h + (rnd() - .5) * spread * .5, clamp(hsl.s * (.8 + rnd() * .4)), clamp(hsl.l * (.62 + rnd() * .75))); g.fillStyle = `rgb(${c.r * 255 | 0},${c.g * 255 | 0},${c.b * 255 | 0})`; g.save(); g.translate(x, y); g.rotate(a + (rnd() - .5) * 1.6); g.beginPath(); g.ellipse(0, 0, r * (.7 + rnd() * .6), r * long, 0, 0, 7); g.fill(); g.restore(); } if (berry) for (let i = 0; i < 80; i++) { const a = rnd() * 7, d = Math.sqrt(rnd()) * s * .4; g.fillStyle = berry; g.beginPath(); g.arc(s / 2 + Math.cos(a) * d, s / 2 + Math.sin(a) * d, 4.5, 0, 7); g.fill(); } });
+    t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; const m = new THREE.MeshStandardMaterial({ map: t, alphaTest: .4, side: THREE.DoubleSide, roughness: .95 });
+    m.onBeforeCompile = q => { q.fragmentShader = q.fragmentShader.replace('#include <normal_fragment_begin>', 'float faceDirection = 1.0; vec3 normal = normalize( vNormal ); vec3 nonPerturbedNormal = normal;'); }; return m;   // ίδια σκίαση και στις δύο πλευρές του φύλλου
+  };
   /** Φύλλωμα: κάρτες φύλλων γύρω από μια μορφή, με κάθετες προς τα έξω για μαλακή σκίαση. */
-  const crown = (cards, size, shape) => { const p = [], n = [], u = [], q = new THREE.Quaternion(), e = new THREE.Euler(); for (let i = 0; i < cards; i++) { const [c, o] = shape(i / cards), s = size * (.75 + rnd() * .5); q.setFromEuler(e.set(rnd() * 6.3, rnd() * 6.3, rnd() * 6.3)); const X = V3(s / 2, 0, 0).applyQuaternion(q), Y = V3(0, s / 2, 0).applyQuaternion(q), k = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]; const N = V3(...o).normalize(); for (const [a, b] of k) { p.push(c[0] + X.x * a + Y.x * b, c[1] + X.y * a + Y.y * b, c[2] + X.z * a + Y.z * b); n.push(N.x, N.y, N.z); u.push((a + 1) / 2, (b + 1) / 2); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); return g; };
+  const crown = (cards, size, shape) => { const p = [], n = [], u = [], q = new THREE.Quaternion(), e = new THREE.Euler(); for (let i = 0; i < cards; i++) { const [c, o] = shape(i / cards, i), s = size * (.7 + rnd() * .6); q.setFromEuler(e.set(rnd() * 6.3, rnd() * 6.3, rnd() * 6.3)); const X = V3(s / 2, 0, 0).applyQuaternion(q), Y = V3(0, s / 2, 0).applyQuaternion(q), k = [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]; const N = V3(...o).normalize(); for (const [a, b] of k) { p.push(c[0] + X.x * a + Y.x * b, c[1] + X.y * a + Y.y * b, c[2] + X.z * a + Y.z * b); n.push(N.x, N.y, N.z); u.push((a + 1) / 2, (b + 1) / 2); } } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(u, 2)); return g; };
   const ball = () => { const a = rnd() * 6.283, z = rnd() * 2 - 1, r = Math.sqrt(1 - z * z); return [r * Math.cos(a), z, r * Math.sin(a)]; };
   const blobs = (list) => () => { const b = list[Math.floor(rnd() * list.length)], d = ball(), k = .62 + .38 * rnd(); return [[b[0] + d[0] * b[3] * k, b[1] + d[1] * b[3] * .85 * k, b[2] + d[2] * b[3] * k], [d[0] + b[0] * .3, d[1] + .45, d[2] + b[2] * .3]]; };
-  const cone = (h0, h1, r) => () => { const t = 1 - Math.sqrt(rnd()), a = rnd() * 6.283, k = r * (1 - t) ** .8 * (.75 + .25 * rnd()); return [[Math.cos(a) * k, h0 + (h1 - h0) * t, Math.sin(a) * k], [Math.cos(a), .35, Math.sin(a)]]; };
-  const trunk = (h, r, arms = 0) => { const k = new Kit('t'); k.bar(M.wood, [0, -.4, 0], [0, h, 0], r); for (let i = 0; i < arms; i++) { const a = i / arms * 6.283 + .4; k.bar(M.wood, [0, h * .75, 0], [Math.cos(a) * h * .5, h * 1.5, Math.sin(a) * h * .5], r * .5); } return k.build().children[0].geometry; };
-  // Μονάδα κάθε είδους: ύψος 1 κλίμακας περίπου 8 μ. (πλατάνι), 5 μ. (ελιά), 9 μ. (κυπαρίσσι)
-  const KINDS = {
-    broad: { m: leaf('#6f8f3f', 760, 11), g: crown(230, 1.9, blobs([[0, 6, 0, 2.5], [1.6, 5, .6, 1.9], [-1.5, 5.2, .8, 1.9], [.3, 4.8, -1.7, 1.9], [-.4, 7, .3, 1.7]])), t: trunk(4, .38, 4) },
-    street: { m: leaf('#5f8146', 780, 10), g: crown(150, 1.5, blobs([[0, 4.3, 0, 1.7], [.9, 3.8, .4, 1.2], [-.8, 3.9, -.5, 1.3]])), t: trunk(3, .24, 3) },
-    olive: { m: leaf('#7f8f6c', 900, 9), g: crown(130, 1.4, blobs([[0, 3.2, 0, 1.6], [1, 2.9, .5, 1.2], [-.9, 2.8, -.6, 1.2]])), t: trunk(1.9, .36, 3) },
-    cypress: { m: leaf('#3f5f3c', 900, 9), g: crown(210, 1.1, cone(.4, 9, 1.15)), t: trunk(1, .3) },
-    fir: { m: leaf('#4a6b4a', 900, 9), g: crown(230, 1.5, cone(.8, 8.5, 2.7)), t: trunk(2, .32) },
-    shrub: { m: leaf('#5d7a40', 800, 10), g: crown(70, 1, blobs([[0, .7, 0, .85]])), t: null },
+  const cone = (h0, h1, r, tiers = 0) => () => { let t = 1 - Math.sqrt(rnd()); if (tiers) t = (Math.floor(t * tiers) + rnd() * .45) / tiers; const a = rnd() * 6.283, k = r * (1 - t) ** .8 * (.72 + .28 * rnd()) * (1 + .16 * Math.sin(a * 3 + t * 9)); return [[Math.cos(a) * k, h0 + (h1 - h0) * t, Math.sin(a) * k], [Math.cos(a), .35, Math.sin(a)]]; };
+  const trunk = (h, r) => { const k = new Kit('t'); k.tube(M.bark, [0, -.5, 0], [0, h, 0], r, r * .6, 7, false); return k.build().children[0].geometry; };
+  /** Δέντρο που μεγαλώνει σε κλαδιά. Δίνει ξύλο και φύλλωμα γύρω από τις άκρες των κλαδιών, άρα στέκει και γυμνό τον χειμώνα.
+      h = ύψος κορμού, r = πάχος, kids = παιδιά ανά επίπεδο, len = μήκη ανά επίπεδο, up = πόσο ανεβαίνουν, cards/size = φύλλωμα */
+  const grow = ({ h, r, kids, len, up, cards, size, mat = M.bark, lean = .06, egg }) => {
+    const k = new Kit('δέντρο'), tips = [], unit = v => { const l = Math.hypot(...v); return v.map(q => q / l); };
+    const limb = (p, d, l, w, lv) => { const seg = lv === 0 || lv === kids.length ? 1 : 2; for (let i = 0; i < seg; i++) { const e = unit([d[0] + (rnd() - .5) * .35, d[1] + (lv ? .16 : 0), d[2] + (rnd() - .5) * .35]), q = p.map((v, j) => v + e[j] * l / seg), w2 = w * (i === seg - 1 ? .62 : .8); k.tube(mat, p, q, w, w2, lv === 0 ? 7 : lv === 1 ? 4 : 3, false); p = q; d = e; w = w2; }
+      if (lv < kids.length) { const n = kids[lv], a0 = rnd() * 6.283; for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.283 + (rnd() - .5) * .7, u = up[lv] * (.75 + rnd() * .5), s = i === 0 ? .25 : 1; limb(p, unit([Math.cos(a) * s + d[0] * .6, u + d[1] * .35, Math.sin(a) * s + d[2] * .6]), len[lv] * (.75 + rnd() * .5), w * (lv ? .72 : .66), lv + 1); } } else tips.push(p); };
+    limb([0, -.4, 0], unit([(rnd() - .5) * lean, 1, (rnd() - .5) * lean]), h + .4, r, 0);
+    if (egg) return { t: k.build().children[0].geometry, g: crown(cards, size, egg) };
+    const c = tips.reduce((s, t) => s.map((v, i) => v + t[i] / tips.length), [0, 0, 0]);
+    return { t: k.build().children[0].geometry, g: crown(cards, size, (f, i) => { const t = tips[i % tips.length], d = ball(), m = size * .5; return [[t[0] + d[0] * m, t[1] + d[1] * m * .8, t[2] + d[2] * m], [t[0] - c[0] + d[0] * .7, (t[1] - c[1]) * .8 + .9 + d[1] * .5, t[2] - c[2] + d[2] * .7]]; }) };
   };
-  const put = Object.fromEntries(Object.keys(KINDS).map(k => [k, []])); const add = (k, x, n, s = 1, y = T(x, n) + .1) => put[k].push([x, n, s * (.88 + rnd() * .24), y]);
-  // Αυλή (θέσεις από τη δορυφορική κάτοψη)
-  add('broad', 31, 53.1, 1.35, GARDEN); add('broad', 36.8, 39.6, 1.45, GARDEN); add('broad', 11.6, 48.3, 1.05, GARDEN); add('broad', 44, 51, .85, GARDEN);
-  add('fir', 16.9, 31.6, 1.05, GARDEN); for (const [x, n] of [[22.6, 38.8], [24, 40.4], [25.6, 41.8]]) add('cypress', x, n, 1.05, GARDEN); for (const [x, n] of [[50, 30.5], [51.4, 34], [49, 27.8]]) add('street', x, n, .95, GARDEN);
-  for (const [a, b, k] of [[[5.4, 39.6], [13, 34.2], 9], [[27, 41.6], [47, 28], 18], [[31, 59.4], [47.4, 48.8], 14]]) for (let i = 0; i < k; i++) { const p = lerp2(a, b, i / (k - 1)); add('shrub', p[0], p[1], .8, GARDEN + .15); }
-  // Νησίδες εσωτερικού πάρκινγκ
-  for (const [a, b, k] of [[[19.4, 25.8], [38, 14.2], 7], [[1, 21.4], [27.4, 4], 10], [[46.6, 8.6], [57, 2.2], 5]]) for (let i = 0; i < k; i++) { const p = lerp2(a, b, i / (k - 1)); add('street', ...p, .82, yardLevel(...p) + .1); }
-  for (let i = 0; i < 12; i++) { const p = lerp2([49.4, 13.2], [64.6, 4.4], i / 11); add('shrub', ...p, 1, alt(201.4)); }
-  for (const [x, n, k, s] of [[33, -14.6, 'olive', 1], [47.5, -13.8, 'olive', 1.1], [39.4, -23, 'broad', .8], [45, -24.4, 'broad', .8], [52, -20.5, 'street', 1], [31, -17.6, 'street', 1]]) add(k, x, n, s, alt(202.3));
-  for (const [x, n, k, s] of [[33, -47.4, 'olive', .9], [43.4, -29, 'olive', 1], [2, -41.5, 'broad', .85], [7, -49, 'broad', .85], [-6, -43, 'olive', 1.4], [47.4, -43.4, 'shrub', 1]]) add(k, x, n, s);
+  const twice = f => [f(), f()], solid = (g, t) => [{ g, t }];
+  // Κάθε είδος: υλικό φύλλων, παραλλαγές μορφής, ξύλο, ποσοστό δέντρων με φύλλα ανά εποχή (αν λείπει, αειθαλές)
+  // ωοειδής κόμη με όγκους, από τα 2,2 ως τα 9,5 μ., όπως στις φωτογραφίες της αυλής
+  const egg = () => { const t = rnd() ** .85, a = rnd() * 6.283, w = Math.sin(Math.PI * Math.min(1, .1 + t * .87) ** .8) ** .62, k = 3.25 * w * (.84 + .2 * Math.sin(a * 3 + t * 7) + .1 * Math.sin(a * 5 - t * 11)) * (.68 + .32 * Math.sqrt(rnd())); return [[Math.cos(a) * k, 2.3 + t * 6.3, Math.sin(a) * k], [Math.cos(a), t * 1.7 - .35, Math.sin(a)]]; };
+  const PLANE = { h: 2.5, r: .22, kids: [4, 3, 3, 2], len: [2.5, 1.8, 1.25, .8], up: [1.5, .9, .6, .5], cards: 330, size: 1.5, mat: M.plane, egg }, bush = (n, r, s) => crown(n, s, blobs([[0, .62, 0, r * .8], [r * .35, .5, r * .2, r * .6], [-r * .3, .55, -r * .3, r * .62]]));
+  const KINDS = {
+    plane: { m: leaf('#7d9649', 820, 13, { long: .62 }), v: twice(() => grow(PLANE)), w: M.plane, on: { jun: 1, mar: .3, dec: .22 } },
+    mulberry: { m: leaf('#6d9242', 760, 13, { long: .6 }), v: twice(() => grow({ h: 1.75, r: .1, kids: [5, 3], len: [1.35, .8], up: [.55, .6], cards: 85, size: 1.05 })), w: M.bark, on: { jun: 1, mar: .5, dec: .3 } },
+    street: { m: leaf('#64843f', 860, 10), v: twice(() => grow({ h: 2.3, r: .13, kids: [4, 3, 2], len: [1.3, .9, .5], up: [1.1, .8, .5], cards: 130, size: 1.15 })), w: M.bark },
+    olive: { m: leaf('#8a9778', 800, 12, { long: .26 }), v: twice(() => grow({ h: 1.2, r: .2, kids: [3, 3, 2], len: [1.1, .9, .55], up: [.8, .6, .5], cards: 120, size: 1.15, lean: .4 })), w: M.bark },
+    cypress: { m: leaf('#3f5a36', 900, 9), v: solid(crown(290, .78, () => { const t = rnd() ** .9, a = rnd() * 6.283, k = .8 * Math.min(1, (1 - t) * 2.6 + .06) ** .75 * Math.min(1, .6 + t * 3) * (.75 + .25 * rnd()) * (1 + .09 * Math.sin(a * 2 + t * 6)); return [[Math.cos(a) * k, .35 + t * 8.6, Math.sin(a) * k], [Math.cos(a), .3, Math.sin(a)]]; }), trunk(1, .16)), w: M.bark },
+    fir: { m: leaf('#48663f', 900, 10, { long: .3 }), v: solid(crown(330, 1.45, cone(.7, 8.6, 2.9, 11)), trunk(6, .22)), w: M.bark },
+    cedar: { m: leaf('#8c9d58', 800, 10, { long: .3 }), v: solid(crown(170, 1.2, cone(.3, 5.6, 2.3, 8)), trunk(4, .14)), w: M.bark },
+    thuja: { m: leaf('#8f9446', 900, 8), v: solid(crown(120, .62, cone(.1, 3.7, .82)), trunk(.8, .09)), w: M.bark },
+    shrub: { m: leaf('#6b863f', 800, 11), v: solid(bush(60, .95, .85), null) },
+    burg: { m: leaf('#7d4a3c', 800, 10), v: solid(bush(70, 1, .8), null) },
+    berry: { m: leaf('#4c6638', 800, 10, { berry: '#c4502e' }), v: solid(bush(54, .9, .9), null) },
+    trimmed: { m: leaf('#768a3c', 1000, 9), v: solid(crown(60, .42, i => { const f = Math.floor(rnd() * 5), a = rnd() * 1.08 - .54, b = rnd() * .94, s = f % 2 ? -1 : 1; return f === 0 ? [[a, .98, (rnd() - .5) * .9], [0, 1, 0]] : [[a, b, s * .47], [0, .5, s]]; }), null) },
+  };
+  const put = Object.fromEntries(Object.keys(KINDS).map(k => [k, []])); const add = (k, x, n, s = 1, y = T(x, n) + .1, r) => put[k].push([x, n, s * (r === undefined ? .88 + rnd() * .24 : 1), y, r]);
+  const inYard = (k, s, o, z = 1, y = GARDEN) => add(k, ...W(s, o), z, y);
+  /** Κλαδεμένος φράχτης: πυρήνας και φύλλωμα, από το a στο b. */
+  const hedgeKit = new Kit('Κλαδεμένοι φράχτες'), clip = (a, b, y, h, w = .8) => { const l = dist(a, b), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], k = Math.round(l); hedgeKit.block(M.hedge, lerp2(a, b, .5), d, l - .1, w * .72, y, y + h * .9); for (let i = 0; i < k; i++) { const p = lerp2(a, b, (i + .5) / k); put.trimmed.push([...p, 1, y, Math.atan2(d[1], d[0]), l / k, h, w]); } };
+  // Αυλή (θέσεις από δορυφορική κάτοψη και εναέριες φωτογραφίες)
+  add('plane', 31, 53.1, 1.42, UPPER + .3, 0); add('plane', 11.6, 48.3, 1.2, UPPER, 2); add('plane', 36.8, 39.6, 1.02, GARDEN + .2, 4); inYard('street', 46.9, 37, 1, UPPER + .3); inYard('street', 46.9, 41, .85, UPPER + .3);
+  inYard('fir', 23.4, 22.4, 1, GARDEN + .4); inYard('cedar', 34.6, 21.5, 1, UPPER + .3); for (const [s, o, z] of [[37.4, 21.7, 1.4], [39.7, 21.4, 1.36], [41.8, 21.9, 1.2]]) inYard('cypress', s, o, z, UPPER + .3);
+  for (const [s, o, z] of [[36.4, 46.8, .8], [38.6, 44.4, .9], [45.4, 45, .75]]) inYard('olive', s, o, z, GARDEN + .2); inYard('thuja', 44.2, 47.6, 1.05, GARDEN + .3); inYard('thuja', 46, 48.6, 1.15, GARDEN + .3);
+  for (const [s, o, z] of [[21.6, 16.6, 1.5], [23.2, 8.6, 1.35], [44.4, 44, .8], [46.3, 46.4, .7]]) inYard('burg', s, o, z, GARDEN + .15); for (const [s, o, z] of [[17.9, 7.7, 1.15], [18.6, 8.6, 1.25], [21.9, 12.6, .6], [32.2, 8, 1.2], [22, 23.6, .9], [24.9, 21.6, .8], [37.5, 31, .9], [38.8, 37, .8]]) inYard('shrub', s, o, z, s < 20 ? alt(203.3) : GARDEN + .2);
+  for (const [s0, o0, s1, o1, y, h, w] of [[19.95, 8, 19.95, 17.4, GARDEN + .1, .75, .75], [24.3, 8.2, 24.3, 14.6, GARDEN + .1, .7, .7], [32.2, 20.3, 45, 20.3, UPPER + .25, .55, .7], [45.6, 20.3, 45.6, 42.6, UPPER + .25, .55, .7], [48, 15.4, 48, 42.6, UPPER + .2, 1.5, .8], [33.8, 26, 33.8, 45.6, GARDEN + .1, 1.05, .95]]) clip(W(s0, o0), W(s1, o1), y, h, w);
+  // Νησίδες εσωτερικού πάρκινγκ: μουριές, δύο χρυσές τούγιες πίσω από το τοτέμ
+  const row = (a, b, k, kind, z) => { for (let i = 0; i < k; i++) { const p = lerp2(a, b, i / (k - 1)); add(kind, ...p, z, yardLevel(...p) + .1); } };
+  row([19.4, 25.8], [35.6, 15.1], 6, 'mulberry', 1.05); row([1, 21.4], [27.4, 4], 9, 'mulberry', 1.05); row([49.4, 11.9], [61.4, 4.6], 5, 'mulberry', 1.1); add('thuja', 38.9, 14.4, 1.1, yardLevel(38.9, 14.4)); add('thuja', 40.3, 15.8, .95, yardLevel(40.3, 15.8)); for (const q of [[37.4, 11.2, .55], [38.2, 12.6, .5], [41, 17, .6]]) add('shrub', q[0], q[1], q[2], yardLevel(q[0], q[1]) + .12);
+  // Θάμνοι μπροστά στο ανατολικό κτίριο
+  for (let i = 0; i < 13; i++) { const u = 7.2 + i, v = -6.5 + (rnd() - .5) * 1.2, x = 49.2 + .915 * u + .403 * v, n = 22.8 - .403 * u + .915 * v; add(rnd() < .16 ? 'burg' : 'shrub', x, n, .75 + rnd() * .35, yardLevel(x, n) + .2); } for (const [x, n, z] of [[67.6, 11.6, .9], [68.6, 9.6, .9], [69.6, 12.6, .8]]) add('shrub', x, n, z, yardLevel(x, n));
+  for (const [x, n, k, s] of [[33, -14.6, 'olive', 1], [47.5, -13.8, 'olive', 1.1], [39.4, -23, 'street', 1.1], [45, -24.4, 'plane', .75], [52, -20.5, 'street', 1], [31, -17.6, 'street', 1]]) add(k, x, n, s, alt(202.3));
+  for (const [x, n, k, s] of [[33, -47.4, 'olive', .9], [43.4, -29, 'olive', 1], [2, -41.5, 'plane', .8], [7, -49, 'plane', .85], [-6, -43, 'olive', 1.4], [47.4, -43.4, 'shrub', 1]]) add(k, x, n, s);
   // Δέντρα στο πεζοδρόμιο, προς Ρέας, Εγνατίας και Αμοργού
-  { const P = new Path(CAMPUS), out = new Path(offset(CAMPUS, .75)); for (let t = 0; t < out.L; t += 7.5) { const p = out.at(t + rnd() * 2); const reas = p[0] < 14 && p[1] > 2, eg = p[0] < 6 && p[1] < 2, amo = p[1] > 66 && p[0] > 14; if (reas || eg) add('broad', ...p, .72 + rnd() * .25); else if (amo && rnd() < .35) add('broad', ...p, .7); }  }
+  { const P = new Path(CAMPUS), out = new Path(offset(CAMPUS, .75)); for (let t = 0; t < out.L; t += 7.5) { const p = out.at(t + rnd() * 2); const reas = p[0] < 14 && p[1] > 2, eg = p[0] < 6 && p[1] < 2, amo = p[1] > 66 && p[0] > 14; if (reas || eg) { if (dist(p, [-51, 15]) > 11) add('plane', ...p, .62 + rnd() * .2); } else if (amo && rnd() < .35) add('plane', ...p, .68); }  }
   // Πάρκινγκ: δεντροστοιχία στη Σπάρτης, πράσινο προς Ψαρρών και Πέλικα
   { const P = new Path(offset(LOT, .95)); for (let t = P.proj([104, 58]); t < P.proj([104, 58]) + 118; t += 6.4) { const p = P.at(t); if (dist(p, [71.6, -15]) > 4.4 && dist(p, [100.2, 48]) > 4.4) add('street', ...p, .7); } const lot = pts([72.4, -13.4, 76.5, -22, 84, -29.6, 99.4, -18.6, 110.6, 3.6, 119.5, 23, 122.4, 38.6, 111.5, 49.6, 101.6, 50.6, 99.4, 46]), out = offset(lot, 1.6), inn = offset(LOT, -1.5); for (let i = 0; i < 420; i++) { const p = [62 + rnd() * 75, -44 + rnd() * 101]; if (inside(p, inn) && !inside(p, out) && Object.values(put).flat().every(q => dist(p, q) > 5.6)) add(rnd() < .4 ? 'olive' : rnd() < .5 ? 'street' : 'shrub', ...p, .8 + rnd() * .35); } }
   // Γειτονικά οικόπεδα: σπορά με σταθερή τυχαιότητα, μακριά από κτίρια
   { const H = PLAN.houses.map(f => offset(pts(f), 1.3)); for (const f of PLAN.lots) { const l = offset(pts(f), -1.2), xs = l.map(p => p[0]), ns = l.map(p => p[1]), A = Math.abs(area(l)), grove = inside([90, -65], l); let got = []; for (let i = 0; i < A / 9; i++) { const p = [mix(Math.min(...xs), Math.max(...xs), rnd()), mix(Math.min(...ns), Math.max(...ns), rnd())]; if (inside(p, l) && !H.some(h => inside(p, h)) && got.every(q => dist(p, q) > (grove ? 4.8 : 7.5))) { got.push(p); add(grove || rnd() < .5 ? 'olive' : rnd() < .75 ? 'street' : 'fir', ...p, .7 + rnd() * .45); } } } }
   // Φοίνικες: δύο κάτω από την πινακίδα, δύο στο βοηθητικό κτίριο
-  { const kit = new Kit('Φοίνικες'); for (const [x, n, h, y] of [[62.2, 13.6, 2.1, alt(201.4)], [64.6, 12.8, 1.8, alt(201.4)], [43.4, -38.4, 4.6, T(43.4, -38.4)], [45.2, -41.6, 3.4, T(45.2, -41.6)]]) { kit.bar(M.wood, [x, y - .3, -n], [x, y + h, -n], .36); for (let i = 0; i < 34; i++) { const a = i * 2.4, up = 1.25 - i / 34 * 1.9, w = [-Math.sin(a), 0, Math.cos(a)]; let p = V3(x, y + h, -n), e = up; for (let k = 0; k < 5; k++) { const q = p.clone().add(V3(Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)).multiplyScalar(.42)), v = [.16, .34, .36, .26, .12, .02], s = (P, m, z) => [P.x + w[0] * v[m] * z, P.y - v[m] * .35, P.z + w[2] * v[m] * z]; for (const z of [1, -1]) kit.quad(M.palm, p.toArray(), q.toArray(), s(q, k + 1, z), s(p, k, z), [0, 1, 0], .4, .3); p = q; e -= .3; } } } layers.trees.add(kit.build()); }
+  { const kit = new Kit('Φοίνικες'); for (const [x, n, h, y] of [[62.6, 13.4, 1.5, yardLevel(62.6, 13.4)], [65.4, 13.2, 1.3, yardLevel(65.4, 13.2)], [...W(22.3, 14.9), .8, GARDEN + .15], [...W(22.5, 10.2), .75, GARDEN + .15], [43.4, -38.4, 4.6, T(43.4, -38.4)], [45.2, -41.6, 3.4, T(45.2, -41.6)]]) { kit.tube(M.bark, [x, y - .3, -n], [x, y + h, -n], .2, .17, 8); for (let i = 0; i < 34; i++) { const a = i * 2.4, up = 1.25 - i / 34 * 1.9, w = [-Math.sin(a), 0, Math.cos(a)]; let p = V3(x, y + h, -n), e = up; for (let k = 0; k < 5; k++) { const q = p.clone().add(V3(Math.cos(a) * Math.cos(e), Math.sin(e), Math.sin(a) * Math.cos(e)).multiplyScalar(.42)), v = [.16, .34, .36, .26, .12, .02], s = (P, m, z) => [P.x + w[0] * v[m] * z, P.y - v[m] * .35, P.z + w[2] * v[m] * z]; for (const z of [1, -1]) kit.quad(M.palm, p.toArray(), q.toArray(), s(q, k + 1, z), s(p, k, z), [0, 1, 0], .4, .3); p = q; e -= .3; } } } layers.trees.add(kit.build()); }
   // Φράχτης φυτών: συμπαγής πυρήνας με φυλλώματα γύρω του
-  { const kit = new Kit('Φράχτης φυτών'), P = new Path(CAMPUS); for (let t = 0; t < P.L; t += 1.5) { const a = P.at(t), b = P.at(Math.min(P.L, t + 1.5)), c = lerp2(a, b, .5); if (!hasHedge(c)) continue; const l = dist(a, b), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], y = T(...c) + 1.05, h = (c[1] < 62 ? 2 : 1.35) + rnd() * .3, m = [c[0] - d[1] * .2, c[1] + d[0] * .2]; kit.block(M.hedge, m, d, l + .3, .8, y, y + h); for (let i = 0; i < 5; i++) { const e = lerp2(a, b, (i + .5) / 5); put.shrub.push([e[0] - d[1] * .18, e[1] + d[0] * .18, .6 + rnd() * .18, y + [h - .72, h * .35, h - .6, -.15, h - .8][i]]); } } layers.trees.add(kit.build()); }
-  const o = new THREE.Object3D(), c = new THREE.Color();
-  for (const [k, L] of Object.entries(put)) for (const [g, m] of [[KINDS[k].g, KINDS[k].m], [KINDS[k].t, M.wood]]) {
-    if (!g || !L.length) continue; const im = new THREE.InstancedMesh(g, m, L.length); im.castShadow = true; im.receiveShadow = m === M.wood;
-    L.forEach(([x, n, s, y], i) => { o.position.set(x, y, -n); o.rotation.y = i * 2.4; o.scale.set(s, s * (.94 + (i % 7) * .02), s); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (m !== M.wood) im.setColorAt(i, c.setHSL(0, 0, .78 + ((i * 37) % 23) / 100)); }); layers.trees.add(im);
-  }
+  { const kit = new Kit('Φράχτης φυτών'), P = new Path(CAMPUS); for (let t = 0; t < P.L; t += 1.5) { const a = P.at(t), b = P.at(Math.min(P.L, t + 1.5)), c = lerp2(a, b, .5); if (!hasHedge(c)) continue; const l = dist(a, b), d = [(b[0] - a[0]) / l, (b[1] - a[1]) / l], y = T(...c) + 1.05, h = (c[1] < 62 ? 2 : 1.35) + rnd() * .3, m = [c[0] - d[1] * .2, c[1] + d[0] * .2]; kit.block(M.hedge, m, d, l + .3, .8, y, y + h); for (let i = 0; i < 5; i++) { const e = lerp2(a, b, (i + .5) / 5); put.berry.push([e[0] - d[1] * .18, e[1] + d[0] * .18, .62 + rnd() * .2, y + [h - .72, h * .35, h - .6, -.15, h - .8][i]]); } } layers.trees.add(kit.build()); }
+  layers.trees.add(hedgeKit.build());
+  // Κανένα δέντρο κοντά στην κάμερα των έτοιμων όψεων δρόμου: [x, n] κάμερας, [x, n] στόχου
+  for (const [e, t] of [[[124, 6], [62, 26]], [[67.2, -17.6], [57.2, 4]], [[71, -9], [66, 20]], [[104, 65], [74, 45]], [[59.5, -51.5], [49, -14]], [[-63.5, 12.5], [-38, 33]]]) for (const k of ['plane', 'street', 'olive', 'mulberry', 'fir', 'cedar', 'cypress']) put[k] = put[k].filter(p => { const d = dist(p, e); return d > 19 || ((p[0] - e[0]) * (t[0] - e[0]) + (p[1] - e[1]) * (t[1] - e[1])) / d / dist(e, t) < .82; });
+  const o = new THREE.Object3D(), c = new THREE.Color(), hash = i => (Math.sin(i * 127.1 + 11.7) * 43758.5453) % 1;
+  for (const [k, all] of Object.entries(put)) KINDS[k].v.forEach((shape, vi) => {
+    const K = KINDS[k], L = all.filter((_, i) => i % K.v.length === vi).sort((a, b) => hash(a[0] + a[1]) - hash(b[0] + b[1])); if (!L.length) return;
+    for (const [g, m] of [[shape.g, K.m], [shape.t, K.w]]) {
+      if (!g) continue; const im = new THREE.InstancedMesh(g, m, L.length), wood = m === K.w; im.castShadow = true; im.receiveShadow = wood; if (k === 'trimmed') im.receiveShadow = true;
+      L.forEach(([x, n, s, y, r, sx, sy, sz], i) => { const h = Math.abs(hash(x * 3.1 + n)), h2 = Math.abs(hash(n * 2.3 - x)); o.position.set(x, y, -n); o.rotation.set(0, r ?? h * 6.283, 0); if (sx) o.scale.set(sx, sy, sz); else o.scale.set(s * (.9 + h * .2), s * (.92 + h2 * .18), s * (1.1 - h * .2)); o.updateMatrix(); im.setMatrixAt(i, o.matrix); if (!wood) im.setColorAt(i, c.setHSL(.1 + h * .08, .1, .8 + h2 * .2)); });
+      if (!wood && K.on) SEASONAL.push([im, K.on, m, m.color.clone()]); layers.trees.add(im);
+    }
+  });
 }
 
 /* ── 7. ΕΞΟΠΛΙΣΜΟΣ ────────────────────────────────────────────────────────── */
@@ -541,23 +783,41 @@ const lamps = [];                                             // θέσεις φ
   const P = new Path(CAMPUS), gate = [P.proj([60, -11.6]), P.proj([64.1, -2.7])], door = [gate[0] - 1.75, gate[0] - .3], pick = []; const M1 = 3.1, n = Math.round(P.L / M1);
   const stoneNear = [[49, -44, 7], [66.5, 3, 4.5], [91, 61, 9], [44, 91, 14], [16, 106, 10], [-52, 17, 6], [-44, -16, 9], [8, -52, 8]];
   for (let i = 0; i < n; i++) {
-    let t0 = i * P.L / n, t1 = (i + 1) * P.L / n; const cut = [gate, door].find(g => t1 > g[0] && t0 < g[1]); if (cut) { if (t0 < cut[0]) t1 = cut[0]; else if (t1 > cut[1]) t0 = cut[1]; else continue; if (t1 - t0 < .15) continue; }
+    let t0 = i * P.L / n, t1 = (i + 1) * P.L / n; const cut = [[door[0], gate[1]]].find(g => t1 > g[0] && t0 < g[1]); if (cut) { if (t0 < cut[0]) t1 = cut[0]; else if (t1 > cut[1]) t0 = cut[1]; else continue; if (t1 - t0 < .15) continue; }
     const a = P.at(t0), b = P.at(t1), c = lerp2(a, b, .5), d = [b[0] - a[0], b[1] - a[1]], L = dist(a, b), green = hasHedge(c), top = Math.max(T(...a), T(...b)) + .14 + (green ? .95 : .62); if (L < .1) continue;
-    kit.block(stoneNear.some(s => dist(c, s) < s[2]) ? M.stone : M.plaster, c, d, L + .02, .28, Math.min(T(...a), T(...b)) - 3.2, top);
+    kit.block(stoneNear.some(s => dist(c, s) < s[2]) ? M.stone : M.plaster, c, d, L + .02, .28, Math.min(T(...a), T(...b)) - 3.2, top); kit.block(M.coping, c, d, L + .03, .33, top, top + .045); kit.block(M.fence, a, d, .06, .06, top, top + 1.66); kit.block(M.joint, a, d, .02, .29, Math.min(T(...a), T(...b)) - .2, top);
     for (const h of [.22, 1.35]) kit.block(M.fence, c, d, L, .05, top + h - .03, top + h + .03); for (let s = .07; s < L; s += .13) pick.push([...lerp2(a, b, s / L), top, Math.atan2(d[1], d[0])]);
 
   }
-  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(.05, 1.62, .025), M.fence, pick.length), o = new THREE.Object3D(); pick.forEach(([x, m, y, r], i) => { o.position.set(x, y + .8, -m); o.rotation.y = r; o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.castShadow = im.receiveShadow = true; world.add(im);
+  const im = new THREE.InstancedMesh(new THREE.BoxGeometry(.05, 1.62, .025), M.fence, pick.length), o = new THREE.Object3D(); pick.forEach(([x, m, y, r], i) => { o.position.set(x, y + .8, -m); o.rotation.y = r; o.updateMatrix(); im.setMatrixAt(i, o.matrix); }); im.castShadow = im.receiveShadow = true; world.add(im); soft.ring(offset(CAMPUS, .16), .8, (x, m) => T(x, m) + .1, .26);
 
-  /* 7.2 Κεντρική πύλη στη Σπάρτης: κολόνες, συρόμενη πόρτα, είσοδος πεζών */
+  /* 7.2 Κεντρική πύλη στη Σπάρτης: συρόμενη με πλαίσιο και ράγα, κολόνα με κίτρινα σήματα, είσοδος πεζών.
+     Τα στοιχεία της κολόνας είναι από το Street View του Φεβρουαρίου 2026, οι ακριβείς διαστάσεις εκτίμηση. */
   const slats = (a, b, y, h, mat, gap = .15) => { const d = [b[0] - a[0], b[1] - a[1]], L = dist(a, b), c = lerp2(a, b, .5); for (const k of [.06, .5, 1]) kit.block(mat, c, d, L, .09, y + h * k - .05, y + h * k + .05); for (let s = .05; s < L; s += gap) kit.block(mat, lerp2(a, b, s / L), d, .055, .035, y, y + h + .1); };
-  const g0 = P.at(gate[0]), g1 = P.at(gate[1]), gy = T(...lerp2(g0, g1, .5)) + .06; slats(g0, g1, gy, 2.45, M.fence); slats(P.at(door[0]), P.at(door[1]), gy, 1.9, M.fence);
-  kit.block(M.plaster, P.at(gate[0] - .1), [.42, .91], .6, .6, gy - .6, gy + 3); kit.block(M.plaster, g1, [.42, .91], .5, .5, gy - .6, gy + 2.75);
+  const sign = (mat, a, d, o, s, y0, w, h, rim = M.dark) => { const f = new Facade(kit, a, [a[0] + d[0], a[1] + d[1]]); f.box(rim, s - w / 2 - .015, s + w / 2 + .015, o, o + .015, y0 - .015, y0 + h + .015); f.box(mat, s - w / 2, s + w / 2, o + .014, o + .022, y0, y0 + h); };
+  const g0 = P.at(gate[0]), g1 = P.at(gate[1]), gd = [(g1[0] - g0[0]) / dist(g0, g1), (g1[1] - g0[1]) / dist(g0, g1)], gm = lerp2(g0, g1, .5), gy = T(...gm) + .06;
+  {
+    const f = new Facade(kit, g0, g1), L = f.L, w = gy + .16; for (const h of [0, .62, 2.1]) f.box(M.fence, .05, L, -.32, -.24, w + h, w + h + (h ? .07 : .16)); for (const q of [.05, L * .36, L * .68, L - .08]) f.box(M.fence, q, q + .08, -.33, -.23, w, w + 2.17); for (let q = .18; q < L - .1; q += .125) f.box(M.fence, q, q + .035, -.3, -.26, w + .1, w + 2.34);
+    f.box(M.steel, -.4, L + 1.2, -.31, -.25, gy - .06, gy + .035); f.box(M.grate, -.2, L + .2, -.55, -.2, gy - .05, gy + .012); for (const q of [.5, L - .6]) kit.tube(M.dark, [f.at(q, -.34)[0], gy + .1, -f.at(q, -.34)[1]], [f.at(q, -.22)[0], gy + .1, -f.at(q, -.22)[1]], .085, .085, 12);   // ράγα, κανάλι και ρόδες
+    f.box(M.white, L * .5 - .3, L * .5 + .3, -.24, -.225, w + 1.1, w + 1.5); f.box(M.red, L * .5 - .27, L * .5 + .27, -.226, -.22, w + 1.3, w + 1.47);
+    // Κολόνα: δύο κίτρινα σήματα, θυροτηλέφωνο, οκτάπλευρο κουτί στην κορυφή
+    const a = P.at(gate[0] - .16), top = gy + 2.7; kit.block(M.plaster, a, gd, .62, .62, gy - .6, top); kit.block(M.coping, a, gd, .72, .72, top, top + .07); kit.tube(M.slateLight, [a[0], top + .07, -a[1]], [a[0], top + .55, -a[1]], .27, .27, 8); kit.tube(M.coping, [a[0], top + .55, -a[1]], [a[0], top + .64, -a[1]], .33, .24, 8); kit.tube(M.dark, [a[0], top + .2, -a[1]], [a[0], top + .34, -a[1]], .278, .278, 8, false);
+    sign(M.yellowSign, a, gd, .31, 0, gy + 2.02, .44, .34); sign(M.yellowSign, a, gd, .31, 0, gy + 1.6, .44, .34); sign(M.unit, a, gd, .31, .02, gy + 1.12, .17, .3); sign(M.dark, a, gd, .335, .02, gy + 1.28, .09, .06); for (let i = 0; i < 3; i++) sign(M.dark, a, gd, .31, 0, gy + 2.1 + i * .08 - (i > 1 ? .42 : 0), .3 - i * .06, .022, M.yellowSign);
+    const b = P.at(gate[1] + .1); kit.block(M.plaster, b, gd, .5, .5, gy - .6, gy + 2.6); kit.block(M.coping, b, gd, .6, .6, gy + 2.6, gy + 2.67); kit.block(M.yellow, P.at(gate[1] - .3), gd, .1, .1, gy, gy + .8);
+    // Πόρτα πεζών και ξύλινο μονοπάτι ως το φυλάκιο
+    const d0 = P.at(door[0]), d1 = P.at(door[1]), dc = lerp2(d0, d1, .5); slats(d0, d1, gy + .06, 1.95, M.fence, .11); kit.block(M.fence, d0, gd, .1, .1, gy - .3, gy + 2.2); kit.block(M.steel, lerp2(d0, d1, .85), gd, .09, .13, gy + .95, gy + 1.15);
+    const inn = [-gd[1], gd[0]], e = [57.35, -12.5], wd = [e[0] - dc[0], e[1] - dc[1]], wl = Math.hypot(...wd); kit.block(M.deck, lerp2(dc, e, .5), wd, wl + .5, 1.6, gy - .5, gy + .09, M.deck); for (const s of [-.86, .86]) { const n = [-wd[1] / wl * s, wd[0] / wl * s]; kit.block(M.steel, [(dc[0] + e[0]) / 2 + n[0], (dc[1] + e[1]) / 2 + n[1]], wd, wl + .4, .1, gy - .5, gy + .12); }
+  }
 
-  /* 7.3 Φυλάκιο */
-  { const G = [[49.9, -10.6], [55.2, -14.6], [58.1, -10.9], [52.3, -6.4]], y = alt(201), f = new Facade(kit, G[1], G[2]); kit.prism(M.slate, offset(G, -.5), y - 1.5, alt(204.5)); kit.roof(M.white, offset(G, .55), alt(204.4), alt(205.05), M.roofLight, .2, .2);
-    for (const i of [0, 1, 2]) { const w = new Facade(kit, offset(G, -.5)[i], offset(G, -.5)[(i + 1) % 4]); w.curtain(.5, w.L - .5, alt(202.6), alt(204.25), { rows: [1], col: 1.2 }); }
-    const s = new THREE.Mesh(new THREE.PlaneGeometry(3.3, .55), M.signGate = new THREE.MeshStandardMaterial({ map: signTexture(SETTINGS.signColor), transparent: true, roughness: .7, emissive: '#ffffff', emissiveMap: signTexture(SETTINGS.signColor), emissiveIntensity: 0 })), q = f.at(f.L / 2, .62); s.position.set(q[0], alt(204.73), -q[1]); s.rotation.y = Math.atan2(f.n[0], -f.n[1]); world.add(s); }
+  /* 7.3 Φυλάκιο: λεπτή λευκή πλάκα στέγης, τζαμαρίες με αφίσες, κλιματιστικό έξω */
+  { const G = [[49.9, -10.6], [55.2, -14.6], [58.1, -10.9], [52.3, -6.4]], I = offset(G, -.75), y = alt(201.12), t = alt(204.42), roof = offset(G, .55); kit.prism(M.plaster, offset(G, -.45), y - 1.8, y + .1, M.walk); kit.prism(M.slateDark, I, y, y + .75); kit.prism(M.dark, offset(I, -.12), y + .7, t);
+    kit.roof(M.white, roof, t, t + .3, M.roofLight, .12, .15); kit.coping(roof, t + .3, .14, M.steel); kit.prism(M.white, offset(I, .05), t - .22, t); kit.tube(M.steel, [54, t + .1, 9.4], [54, t + 1.7, 9.4], .025); kit.block(M.unit, [52.8, -9.8], [.8, -.6], .9, .7, t + .15, t + .6);
+    const W4 = [0, 1, 2, 3].map(i => new Facade(kit, I[i], I[(i + 1) % 4])); W4.forEach((w, i) => { if (i === 3) { w.box(M.slateDark, 0, w.L, -.1, .02, y, t); w.windows(1, w.L - .8, y + 1.2, y + 2.5, { w: 1.6 }); return; } const n = Math.round(w.L / 1.05); w.curtain(.06, w.L - .06, y + .75, t - .2, { n, rows: [1.9, .62], blinds: 0, o: .02 }); soft.wall(w, 0, w.L, t - .2, t - .9, .4, .12); });
+    // αφίσες κολλημένες πίσω από το τζάμι προς τη Σπάρτης, κενές από κείμενο
+    const f = W4[1]; for (const [q, m, h] of [[.62, M.magenta, 1.05], [1.65, M.white, .8], [3.75, M.purple, 1.05]]) if (q < f.L - .3) { f.box(M.white, q - .33, q + .33, .045, .055, y + .95, y + .95 + h + .06); f.box(m === M.white ? M.unit : m, q - .3, q + .3, .054, .062, y + .98, y + .98 + h * .62); } f.door(2.32, 3.2, y + .1, y + 2.35, { leaves: 1, glass: true, o: .06 });
+    { const w = W4[0], c = w.at(w.L * .4, .5); kit.block(M.steel, c, w.d, .95, .4, y + .3, y + .36); kit.block(M.unit, c, w.d, .9, .36, y + .36, y + .98); const o = w.at(w.L * .4, .69); kit.tube(M.dark, [o[0], y + .67, -o[1]], [o[0] + w.n[0] * .02, y + .67, -o[1] - w.n[1] * .02], .24, .24, 14); w.box(M.white, w.L * .4 + .6, w.L * .4 + .68, .03, .1, y + .5, t - .2); }   // εξωτερική μονάδα κλιματιστικού
+    const F0 = new Facade(kit, G[1], G[2]), s = new THREE.Mesh(new THREE.PlaneGeometry(2.9, .48), M.signGate = new THREE.MeshStandardMaterial({ map: signTexture(SETTINGS.signColor), transparent: true, roughness: .7, emissive: '#ffffff', emissiveMap: signTexture(SETTINGS.signColor), emissiveIntensity: 0 })), q = F0.at(F0.L / 2, .47), m = lerp2(I[1], I[2], .5); F0.box(M.white, F0.L / 2 - 1.6, F0.L / 2 + 1.6, .38, .455, t + .3, t + .92); s.position.set(q[0], t + .61, -q[1]); s.rotation.y = Math.atan2(F0.n[0], -F0.n[1]); world.add(s);
+    soft.ring(I, .9, () => y + .1, .4); }
 
   /* 7.4 Πυλώνας κεραιών: 53 μ., από τριγωνισμό (βάση περίπου 199, κορυφή 252,5) */
   { const c = [3.5, -31], y0 = T(...c), H = 53, half = h => h < 32 ? mix(4.1, 1.25, h / 32) : 1.25, lv = [0]; while (lv.at(-1) < H - .5) lv.push(Math.min(H, lv.at(-1) + Math.max(2.1, half(lv.at(-1)) * 1.25))); const ang = .56, pt = (i, h) => { const a = ang + Math.PI / 4 + i * Math.PI / 2, r = half(h) * Math.SQRT2; return [c[0] + Math.cos(a) * r, y0 + h, -c[1] - Math.sin(a) * r]; };
@@ -568,10 +828,11 @@ const lamps = [];                                             // θέσεις φ
     for (const [x, m] of [[-3.5, -36], [-.6, -38.4], [8.4, -36.8]]) kit.block(M.white, [x, m], [.83, -.56], 2.6, 2, T(x, m), T(x, m) + 2.5); }
 
   /* 7.5 Φωτιστικά */
-  const lamp = (x, m, dir, h = 7.6, mat = M.pole, y = T(x, m) + .1) => { const l = Math.hypot(...dir), e = [x + dir[0] / l * 1.5, m + dir[1] / l * 1.5]; kit.bar(mat, [x, y - .3, -m], [x, y + h, -m], .15); kit.bar(mat, [x, y + h - .05, -m], [e[0], y + h + .2, -e[1]], .08); kit.block(M.lamp, e, dir, .75, .26, y + h + .1, y + h + .22); lamps.push([e[0], e[1], y - .1]); };
+  const lamp = (x, m, dir, h = 7.6, mat = M.pole, y = T(x, m) + .1) => { const l = Math.hypot(...dir), e = [x + dir[0] / l * 1.5, m + dir[1] / l * 1.5]; kit.tube(mat, [x, y - .3, -m], [x, y + h, -m], .1, .055, 8); kit.tube(mat, [x, y, -m], [x, y + .9, -m], .13, .13, 8); kit.bar(mat, [x, y + h - .05, -m], [e[0], y + h + .2, -e[1]], .07); kit.block(M.grey, e, dir, .78, .28, y + h + .16, y + h + .26); kit.block(M.lamp, e, dir, .66, .22, y + h + .12, y + h + .165); lamps.push([e[0], e[1], y - .1]); };
   { const w = new Path(offset(CAMPUS, .35)); for (const q of [[59, -17.5], [74, 17.5], [84, 39], [94, 60]]) lamp(...w.at(w.proj(q)), [.91, -.41]); for (const q of [[60, 84], [30, 101]]) lamp(...w.at(w.proj(q)), [.49, .87]); for (const q of [[-12, 74], [-38, 37], [-58, 9]]) lamp(...w.at(w.proj(q)), [-.81, .59]); for (const q of [[-32, -23], [-6, -41]]) lamp(...w.at(w.proj(q)), [-.57, -.82]);
     const e = new Path(offset(LOT, .5)); for (const q of [[68, -22], [80, 3], [92, 29]]) lamp(...e.at(e.proj(q)), [-.91, .41], 7.2, M.grey); for (const q of [[122, -8], [133, 27]]) lamp(...e.at(e.proj(q)), [.95, -.3], 7.2, M.grey); }
-  for (const [x, m, y] of [[22.8, 40.6, GARDEN], [32.9, 7.9, yardLevel(32.9, 7.9)], [109, 40, T(109, 40) + .2], [92, 4, T(92, 4) + .2]]) { kit.bar(M.pole, [x, y - .3, -m], [x, y + 12, -m], .22); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; kit.bar(M.pole, [x, y + 12, -m], [x + Math.cos(a) * .9, y + 12.1, -m - Math.sin(a) * .9], .06); kit.block(M.lamp, [x + Math.cos(a) * 1.15, m + Math.sin(a) * 1.15], [Math.cos(a), Math.sin(a)], .6, .34, y + 12, y + 12.14); } lamps.push([x, m, y, 2]); }
+  for (const [x, m, y, h = 12] of [[22.8, 40.6, UPPER, 13.6], [32.9, 7.9, yardLevel(32.9, 7.9)], [109, 40, T(109, 40) + .2], [92, 4, T(92, 4) + .2]]) { const P = x < 60 ? M.pole : M.grey; kit.tube(P, [x, y - .3, -m], [x, y + h, -m], .15, .08, 10); kit.tube(M.concrete, [x, y - .3, -m], [x, y + .45, -m], .3, .3, 10); kit.tube(M.grey, [x, y + h - .1, -m], [x, y + h + .02, -m], .55, .55, 14); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; kit.bar(M.grey, [x, y + h, -m], [x + Math.cos(a) * .9, y + h + .08, -m - Math.sin(a) * .9], .06); kit.block(M.grey, [x + Math.cos(a) * 1.15, m + Math.sin(a) * 1.15], [Math.cos(a), Math.sin(a)], .62, .36, y + h + .05, y + h + .18); kit.block(M.lamp, [x + Math.cos(a) * 1.15, m + Math.sin(a) * 1.15], [Math.cos(a), Math.sin(a)], .54, .28, y + h, y + h + .055); } lamps.push([x, m, y, x < 30 ? 1.1 : 2]); }
+  for (const [x, m, dir] of [[21.2, 24.6, [-.5, -.85]], [36.4, 14.6, [.5, .85]], [10, 15.6, [.5, .85]], [44.2, 14.6, [.4, .9]], [12.5, -13.6, [-.6, .8]]]) lamp(x, m, dir, 6.2, M.pole, yardLevel(x, m) + .1);
 
   /* 7.6 Περίφραξη πάρκινγκ: χαμηλό τοιχίο και πλέγμα, δύο πύλες στη Σπάρτης */
   { const L = new Path(LOT), gs = [[[70.5, -17.2], [72.6, -12.7]], [[101.3, 50.3], [99.1, 45.5]]].map(g => g.map(q => L.proj(q)).sort((a, b) => a - b)), k = Math.round(L.L / 2.7);
@@ -579,31 +840,57 @@ const lamps = [];                                             // θέσεις φ
     for (const g of gs) { const a = L.at(g[0]), b = L.at(g[1]), y = T(...lerp2(a, b, .5)) + .1; slats(a, b, y, 1.85, M.fence, .17); for (const p of [a, b]) kit.block(M.plaster, p, [.42, .91], .4, .4, y - .5, y + 2.2); } }
 
   /* 7.7 Κολόνες και καλώδια στην Πέλικα */
-  { const S = [[8, -56.2], [46.6, -49.6], [76, -43.2], [113.4, -35.4], [150, -30.4]], tip = ([x, m]) => [x, T(x, m) + 10.4, -m]; S.forEach(p => { const y = T(...p); kit.bar(M.concrete, [p[0], y - .4, -p[1]], [p[0], y + 10.8, -p[1]], .3); kit.block(M.dark, p, [.1, 1], 2, .12, y + 10.2, y + 10.34); }); const line = new THREE.LineBasicMaterial({ color: '#30363b' }); for (let i = 0; i < S.length - 1; i++) for (const s of [-.85, 0, .85]) { const a = tip(S[i]), b = tip(S[i + 1]), v = []; for (let k = 0; k <= 14; k++) { const t = k / 14; v.push(V3(mix(a[0], b[0], t), mix(a[1], b[1], t) - 4 * t * (1 - t) * .9, mix(a[2], b[2], t) + s)); } world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(v), line)); } }
+  { const S = [[8, -56.2], [46.6, -49.6], [76, -43.2], [113.4, -35.4], [150, -30.4]], tip = ([x, m]) => [x, T(x, m) + 10.4, -m]; S.forEach(p => { const y = T(...p); kit.bar(M.concrete, [p[0], y - .4, -p[1]], [p[0], y + 10.8, -p[1]], .3); kit.block(M.dark, p, [.1, 1], 2, .12, y + 10.2, y + 10.34); }); const line = M.wire = new THREE.LineBasicMaterial({ color: '#30363b' }); for (let i = 0; i < S.length - 1; i++) for (const s of [-.85, 0, .85]) { const a = tip(S[i]), b = tip(S[i + 1]), v = []; for (let k = 0; k <= 14; k++) { const t = k / 14; v.push(V3(mix(a[0], b[0], t), mix(a[1], b[1], t) - 4 * t * (1 - t) * .9, mix(a[2], b[2], t) + s)); } world.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(v), line)); } }
 
-  /* 7.8 Μικρά: τοτέμ εισόδου, ομπρέλες αυλής, κάδοι, σήματα, κολωνάκια */
-  { const y = yardLevel(42.6, 9); ['#eceeee', '#e8a33d', '#6b2f8f', SETTINGS.signColor, '#3d9bd1', '#eceeee'].forEach((k, i) => kit.block(std(k, .6), [42.6, 9], [.4, .92], 1.15, .3, y + i * .62, y + (i + 1) * .62)); }
-  for (const [x, m, r] of [[20.8, 53, 2.5], [21.8, 47.6, 2.5], [18.2, 44.4, 2.4], [53, 44.2, 2.2], [50.6, 41, 2.2]]) { const g = new THREE.ConeGeometry(r * 1.3, .9, 4, 1, true); const u = new THREE.Mesh(g, M.umbrella); u.position.set(x, GARDEN + 3, -m); u.rotation.y = .56; u.castShadow = true; world.add(u); kit.bar(M.grey, [x, GARDEN, -m], [x, GARDEN + 3.3, -m], .09); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + .3; kit.block(M.white, [x + Math.cos(a) * 1.3, m + Math.sin(a) * 1.3], [Math.cos(a), Math.sin(a)], .55, .9, GARDEN, GARDEN + .45); } }
+  /* 7.8 Τοτέμ με τις κατευθύνσεις (θέση, σειρά και χρώματα από φωτογραφία, τα γράμματα μόνο ως λωρίδες) */
+  { const c = [36, 12.6], d = [.4, .92], y = yardLevel(...c) + .1, f = new Facade(kit, [c[0] - .72 * d[0], c[1] - .72 * d[1]], [c[0] + .72 * d[0], c[1] + .72 * d[1]]), H = 5.7; let h = y + .1; kit.block(M.concrete, c, d, 1.7, .6, y - .5, y + .1);
+    for (const [k, col, bars] of [[.23, '#eceeee', ['#3d9bd1', .8]], [.23, '#3d9bd1', ['#ffffff', .9, .8]], [.15, '#6b3f94', ['#ffffff', .85]], [.15, '#6b3f94', ['#ffffff', .6]], [.15, '#e5793b', ['#ffffff', .6]], [.09, '#eceeee', null]]) { const m = std(col, .6), z = k * H; kit.block(m, c, d, 1.44, .24, h, h + z - .015); kit.block(M.steel, c, d, 1.4, .2, h + z - .015, h + z); if (bars) for (const o of [.121, -.361]) bars.slice(1).forEach((w, i) => { const b = h + z * (bars.length > 2 ? .58 - i * .34 : .4); f.box(std(bars[0], .6), .1, .1 + 1.24 * w, o, o + .24 - .24 + .008, b, b + .16); }); h += z; } }
+  // Αυλή: λευκές τετράγωνες ομπρέλες, τραπέζια, καρέκλες, παγκάκια, κάδοι
+  {
+    const up = n => UPPER + .003, seat = (p, d, y, m) => { kit.block(m, p, d, .42, .42, y + .42, y + .46); const b = [p[0] + d[0] * .2, p[1] + d[1] * .2]; kit.block(m, b, d, .035, .42, y + .62, y + .86); for (const i of [-1, 1]) for (const j of [-1, 1]) kit.block(M.steel, [p[0] + (d[0] * i - d[1] * j) * .18, p[1] + (d[1] * i + d[0] * j) * .18], d, .03, .03, y, y + .42 + (i > 0 ? .44 : 0)); };
+    const cone = new THREE.InstancedMesh((() => { const k = new Kit('u'), R = 1, h = .3; for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2, v = (t, r, y) => [Math.cos(t) * r * Math.SQRT2, y, Math.sin(t) * r * Math.SQRT2], p = v(a, R, 0), q = v(a + Math.PI / 2, R, 0), m = a + Math.PI / 4; k.quad(M.umbrella, q, p, v(a, .001, h), v(a + Math.PI / 2, .001, h), [Math.cos(m) * .3, .95, Math.sin(m) * .3], 1, 1); k.quad(M.umbrella, p, q, v(a + Math.PI / 2, R, -.1), v(a, R, -.1), [Math.cos(m), .1, Math.sin(m)], 1, .1); } return k.build().children[0].geometry; })(), M.umbrella, 12); let k = 0; const o = new THREE.Object3D();
+    const um = (s, ox, r, y) => { const [x, m] = W(s, ox); kit.tube(M.steel, [x, y, -m], [x, y + 3.05, -m], .035, .035, 8); kit.block(M.concrete, [x, m], [.55, .83], .6, .6, y, y + .09); o.position.set(x, y + 2.6, -m); o.scale.set(r, r * .9, r); o.rotation.y = .985 + Math.PI / 4; o.updateMatrix(); cone.setMatrixAt(k++, o.matrix); for (let i = 0; i < 3; i++) kit.bar(M.steel, [x, y + 2.2, -m], [x + Math.cos(i * 2.1) * r * .7, y + 2.62, -m + Math.sin(i * 2.1) * r * .7], .02);
+      const t = [x + .75, m + .35]; kit.tube(M.white, [t[0], y + .72, -t[1]], [t[0], y + .76, -t[1]], .42, .42, 14); kit.tube(M.steel, [t[0], y, -t[1]], [t[0], y + .72, -t[1]], .035); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + s, d = [Math.cos(a), Math.sin(a)]; seat([t[0] + d[0] * .82, t[1] + d[1] * .82], d, y, i % 2 ? M.white : M.unit); } };
+    for (const [s, q, r] of [[36.4, 11.2, 1.75], [40.4, 11, 1.75], [44.4, 11.4, 1.6], [36.6, 15.8, 1.75], [40.8, 15.6, 1.75], [35.6, 6 + 4.4, 0]]) if (r) um(s, q, r, UPPER); for (const [s, q, r] of [[42.2, 28.6, 1.7], [42.2, 33.2, 1.7], [42, 38, 1.7], [50.6, 47, 1.6]]) um(s, q, r, GARDEN); cone.count = k; cone.castShadow = cone.receiveShadow = true; world.add(cone);
+    const bench = (s, q, d, y) => { const p = W(s, q); for (const e of [-.2, -.03, .14]) kit.block(M.wood, [p[0] - d[1] * e, p[1] + d[0] * e], d, 1.8, .13, y + .42, y + .47); for (const e of [.6, .78]) kit.block(M.wood, [p[0] - d[1] * .27, p[1] + d[0] * .27], d, 1.8, .04, y + e, y + e + .12); for (const e of [-.7, .7]) { const c = [p[0] + d[0] * e, p[1] + d[1] * e]; kit.block(M.dark, c, d, .06, .46, y, y + .42); kit.block(M.dark, [c[0] - d[1] * .27, c[1] + d[0] * .27], d, .05, .05, y + .42, y + .9); } };
+    const al = [.552, .834], ac = [.834, -.552]; bench(28.4, 12, ac, GARDEN); bench(28.4, 15.6, ac, GARDEN); bench(38, 18.9, al, UPPER); bench(43, 18.9, al, UPPER); bench(41.4, 24.1, [-.552, -.834], GARDEN); bench(48, 47, ac, GARDEN);
+    for (const [s, q, y] of [[27, 9.4, GARDEN], [34.6, 18.6, UPPER], [41.6, 26.4, GARDEN], [49.4, 16.2, GARDEN]]) { const [x, m] = W(s, q); kit.tube(M.dark, [x, y, -m], [x, y + .78, -m], .2, .22, 12); kit.tube(M.steel, [x, y + .78, -m], [x, y + .84, -m], .235, .235, 12); }
+    // Ερμάριο πυρόσβεσης και πινακίδα στον τοίχο της αυλής προς το πάρκινγκ
+    const f = new Facade(kit, W(19.5, 6.6), W(19.5, 17.9)), y = alt(202.2); f.box(M.red, 7.6, 8.4, 0, .28, y + .5, y + 1.3); f.box(M.red, 7.95, 8.05, 0, .1, y - .4, y + .5); sign(M.purple, f.at(9.4, 0), f.d, .01, 0, y + .75, .42, .42); f.box(M.joint, 0, f.L, 0, .01, GARDEN - .26, GARDEN - .23); for (let q = 2.4; q < f.L; q += 2.4) f.box(M.joint, q, q + .02, 0, .01, alt(201), GARDEN); f.door(4.2, 5.2, alt(201.75), alt(203.6), { leaves: 1 }); kit.railing([W(19.62, 6.8), W(19.62, 17.8)], GARDEN, .95, 1.8, M.rail, 2); kit.railing([W(33, 27), W(33, 48.8)], GARDEN, .9, 2, M.rail, 2);
+  }
+  // Πάρκινγκ και δρόμος: κάδοι, σήματα, κολωνάκια, φρεάτια
   for (const [x, m, d] of [[75.6, 1.7, [.42, .91]], [76.4, 3.5, [.42, .91]], [-49.6, 24.4, [.58, .81]]]) { const y = T(x, m) + .14; kit.block(rnd() < .5 ? M.wood : M.pole, [x, m], d, 1.35, .95, y + .12, y + 1.15); kit.block(M.dark, [x, m], d, 1.42, 1.02, y + 1.15, y + 1.25); }
-  for (const [x, m] of [[47.9, -48.7], [95.1, 64.4], [15, 108.4], [11.6, 107.2]]) { const y = T(x, m) + .1; kit.bar(M.grey, [x, y, -m], [x, y + 2.6, -m], .07); kit.block(x < 50 && x > 40 ? M.red : M.grey, [x, m], [.9, -.4], .62, .04, y + 2, y + 2.62); }
+  const post = (x, m, d, h = 2.4) => { const y = T(x, m) + .1; kit.tube(M.steel, [x, y - .3, -m], [x, y + h, -m], .032, .032, 8); return [[x, m], d, y + h]; }, disc = ([p, d, y], r, rim, face) => { const n = [d[1], -d[0]], v = o => [p[0] + n[0] * o, y - r, -(p[1] + n[1] * o)]; kit.tube(M.grey, v(.03), v(.038), r, r, 20); kit.tube(rim, v(.04), v(.05), r, r, 20); kit.tube(face, v(.05), v(.056), r * .74, r * .74, 20); };
+  { const [p, d, y] = post(47.9, -48.7, [.98, .17], 2.5), n = [d[1], -d[0]]; for (const [r, m, o] of [[.4, M.white, .035], [.35, M.red, .05]]) kit.tube(m, [p[0] + n[0] * o, y - .4, -(p[1] + n[1] * o)], [p[0] + n[0] * (o + .015), y - .4, -(p[1] + n[1] * (o + .015))], r, r, 8); }   // στοπ στην Πέλικα
+  disc(post(95.1, 64.4, [.9, -.4]), .3, M.red, M.white); disc(post(15, 108.4, [.5, .86]), .3, M.red, M.blue); disc(post(66.2, -1.2, [.91, -.41]), .29, M.red, M.blue); disc(post(81.6, 32.6, [.91, -.41]), .29, M.red, M.blue); disc(post(-47.5, 29.4, [-.58, .81]), .29, M.red, M.blue); { const q = post(11.6, 107.2, [.5, .86], 2.7); kit.block(M.blue, q[0], q[1], .7, .03, q[2] - .5, q[2] - .05); }
+  { const flat = (x, m) => T(x, m); for (const [x, m] of [[63, -21.5], [77.4, 12], [87.8, 35], [95.6, 51.5], [66, -47], [30, -53.8], [-54, 20], [-20, 60]]) for (let i = 0; i < 12; i++) { const v = t => { const p = [x + Math.cos(t) * .32, m + Math.sin(t) * .32]; return [p[0], flat(...p) + .03, -p[1]]; }; kit.tri(M.grate, [x, flat(x, m) + .03, -m], v(i * .5236), v((i + 1) * .5236), [0, 1, 0], [0, 1, 0], [0, 1, 0], [0, 0], [1, 0], [0, 1]); }                    // φρεάτια
+    const w = new Path(offset(CAMPUS, 2.35)); for (const q of [[66, -10], [77, 12], [87, 34], [97, 57], [40, -52], [-60, 6]]) { const t = w.proj(q); kit.stripe(M.grate, w.at(t), w.at(t + .8), .36, flat, .035); for (let i = 1; i < 6; i++) kit.stripe(M.steel, w.at(t + i * .14), w.at(t + i * .14 + .03), .32, flat, .04); } }                                               // σχάρες στο ρείθρο
   for (const [x, m] of [[95.3, 59.4], [96.4, 62], [94.2, 56.9]]) { const y = T(x, m); kit.bar(M.orange, [x, y, -m], [x, y + .8, -m], .12); kit.bar(M.white, [x, y + .55, -m], [x, y + .66, -m], .13); }
   // Διαγραμμίσεις: άξονας Σπάρτης στη διασταύρωση και γραμμές στοπ
-  { const mk = (a, b, w) => { const c = lerp2(a, b, .5); kit.quad(M.mark, ...(() => { const d = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(...d), q = [d[1] / l * w / 2, -d[0] / l * w / 2]; return [[a, 1], [b, 1], [b, -1], [a, -1]].map(([p, s]) => [p[0] + q[0] * s, T(p[0], p[1]) + .03, -(p[1] + q[1] * s)]); })(), [0, 1, 0], dist(a, b), w); }; mk([51.6, -46.4], [54.6, -47.4], .4); mk([96.2, 60.6], [99.3, 59.2], .4); mk([112.8, -34.2], [114.2, -40], .4); }
+  { const mk = (a, b, w) => { const c = lerp2(a, b, .5); kit.quad(M.mark, ...(() => { const d = [b[0] - a[0], b[1] - a[1]], l = Math.hypot(...d), q = [d[1] / l * w / 2, -d[0] / l * w / 2]; return [[a, 1], [b, 1], [b, -1], [a, -1]].map(([p, s]) => [p[0] + q[0] * s, T(p[0], p[1]) + .03, -(p[1] + q[1] * s)]); })(), [0, 1, 0], dist(a, b), w); }; mk([51.6, -46.4], [54.6, -47.4], .4); mk([96.2, 60.6], [99.3, 59.2], .4); mk([112.8, -34.2], [114.2, -40], .4); for (const [a, b, k] of [[[62.6, -27.5], [58.4, -36.6], 0], [[101, 55], [98.6, 49.8], 0]]) for (let t = 0; t < 1; t += .34) { const p = lerp2(a, b, t), q = lerp2(a, b, t + .17); mk(p, q, .1); } }
   world.add(kit.build());
 }
 
 /* ── 8. ΓΕΙΤΟΝΙΚΑ ΚΤΙΡΙΑ ──────────────────────────────────────────────────── */
-/* Τα περιγράμματα είναι από χάρτη. Ύψη, χρώματα και στέγες είναι ενδεικτικά. */
+/* Τα περιγράμματα είναι από χάρτη. Ύψη, χρώματα, στέγες, μπαλκόνια και τέντες είναι ενδεικτικά. */
 {
-  const kit = new Kit('Γειτονικά κτίρια'), walls = ['#e4ded2', '#e9e6df', '#dcd2c2', '#e6dccb'].map(c => std(c)), tile = std('#b5674a', .9), open = std('#5b6468', .5);
+  const kit = new Kit('Γειτονικά κτίρια'), walls = ['#e4ded2', '#e9e6df', '#dcd2c2', '#e6dccb'].map(c => std(c)), tile = std('#b5674a', .9), open = std('#5b6468', .4, { metalness: .3 }), frame = std('#f3f1ea', .7), cloth = [std('#d9a066', .9), std('#e3d6bd', .9), std('#8aa39a', .9)], polys = PLAN.houses.map(pts);
+  const s0 = p => { const l = dist(p[0], p[1]); return [(p[1][0] - p[0][0]) / l, (p[1][1] - p[0][1]) / l]; };
   PLAN.houses.forEach((f, i) => {
     const p = pts(f), A = area(p), c = p.reduce((s, q) => [s[0] + q[0] / p.length, s[1] + q[1] / p.length], [0, 0]), g = Math.min(...p.map(q => T(...q))), fl = A < 60 ? 1 : A > 330 ? 3 : 2 + (i * 7 % 3 === 0 ? 1 : 0), y0 = Math.max(...p.map(q => T(...q))) + .3, top = y0 + fl * 3.05, w = walls[i % 4];
-    kit.prism(w, p, g - 1, top); p.forEach((a, j) => { const s = new Facade(kit, a, p[(j + 1) % p.length]); if (s.L < 3.4) return; const n = Math.max(1, Math.floor(s.L / 3.3)), k = s.L / n; for (let l = 0; l < fl; l++) for (let q = 0; q < n; q++) { const m = (q + .5) * k; s.box(rnd() < .22 ? M.homeLit : open, m - .6, m + .6, -.02, .05, y0 + l * 3.05 + .8, y0 + l * 3.05 + 2.3); } });
+    kit.prism(w, p, g - 1, top); p.forEach((a, j) => { const s = new Facade(kit, a, p[(j + 1) % p.length]); if (s.L < 3.4) return; const n = Math.max(1, Math.floor(s.L / 3.3)), k = s.L / n, bal = fl > 1 && n > 1 && (i + j) % 2 === 0 && !polys.some((z, y) => y !== i && [.2, .5, .8].some(t => inside(s.at(s.L * t, 1.8), z))), b0 = n > 3 ? 1 : 0, b1 = n > 3 ? n - 1 : n; for (let l = 0; l < fl; l++) for (let q = 0; q < n; q++) { const m = (q + .5) * k; const y = y0 + l * 3.05, b = bal && l && q >= b0 && q < b1; s.box(frame, m - .68, m + .68, -.02, .035, y + (b ? .02 : .74), y + 2.38); s.box(rnd() < .22 ? M.homeLit : open, m - .6, m + .6, -.02, .05, y + (b ? .08 : .82), y + 2.3); s.box(frame, m - .03, m + .03, 0, .06, y + (b ? .08 : .82), y + 2.3); if (!b) s.box(M.coping, m - .74, m + .74, 0, .14, y + .68, y + .75); }
+      if (bal) for (let l = 1; l < fl; l++) { const y = y0 + l * 3.05, a = b0 * k + .3, b = b1 * k - .3; s.box(w, a, b, 0, 1.3, y - .16, y + .02); s.box(w, a, b, 1.2, 1.3, y, y + (i % 2 ? .9 : .45)); if (!(i % 2)) for (const e of [.68, .92]) s.box(M.steel, a, b, 1.23, 1.27, y + e, y + e + .04); for (const e of [a, b - .1]) s.box(w, e, e + .1, 0, 1.3, y, y + .9); if (rnd() < .45) { const m = cloth[i % 3], v = (q, o, e) => { const r = s.at(q, o); return [r[0], y + e, -r[1]]; }, N = [s.n[0] * .5, .86, -s.n[1] * .5]; kit.quad(m, v(a, 1.35, 1.75), v(b, 1.35, 1.75), v(b, .04, 2.55), v(a, .04, 2.55), N, 1, 1); kit.quad(m, v(b, 1.34, 1.74), v(a, 1.34, 1.74), v(a, .04, 2.54), v(b, .04, 2.54), N.map(q => -q), 1, 1); } }
+    });
     if (p.length === 4 && i % 5 < 3 && A < 260) { // τετράκλινη στέγη
       const e = offset(p, .45), long = dist(e[0], e[1]) > dist(e[1], e[2]) ? 0 : 1, E = [0, 1, 2, 3].map(k => e[(k + long) % 4]), r = dist(E[1], E[2]) / 2, t = Math.min(.49, r / dist(E[0], E[1])), m1 = lerp2(E[1], E[2], .5), m0 = lerp2(E[0], E[3], .5), R0 = lerp2(m0, m1, t), R1 = lerp2(m0, m1, 1 - t), h = top + r * .42, v = (q, y) => [q[0], y, -q[1]];
       const face = (...L) => { const a = L[0], b = L[1], d = L.at(-1), n = V3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).cross(V3(d[0] - a[0], d[1] - a[1], d[2] - a[2])).normalize(); if (n.y < 0) n.negate(); kit.quad(tile, a, b, L[2], d, n.toArray(), 1, 1); };
       face(v(E[0], top), v(E[1], top), v(R1, h), v(R0, h)); face(v(E[2], top), v(E[3], top), v(R0, h), v(R1, h)); face(v(E[1], top), v(E[2], top), v(R1, h), v(R1, h)); face(v(E[3], top), v(E[0], top), v(R0, h), v(R0, h)); kit.prism(w, e, top - .18, top);
-    } else kit.roof(w, offset(p, .15), top - .1, top + .75, M.roofLight, .6, .22);
+      if (A > 90) { const q = lerp2(R0, R1, .2), z = lerp2(q, E[0], .3); kit.block(w, z, s0(p), .7, .55, top + .2, h + .7); kit.block(M.coping, z, s0(p), .85, .7, h + .7, h + .78); }
+    } else {
+      kit.roof(w, offset(p, .15), top - .1, top + .75, M.roofLight, .6, .22);
+      if (A > 80) { const d = s0(p); if (inside(c, p)) { kit.roof(w, [[-1.7, -1.4], [1.7, -1.4], [1.7, 1.4], [-1.7, 1.4]].map(([a, b]) => [c[0] + d[0] * a - d[1] * b, c[1] + d[1] * a + d[0] * b]), top, top + 2.5, M.roofLight, .1, .15);
+        for (const t of [.45, .62]) { const z = lerp2(c, p[i % p.length], t); if (!inside(z, offset(p, -1.4)) || dist(z, c) < 3.4) continue; kit.tube(M.white, [z[0] - .8, top + 1.55, -z[1]], [z[0] + .8, top + 1.55, -z[1]], .25, .25, 8); kit.quad(M.skylight, [z[0] - .9, top + .4, -z[1] + 1.4], [z[0] + .9, top + .4, -z[1] + 1.4], [z[0] + .9, top + 1.35, -z[1] + .15], [z[0] - .9, top + 1.35, -z[1] + .15], [0, .8, .6], 1, 1); kit.bar(M.steel, [z[0], top + .2, -z[1]], [z[0], top + 1.4, -z[1]], .08); } } }      // ηλιακοί, προς τον νότο
+    }
   });
   world.add(kit.build());
 }
@@ -614,11 +901,25 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'hi
 renderer.setPixelRatio(Math.min(devicePixelRatio, small ? 1.75 : 2)); renderer.toneMapping = THREE.NeutralToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap; renderer.shadowMap.autoUpdate = false;
 stage.prepend(renderer.domElement); renderer.domElement.tabIndex = 0; renderer.domElement.setAttribute('role', 'application'); renderer.domElement.setAttribute('aria-label', 'Τρισδιάστατο μοντέλο. Τα βέλη μετακινούν, τα πλήκτρα + και − αλλάζουν απόσταση.');
 
-const scene = new THREE.Scene(); scene.add(world); scene.fog = new THREE.Fog('#cfd8df', 380, 1100);
-const sun = new THREE.DirectionalLight('#fff', 3); sun.castShadow = true; sun.shadow.mapSize.set(small ? 2048 : 4096, small ? 2048 : 4096); Object.assign(sun.shadow.camera, { left: -175, right: 175, top: 150, bottom: -150, near: 20, far: 620 }); sun.shadow.bias = -.0005; sun.shadow.normalBias = .09; sun.target.position.set(25, 0, -16); scene.add(sun, sun.target);
-const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { top: { value: new THREE.Color() }, low: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, base: { value: new THREE.Color() }, dir: { value: V3(0, 1, 0) } },
+const scene = new THREE.Scene(); world.add(soft.build()); scene.add(world); scene.fog = new THREE.Fog('#cfd8df', 380, 1100);
+const sun = new THREE.DirectionalLight('#fff', 3); sun.castShadow = true; sun.shadow.mapSize.set(small ? 2048 : 4096, small ? 2048 : 4096); Object.assign(sun.shadow.camera, { left: -175, right: 175, top: 150, bottom: -150, near: 20, far: 620 }); sun.shadow.bias = -.0005; sun.shadow.normalBias = .07; sun.shadow.radius = 1.8; sun.target.position.set(25, 0, -16); scene.add(sun, sun.target);
+const sky = new THREE.Mesh(new THREE.SphereGeometry(900, 48, 24), new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { top: { value: new THREE.Color() }, low: { value: new THREE.Color() }, glow: { value: new THREE.Color() }, base: { value: new THREE.Color() }, puff: { value: new THREE.Color() }, hill: { value: new THREE.Color() }, town: { value: 0 }, dir: { value: V3(0, 1, 0) } },
   vertexShader: 'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-  fragmentShader: 'uniform vec3 top,low,glow,base,dir;varying vec3 d;void main(){vec3 v=normalize(d);float h=max(v.y,0.);vec3 c=mix(low,top,pow(h,.5));float s=max(dot(v,dir),0.);c+=glow*(pow(s,6.)*.35+pow(s,900.)*6.);if(v.y<0.)c=mix(low,base,min(1.,-v.y*3.));gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}' })); sky.frustumCulled = false; scene.add(sky);
+  // Ουρανός με αραιά σύννεφα και, στον ορίζοντα, Πεντέλη (ΑΒΑ), Υμηττός (Ν) και Πάρνηθα (ΒΔ) στη σωστή κατεύθυνση και στο σωστό φαινόμενο ύψος.
+  // town = 1 μόνο όταν ψήνεται ο χάρτης αντανακλάσεων: βάζει γύρω μια γειτονιά για να έχουν τι να καθρεφτίζουν τα τζάμια.
+  fragmentShader: `uniform vec3 top,low,glow,base,puff,hill,dir;uniform float town;varying vec3 d;
+float h1(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5);}
+float ns(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h1(i),h1(i+vec2(1,0)),f.x),mix(h1(i+vec2(0,1)),h1(i+vec2(1,1)),f.x),f.y);}
+float fb(vec2 p){float s=0.,a=.5;for(int i=0;i<5;i++){s+=a*ns(p);p=p*2.03+7.1;a*=.5;}return s;}
+float pk(float a,float c,float w,float k){float x=mod(a-c+540.,360.)-180.;return k*exp(-x*x/(w*w));}
+void main(){vec3 v=normalize(d);float h=max(v.y,0.);vec3 c=mix(low,top,pow(h,.5));float s=max(dot(v,dir),0.);c+=glow*(pow(s,6.)*.35+pow(s,900.)*6.);
+if(v.y>0.){float f=fb(v.xz/(v.y+.16)*1.5+3.7);c=mix(c,puff,smoothstep(.53,.8,f)*smoothstep(.015,.16,v.y)*.72);
+float a=degrees(atan(v.x,-v.z)),r=pk(a,65.,17.,.062)+pk(a,38.,16.,.03)+pk(a,88.,20.,.026)+pk(a,171.,22.,.052)+pk(a,196.,16.,.02)+pk(a,335.,22.,.056)+pk(a,300.,20.,.03)+.012;r*=.86+.3*fb(vec2(a*.09,2.));c=mix(c,mix(hill,low,.25+.75*(1.-h/r)),smoothstep(r+.0016,r-.0016,v.y));
+if(town>.5){float b=floor(a/5.),e=.05+.11*h1(vec2(b,1.)),g=.04+.1*fb(vec2(a*.16,9.));if(v.y<e)c=base*(1.1+.7*h1(vec2(b,4.)));if(v.y<g)c=base*vec3(.34,.42,.24);}}
+else c=mix(low,base,min(1.,-v.y*3.));gl_FragColor=vec4(c,1.);
+#include <tonemapping_fragment>
+#include <colorspace_fragment>
+}` })); sky.frustumCulled = false; scene.add(sky);
 const envScene = new THREE.Scene(), envSky = new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), sky.material); envScene.add(envSky); const pmrem = new THREE.PMREMGenerator(renderer); let env = null;
 // Λίμνες φωτός κάτω από τα φωτιστικά, μόνο το βράδυ
 const pool = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending, color: '#ffce8c', polygonOffset: true, polygonOffsetFactor: -4, map: paint(128, 1, (g, s) => { const r = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.45, 'rgba(255,255,255,.35)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.clearRect(0, 0, s, s); g.fillStyle = r; g.fillRect(0, 0, s, s); }) });
@@ -631,21 +932,28 @@ function sunAt(hour, [, day, zone, eot]) {
   const r = Math.PI / 180, solar = hour + (4 * (23.79 - 15 * zone) + eot) / 60, H = (solar - 12) * 15 * r, d = 23.44 * r * Math.sin(2 * Math.PI * (284 + day) / 365), f = 38.05 * r;
   const up = Math.sin(f) * Math.sin(d) + Math.cos(f) * Math.cos(d) * Math.cos(H), e = -Math.cos(d) * Math.sin(H), n = Math.cos(f) * Math.sin(d) - Math.sin(f) * Math.cos(d) * Math.cos(H); return V3(e, up, -n);
 }
+/** Οι σκιές καλύπτουν όλο το μοντέλο από ψηλά, αλλά μόνο 200 μ. μπροστά στην κάμερα από κοντά, για να βγαίνουν πιο καθαρές. */
+let reach = 0;
+function aimShadows() {
+  const f = controls.target.clone().sub(camera.position), near = f.length() < 115 && camera.position.y < 45, h = near ? 100 : 175; f.y = 0; f.normalize(); const c = near ? camera.position.clone().addScaledVector(f, 66) : V3(25, 0, -16); c.y = 0;
+  if (h === reach && c.distanceTo(sun.target.position) < 22) return; const from = sun.position.clone().sub(sun.target.position); reach = h; sun.target.position.copy(c); sun.position.copy(c).add(from); Object.assign(sun.shadow.camera, { left: -h, right: h, top: h * .86, bottom: -h * .86 }); sun.shadow.camera.updateProjectionMatrix(); sun.target.updateMatrixWorld(); renderer.shadowMap.needsUpdate = true; dirty = true;
+}
 let envTimer = 0;
 function light(now = false) {
+  season(state.date);
   const s = sunAt(state.hour, DATES[state.date]), e = s.y, day = smooth(-.1, .14, e), warm = 1 - smooth(.02, .42, e), night = 1 - smooth(-.12, .06, e), col = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t);
   sun.position.copy(sun.target.position).addScaledVector(V3(s.x, Math.max(s.y, .045), s.z).normalize(), 320); sun.intensity = 3.2 * smooth(-.015, .16, e); sun.color.copy(col('#fff4e2', '#ff9a52', warm * .85));
-  const u = sky.material.uniforms; u.top.value.copy(col('#0b1424', '#4f80b4', day)); u.low.value.copy(col('#1b2637', '#d3dfe6', day).lerp(new THREE.Color('#f0a673'), warm * day * (1 - night) * .55)); u.glow.value.copy(col('#ffdcb0', '#ff8a3c', warm)).multiplyScalar(day * .8); u.dir.value.copy(s); scene.fog.color.copy(u.low.value);
-  scene.environmentIntensity = mix(1.9, 1.45, day); renderer.toneMappingExposure = mix(1.75, .98, day);
-  M.glassLit.emissiveIntensity = night * 1.15; M.homeLit.emissiveIntensity = night * .8; M.lamp.emissiveIntensity = night * 3; pool.opacity = night * .5; M.signFace.emissiveIntensity = M.signGate.emissiveIntensity = night * .9;
-  clearTimeout(envTimer); const bake = () => { u.base.value.copy(col('#10141a', '#b5ab98', day)); const t = pmrem.fromScene(envScene, .01, .1, 200); u.base.value.copy(u.low.value).multiplyScalar(.6); env?.dispose(); env = t; scene.environment = t.texture; dirty = true; }; now ? bake() : envTimer = setTimeout(bake, 90);
+  const u = sky.material.uniforms; u.top.value.copy(col('#0b1424', '#4f80b4', day)); u.low.value.copy(col('#1b2637', '#d3dfe6', day).lerp(new THREE.Color('#f0a673'), warm * day * (1 - night) * .55)); u.glow.value.copy(col('#ffdcb0', '#ff8a3c', warm)).multiplyScalar(day * .8); u.dir.value.copy(s); u.puff.value.copy(col('#2a3444', '#ffffff', day).lerp(new THREE.Color('#ffc49a'), warm * day * .7)); u.hill.value.copy(col('#141c28', '#8b9fae', day)); scene.fog.color.copy(u.low.value);
+  scene.environmentIntensity = mix(2.6, 1.45, day); renderer.toneMappingExposure = mix(2.1, .98, day);
+  M.glassLit.emissiveIntensity = night * 1.15; M.homeLit.emissiveIntensity = night * .8; M.blindLit.emissiveIntensity = night * .6; M.wire.color.copy(col('#0a0d11', '#30363b', day)); M.lamp.emissiveIntensity = night * 3; pool.opacity = night * .5; M.signFace.emissiveIntensity = M.signGate.emissiveIntensity = night * .9;
+  clearTimeout(envTimer); const bake = () => { const top = u.top.value.clone(), low = u.low.value.clone(); u.top.value.lerp(col('#1d232d', '#aab4ba', day), .6); u.low.value.lerp(col('#39414d', '#dcdcd6', day), .5); u.town.value = 1; u.base.value.copy(col('#4b4339', '#a89d89', day)); const t = pmrem.fromScene(envScene, .01, .1, 200); u.town.value = 0; u.top.value.copy(top); u.low.value.copy(low); u.base.value.copy(low).multiplyScalar(.6); env?.dispose(); env = t; scene.environment = t.texture; dirty = true; }; now ? bake() : envTimer = setTimeout(bake, 90);
   renderer.shadowMap.needsUpdate = true; dirty = true;
 }
 
 /* ── 10. ΚΑΜΕΡΑ, ΟΨΕΙΣ, ΧΕΙΡΙΣΤΗΡΙΑ ───────────────────────────────────────── */
 let dirty = true;
 const camera = new THREE.PerspectiveCamera(42, 1, .3, 2000), controls = new OrbitControls(camera, renderer.domElement);
-Object.assign(controls, { enableDamping: true, dampingFactor: .09, minDistance: 3, maxDistance: 480, maxPolarAngle: 1.72, zoomToCursor: true }); controls.listenToKeyEvents(renderer.domElement); controls.addEventListener('change', () => { dirty = true; });
+Object.assign(controls, { enableDamping: true, dampingFactor: .09, minDistance: 3, maxDistance: 480, maxPolarAngle: 1.72, zoomToCursor: true }); controls.listenToKeyEvents(renderer.domElement); controls.addEventListener('end', () => aimShadows()); controls.addEventListener('change', () => { dirty = true; });
 /* Κάθε όψη: από πού κοιτάω [x, n, ύψος από το έδαφος], πού κοιτάω [x, n, y σκηνής], γωνία φακού */
 const VIEWS = {
   panorama: ['Πανοραμική', [158, -92, 74], [24, 14, 2], 42],
@@ -663,7 +971,7 @@ const lens = () => { const a = camera.aspect; camera.fov = a < 1.25 ? Math.min(8
 function show(id, jump) {
   const [, [x, n, h], [tx, tn, ty], f] = VIEWS[id], y = id === 'avli' ? GARDEN + h : id === 'katopsi' ? h : T(clamp(x, RECT[0], RECT[2]), clamp(n, RECT[1], RECT[3])) + h, p = V3(x, y, -n), t = V3(tx, ty, -tn);
   document.querySelectorAll('#views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id)); fov = f;
-  if (jump || calm.matches) { camera.position.copy(p); controls.target.copy(t); lens(); controls.update(); dirty = true; return; }
+  if (jump || calm.matches) { camera.position.copy(p); controls.target.copy(t); lens(); controls.update(); aimShadows(); dirty = true; return; }
   flight = { p0: camera.position.clone(), t0: controls.target.clone(), p, t, f0: camera.fov, s: performance.now() }; lens(); flight.f = camera.fov;
 }
 const views = document.getElementById('views');
@@ -689,13 +997,13 @@ function placeNames() {
 function resize() { const w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return; renderer.setSize(w, h, false); camera.aspect = w / h; lens(); dirty = true; if (stage.classList.contains('on')) frame(); }
 new ResizeObserver(resize).observe(stage);
 function frame() {
-  if (flight) { const t = clamp((performance.now() - flight.s) / 1300), k = t * t * (3 - 2 * t); camera.position.lerpVectors(flight.p0, flight.p, k); camera.position.y += Math.sin(k * Math.PI) * Math.min(26, flight.p0.distanceTo(flight.p) * .16); controls.target.lerpVectors(flight.t0, flight.t, k); camera.fov = mix(flight.f0, flight.f, k); camera.updateProjectionMatrix(); if (t === 1) flight = null; dirty = true; }
+  if (flight) { const t = clamp((performance.now() - flight.s) / 1300), k = t * t * (3 - 2 * t); camera.position.lerpVectors(flight.p0, flight.p, k); camera.position.y += Math.sin(k * Math.PI) * Math.min(26, flight.p0.distanceTo(flight.p) * .16); controls.target.lerpVectors(flight.t0, flight.t, k); camera.fov = mix(flight.f0, flight.f, k); camera.updateProjectionMatrix(); if (t === 1) { flight = null; aimShadows(); } dirty = true; }
   controls.update(); const floor = T(clamp(camera.position.x, RECT[0], RECT[2]), clamp(-camera.position.z, RECT[1], RECT[3])) + 1.3; if (camera.position.y < floor) { camera.position.y = floor; camera.lookAt(controls.target); dirty = true; }
   if (!dirty) return; dirty = false; renderer.render(scene, camera); if (state.names) placeNames(); const d = q.subVectors(controls.target, camera.position); document.getElementById('needle').setAttribute('transform', `rotate(${(-Math.atan2(d.x, -d.z) * 180 / Math.PI).toFixed(1)})`);
 }
 resize(); hour(); light(true); show(VIEWS[location.hash.slice(1)] ? location.hash.slice(1) : 'panorama', true); addEventListener('hashchange', () => { const id = location.hash.slice(1); if (VIEWS[id]) show(id); });
 frame(); stage.classList.add('on'); renderer.setAnimationLoop(frame);
-window.site = { THREE, scene, camera, controls, renderer, show, state, light, T, VIEWS, redraw: () => { dirty = true; } };
+window.site = { aimShadows, THREE, scene, camera, controls, renderer, show, state, light, T, VIEWS, redraw: () => { dirty = true; } };
 </script>
 
 <!-- ═══ ΒΙΒΛΙΟΘΗΚΕΣ: μη χρειαστεί να τις πειράξεις ═══ -->
