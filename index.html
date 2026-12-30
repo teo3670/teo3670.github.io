@@ -318,7 +318,7 @@
   .secnav a:hover{color:var(--ink);}
 
   /* ---------- Sections ---------- */
-  section.block{padding:84px 0; border-bottom:1px solid var(--line); scroll-margin-top:34px;}
+  section.block{padding:84px 0; border-bottom:1px solid var(--line); scroll-margin-top:var(--bar, 34px);}
   .row{scroll-margin-top:60px;}
   .sec-label{color:var(--muted); margin-bottom:14px; display:block;}
   .sec-label .n{color:var(--accent);}
@@ -380,7 +380,6 @@
   .row h3{overflow-wrap:anywhere;}
   @media (max-width:700px){
     .row h3{font-size:1.3rem;}
-    .contact-links a .label{display:none;}
     .row{grid-template-columns:36px 1fr;}
     .row .tag{grid-column:2; text-align:left;}
   }
@@ -501,6 +500,92 @@
 
   a:focus-visible, button:focus-visible, [tabindex]:focus-visible{outline:2px solid var(--accent); outline-offset:3px;}
   @media (prefers-reduced-motion: reduce){html{scroll-behavior:auto;}}
+
+  /* ---------- Phones ---------- */
+  @media (max-width:700px){
+    html{-webkit-text-size-adjust:100%;}
+    body{font-size:16px; line-height:1.55;}
+    .mono, .label, .policy-link{font-size:12px; letter-spacing:0.04em;}
+
+    .hero{padding:40px 0 24px;}
+    .hero h1{font-size:16.6vw;}
+    .hero-meta{margin-top:28px;}
+    .hero-meta div{display:grid; grid-template-columns:92px 1fr; align-items:baseline; padding:11px 0; border-bottom:1px solid rgba(255,255,255,0.2);}
+    .hero-meta div:last-child{border-bottom:none;}
+    .hero-meta .k{margin:0;}
+    .hero-meta .v{font-size:1.05rem; line-height:1.2;}
+
+    .hero-cta{padding:24px 0;}
+    .hero-cta .wrap{gap:18px;}
+    .hero-intro{order:-1; max-width:none;}
+    .cta-list{width:100%; display:grid; grid-template-columns:1fr 1fr; border-top:1px solid var(--ink);}
+    .cta-list a{display:flex; align-items:center; gap:6px; min-height:52px; font-size:1.25rem; border-bottom:1px solid var(--line);}
+
+    .finder-wrap{padding:24px 0 40px;}
+    .finder-head{padding:0 18px;}
+    .finder-row{min-height:54px; padding:9px 10px; column-gap:8px;}
+    .finder-row .name{font-size:12px; gap:8px;}
+    .finder-row .name span{white-space:normal; overflow-wrap:anywhere; line-height:1.3;}
+    .finder-row .date{font-size:12px;}
+    .finder-row .kind{line-height:1.35;}
+
+    /* Section links stay under the top bar while scrolling. The active one is set by the script below. */
+    .secnav{position:sticky; top:var(--bar, 34px); z-index:40; scrollbar-width:none; overscroll-behavior-x:contain;}
+    .secnav::-webkit-scrollbar{display:none;}
+    .secnav .wrap{gap:0; width:max-content; padding:0 8px;}
+    .secnav a{display:flex; align-items:center; gap:5px; height:44px; padding:0 9px; border-bottom:2px solid transparent;}
+    .secnav a[aria-current]{color:var(--ink); border-bottom-color:var(--accent);}
+
+    section.block{padding:48px 0; scroll-margin-top:calc(var(--bar, 34px) + 44px);}
+    .row{scroll-margin-top:calc(var(--bar, 34px) + 44px);}
+    h2.heading{font-size:2rem; margin-bottom:24px;}
+    .doc-meta{padding:10px 16px;}
+    .doc-window .role-body, .vol-body{padding:18px 16px 20px;}
+    .areas li{grid-template-columns:32px 1fr;}
+    .lab-foot{margin-top:32px;}
+
+    .row{grid-template-columns:auto 1fr; gap:14px 12px; padding:20px 0 24px;}
+    .row > .idx{grid-area:1 / 1;}
+    .row > .tag{grid-area:1 / 2; text-align:right;}
+    .row > div{grid-column:1 / -1; grid-row:2;}
+    #financesim > .idx, #dionysosYouth > .idx{padding-top:0;}
+    .row h3{font-size:1.45rem;}
+    .app-icon{width:64px; height:64px; flex-basis:64px; border-radius:15px;}
+    .app-head{gap:14px;}
+    .app-head .dev{display:block; line-height:1.4;}
+    .shots{margin:16px -16px 0; padding:0 16px; scroll-padding:0 16px; scroll-snap-type:x proximity; scrollbar-width:none;}
+    .shots::-webkit-scrollbar{display:none;}
+    .shots img{height:270px; scroll-snap-align:start;}
+    .play-btn{margin-top:16px;}
+    .store-row{gap:10px; margin-top:16px;}
+    .store-row .play-btn{flex:1 1 150px; margin-top:0; gap:9px; padding:9px 10px;}
+    .store-row .play-btn img{width:32px; height:32px; flex-basis:32px; border-radius:8px;}
+    .store-row .play-btn .small{letter-spacing:0; white-space:nowrap;}
+    .store-row .gp, .store-row .arr{display:none;}
+    main .policy-link{display:inline-flex; align-items:flex-end; min-height:40px; margin-top:6px;}
+    .row .more, .gh-cta{padding:12px 0; margin-top:6px;}
+
+    .gh-grid{gap:28px;}
+    .gh-stat{padding:10px 0;}
+    .gh-stat .v{font-size:1.6rem;}
+    .term-body{padding:14px 16px 18px;}
+    .repo{padding:12px 0;}
+
+    .contact h2.heading{font-size:3.2rem;}
+    .contact-links a{flex-direction:column; align-items:flex-start; gap:2px; padding:13px 0;}
+    .contact-links a .label{letter-spacing:0;}
+
+    footer{padding:18px 0 30px;}
+    footer .wrap{flex-direction:column; gap:6px;}
+    .quiet-lock{width:44px; height:44px; place-items:end; padding:7px;}
+
+    .post-overlay, .lightbox-overlay{padding:12px; overscroll-behavior:contain;}
+    .post-top, .lightbox-top{height:44px;}
+    .post-close, .lightbox-close{width:44px; height:44px;}
+    .lightbox-imgwrap{padding:8px;}
+    .lightbox-imgwrap img{touch-action:pan-y pinch-zoom;}
+    .lightbox-arrow{min-height:44px; padding:0 16px; font-size:12px;}
+  }
 </style>
 <link rel="stylesheet" href="assets/sidebar.css">
 <script src="assets/sidebar.js"></script>
@@ -1030,6 +1115,35 @@
     if(e.key === 'ArrowLeft') stepLightbox(-1);
     if(e.key === 'ArrowRight') stepLightbox(1);
   });
+  // Swipe between images on touch screens.
+  let swipeX = null, swipeY = 0;
+  lightboxImg.addEventListener('touchstart', (e) => {
+    swipeX = e.touches.length === 1 ? e.touches[0].clientX : null;
+    swipeY = e.touches[0].clientY;
+  }, { passive: true });
+  lightboxImg.addEventListener('touchend', (e) => {
+    if(swipeX === null || e.touches.length) return;
+    const dx = e.changedTouches[0].clientX - swipeX, dy = e.changedTouches[0].clientY - swipeY;
+    swipeX = null;
+    if(Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.5) stepLightbox(dx < 0 ? 1 : -1);
+  });
+
+  // ---------- SECTION NAV: mark the section on screen ----------
+  (function(){
+    const nav = document.querySelector('.secnav');
+    const links = [...nav.querySelectorAll('a')];
+    if(!('IntersectionObserver' in window)) return;
+    const seen = new IntersectionObserver((entries) => {
+      entries.forEach((en) => {
+        const link = links.find(a => a.hash === '#' + en.target.id);
+        if(!en.isIntersecting){ link.removeAttribute('aria-current'); return; }
+        links.forEach(a => a.removeAttribute('aria-current'));
+        link.setAttribute('aria-current', 'true');
+        nav.scrollTo({ left: link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2 });
+      });
+    }, { rootMargin: '-35% 0px -64% 0px' });
+    links.forEach(a => { const s = document.querySelector(a.hash); if(s) seen.observe(s); });
+  })();
 
 </script>
 
